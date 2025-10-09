@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 class ImportManualOceanShipments extends Controller
 {
     public function index() {
-        return view("excel-import-manual");
+        return view("ocean-shipments-combined");
     }
 
     public function store(Request $request) {

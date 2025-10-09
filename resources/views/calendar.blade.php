@@ -51,67 +51,63 @@
     </script>
     
     <style>
-        /* BM Calendar Styling with Glassmorphism */
+        /* Calendar Styling - Simple Emerald/Green Theme */
         .fc {
             font-family: Inter, system-ui, sans-serif;
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 2rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
         
         .fc-toolbar {
-            background: linear-gradient(135deg, 
-                rgba(99, 102, 241, 0.9) 0%, 
-                rgba(168, 85, 247, 0.9) 50%, 
-                rgba(236, 72, 153, 0.9) 100%);
-            padding: 2rem;
-            border-radius: 2rem 2rem 0 0;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            padding: 1.5rem 2rem;
+            border-radius: 1.5rem 1.5rem 0 0;
             margin-bottom: 0 !important;
             backdrop-filter: blur(20px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
         
         .fc-toolbar-title {
-            font-size: 2.25rem !important;
-            font-weight: 900 !important;
+            font-size: 1.875rem !important;
+            font-weight: 800 !important;
             color: white !important;
-            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
             letter-spacing: -0.025em;
         }
         
         .fc-button {
-            background: rgba(255, 255, 255, 0.15) !important;
-            border: 2px solid rgba(255, 255, 255, 0.2) !important;
-            font-weight: 700 !important;
-            border-radius: 1rem !important;
-            padding: 0.75rem 1.5rem !important;
-            margin: 0 0.5rem !important;
-            transition: all 0.4s ease !important;
+            background: rgba(255, 255, 255, 0.2) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            font-weight: 600 !important;
+            border-radius: 0.5rem !important;
+            padding: 0.5rem 1rem !important;
+            margin: 0 0.25rem !important;
+            transition: all 0.3s ease !important;
             backdrop-filter: blur(10px) !important;
             font-size: 0.875rem !important;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            color: white !important;
         }
         
         .fc-button:hover {
-            background: rgba(255, 255, 255, 0.25) !important;
+            background: rgba(255, 255, 255, 0.3) !important;
             border-color: rgba(255, 255, 255, 0.4) !important;
-            transform: translateY(-3px) scale(1.05) !important;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.25) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
         }
         
         .fc-button:disabled {
-            background: rgba(255, 255, 255, 0.08) !important;
-            border-color: rgba(255, 255, 255, 0.08) !important;
-            opacity: 0.4 !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            opacity: 0.5 !important;
         }
         
         .fc-button-active {
-            background: rgba(255, 255, 255, 0.3) !important;
-            border-color: rgba(255, 255, 255, 0.5) !important;
-            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1) !important;
+            background: rgba(255, 255, 255, 0.25) !important;
+            border-color: rgba(255, 255, 255, 0.4) !important;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2) !important;
         }
         
         .fc-daygrid-day-number {
@@ -123,14 +119,13 @@
         }
         
         .fc-col-header-cell {
-            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
-            font-weight: 800 !important;
-            color: #475569 !important;
-            text-transform: uppercase !important;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
+            font-weight: 700 !important;
+            color: #047857 !important;
             font-size: 0.75rem !important;
-            letter-spacing: 0.1em !important;
-            padding: 1.25rem 0.75rem !important;
-            border-bottom: 3px solid #e2e8f0 !important;
+            letter-spacing: 0.05em !important;
+            padding: 1rem 0.75rem !important;
+            border-bottom: 2px solid #d1fae5 !important;
             position: relative;
         }
         
@@ -140,10 +135,10 @@
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 30%;
-            height: 3px;
-            background: linear-gradient(90deg, #6366f1, #a855f7);
-            border-radius: 3px;
+            width: 20%;
+            height: 2px;
+            background: linear-gradient(90deg, #059669, #10b981);
+            border-radius: 2px;
         }
         
         .fc-daygrid-day {
@@ -153,16 +148,16 @@
         }
         
         .fc-daygrid-day:hover {
-            background: linear-gradient(135deg, #fefbff 0%, #faf5ff 100%) !important;
-            border-color: rgba(168, 85, 247, 0.2) !important;
-            transform: scale(1.02);
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
+            border-color: rgba(16, 185, 129, 0.3) !important;
+            transform: scale(1.01);
         }
         
         .fc-day-today {
             background: linear-gradient(135deg, 
-                rgba(79, 70, 229, 0.08) 0%, 
-                rgba(168, 85, 247, 0.08) 100%) !important;
-            border: 2px solid rgba(79, 70, 229, 0.3) !important;
+                rgba(16, 185, 129, 0.08) 0%, 
+                rgba(5, 150, 105, 0.08) 100%) !important;
+            border: 2px solid rgba(16, 185, 129, 0.4) !important;
             position: relative;
         }
         
@@ -174,29 +169,29 @@
             right: 0;
             bottom: 0;
             background: linear-gradient(135deg, 
-                rgba(79, 70, 229, 0.05), 
-                rgba(168, 85, 247, 0.05));
+                rgba(16, 185, 129, 0.05), 
+                rgba(5, 150, 105, 0.05));
             border-radius: inherit;
-            animation: pulse 2s infinite;
+            animation: pulse 3s infinite;
         }
         
         .fc-day-today .fc-daygrid-day-number {
-            background: linear-gradient(135deg, #4f46e5, #a855f7) !important;
+            background: linear-gradient(135deg, #059669, #10b981) !important;
             color: white !important;
             border-radius: 50% !important;
-            width: 2.5rem !important;
-            height: 2.5rem !important;
+            width: 2rem !important;
+            height: 2rem !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
             margin: 0.5rem !important;
-            font-weight: 900 !important;
-            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+            font-weight: 700 !important;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
             position: relative;
             z-index: 10;
         }
         
-        /* Modern Event Styling with Gradients */
+        /* Event Styling */
         .fc-event {
             border: none !important;
             border-radius: 0.875rem !important;
@@ -209,7 +204,6 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
             position: relative !important;
             overflow: hidden !important;
-            text-transform: uppercase;
             letter-spacing: 0.025em;
         }
         
@@ -238,21 +232,43 @@
         }
         
         .departure-event {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%) !important;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
         }
         
         .arrival-event {
-            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%) !important;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
         }
         
-        /* Loading Animation with Modern Design */
+        /* Professional Filter Buttons - Emerald Theme */
+        .filter-btn {
+            transition: all 0.3s ease;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .filter-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        /* Professional Loading Animation - Emerald Theme */
         .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(99, 102, 241, 0.1);
-            border-top: 4px solid #6366f1;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(16, 185, 129, 0.1);
+            border-top: 3px solid #10b981;
             border-radius: 50%;
-            animation: spin 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            animation: spin 1s ease-in-out infinite;
             position: relative;
         }
         
@@ -263,10 +279,10 @@
             left: 2px;
             right: 2px;
             bottom: 2px;
-            border: 3px solid transparent;
-            border-top: 3px solid #a855f7;
+            border: 2px solid transparent;
+            border-top: 2px solid #059669;
             border-radius: 50%;
-            animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse;
+            animation: spin 0.7s ease-in-out infinite reverse;
         }
         
         @keyframes spin {
@@ -274,61 +290,19 @@
             100% { transform: rotate(360deg); }
         }
         
-        /* Modern Filter Buttons */
-        .filter-btn {
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            border-radius: 1rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            position: relative;
-            overflow: hidden;
-            backdrop-filter: blur(10px);
-        }
-        
-        .filter-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, 
-                transparent, 
-                rgba(255, 255, 255, 0.2), 
-                transparent);
-            transition: left 0.5s ease;
-        }
-        
-        .filter-btn:hover::before {
-            left: 100%;
-        }
-        
-        .filter-btn.active {
-            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-            color: white;
-            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
-            transform: translateY(-2px);
-        }
-        
-        .filter-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-        }
-        
-        /* Floating Action Button */
+        /* Floating Action Button - Emerald Theme */
         .fab {
             position: fixed;
             bottom: 2rem;
             right: 2rem;
-            width: 4rem;
-            height: 4rem;
-            background: linear-gradient(135deg, #6366f1, #a855f7);
+            width: 3.5rem;
+            height: 3.5rem;
+            background: linear-gradient(135deg, #059669, #10b981);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
             transition: all 0.3s ease;
             z-index: 1000;
             animation: float 3s ease-in-out infinite;
@@ -336,48 +310,53 @@
         
         .fab:hover {
             transform: scale(1.1);
-            box-shadow: 0 12px 35px rgba(99, 102, 241, 0.6);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
         }
         
-        /* Custom Scrollbar */
+        /* Custom Scrollbar - Emerald Theme */
         ::-webkit-scrollbar {
-            width: 8px;
+            width: 6px;
         }
         
         ::-webkit-scrollbar-track {
             background: rgba(0,0,0,0.05);
-            border-radius: 4px;
+            border-radius: 3px;
         }
         
         ::-webkit-scrollbar-thumb {
-            background: linear-gradient(135deg, #6366f1, #a855f7);
-            border-radius: 4px;
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-radius: 3px;
         }
         
         ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(135deg, #4f46e5, #9333ea);
+            background: linear-gradient(135deg, #047857, #059669);
         }
         
-        /* Advanced Background Effects */
+        /* Background Pattern - Emerald Theme */
         .bg-pattern {
             background-image: 
-                radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(168, 85, 247, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
+                radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(5, 150, 105, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(4, 120, 87, 0.03) 0%, transparent 50%);
         }
         
-        /* Pulse Effect for Important Elements */
+        /* Professional Pulse Effect */
         .pulse-glow {
-            animation: pulse-glow 2s ease-in-out infinite alternate;
+            animation: pulse-glow 3s ease-in-out infinite alternate;
         }
         
         @keyframes pulse-glow {
             from {
-                box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+                box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
             }
             to {
-                box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
+                box-shadow: 0 0 25px rgba(5, 150, 105, 0.4);
             }
+        }
+
+        /* Shipment Reference Selector Styling */
+        .shipment-selector select {
+            min-width: 200px;
         }
     </style>
 </head>
@@ -405,7 +384,7 @@
                 <div class="text-center space-y-12 animate-fade-in">
                     <!-- Brand Badge -->
                     <div class="inline-flex items-center space-x-4 bg-white/80 backdrop-blur-xl rounded-full px-8 py-4 border border-white/30 shadow-2xl">
-                        <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+                        <div class="w-10 h-10 bg-gradient-to-r from-emerald-600 to-green-600 rounded-full flex items-center justify-center">
                             <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
@@ -416,7 +395,7 @@
                     <!-- Main Title -->
                     <div class="space-y-6">
                         <h1 class="text-5xl sm:text-6xl font-black text-gray-900 tracking-tight leading-tight">
-                            Shipment <span class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">Calendar</span>
+                            Shipment Calendar
                         </h1>
                         <p class="max-w-3xl mx-auto text-xl text-gray-600 leading-relaxed">
                             Advanced scheduling system for tracking shipment arrivals, departures, and logistics operations with real-time updates
@@ -464,7 +443,7 @@
                                     <span>Arrivals</span>
                                 </span>
                             </button>
-                            <button onclick="refreshCalendar()" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-300 border-2 border-transparent font-bold">
+                            <button onclick="refreshCalendar()" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl hover:bg-emerald-600 transition-all duration-300 border-2 border-transparent font-bold">
                                 <span class="flex items-center space-x-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -521,10 +500,24 @@
                                     </div>
                                 </div>
 
+                                <!-- Shipment Reference Selector -->
+                                <div class="shipment-selector relative">
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Shipment Reference</label>
+                                    <select id="shipmentReferenceSelector" onchange="onShipmentReferenceChange()" class="appearance-none bg-white/80 backdrop-blur-sm border-2 border-gray-200 rounded-xl px-4 py-3 pr-10 text-gray-700 font-semibold focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition-all duration-300">
+                                        <option value="">All Shipments</option>
+                                        <!-- Options will be populated by JavaScript -->
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none mt-6">
+                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+
                                 <!-- Go Button -->
                                 <div class="flex flex-col">
                                     <div class="h-6"></div> <!-- Spacer for alignment -->
-                                    <button onclick="navigateToMonthYear()" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl hover:from-emerald-700 hover:to-teal-700 transition-all duration-300 font-bold shadow-lg hover:shadow-xl transform hover:scale-105">
+                                    <button onclick="navigateToMonthYear()" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl hover:from-emerald-600 hover:to-green-600 transition-all duration-300 font-bold shadow-lg hover:shadow-xl transform hover:scale-105">
                                         <span class="flex items-center space-x-2">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -554,7 +547,7 @@
 
             <!-- Premium Calendar Container -->
             <div class="bg-white/95 backdrop-blur-xl rounded-3xl border border-white/30 shadow-2xl overflow-hidden">
-                <!-- Loading State with Advanced Animation -->
+                <!-- Loading State -->
                 <div id="calendarLoading" class="hidden p-16 text-center">
                     <div class="space-y-6">
                         <div class="loading-spinner mx-auto"></div>
@@ -582,7 +575,67 @@
         // Global variables
         let calendar;
         let currentFilter = 'all';
+        let currentShipmentReference = '';
         let allEvents = [];
+        let shipmentReferences = [];
+
+        // Load Shipment References
+        function loadShipmentReferences() {
+            fetch('/calendar/shipment-references', {
+                method: 'GET',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    shipmentReferences = data.data;
+                    populateShipmentReferenceSelector();
+                }
+            })
+            .catch(error => {
+                console.error('Error loading shipment references:', error);
+                showNotification('Failed to load shipment references', 'error');
+            });
+        }
+
+        // Populate Shipment Reference Selector
+        function populateShipmentReferenceSelector() {
+            const selector = document.getElementById('shipmentReferenceSelector');
+            
+            // Clear existing options (except "All Shipments")
+            while (selector.children.length > 1) {
+                selector.removeChild(selector.lastChild);
+            }
+            
+            // Add shipment reference options
+            shipmentReferences.forEach(ref => {
+                const option = document.createElement('option');
+                option.value = ref.shipment_reference;
+                option.textContent = `${ref.shipment_reference}`;
+                selector.appendChild(option);
+            });
+        }
+
+        // Handle Shipment Reference Change
+        function onShipmentReferenceChange() {
+            const selector = document.getElementById('shipmentReferenceSelector');
+            currentShipmentReference = selector.value;
+            
+            // Show loading and refresh calendar
+            showLoading(true);
+            calendar.refetchEvents();
+            
+            // Show notification
+            if (currentShipmentReference) {
+                showNotification(`Filtered by: ${currentShipmentReference}`, 'info');
+            } else {
+                showNotification('Showing all shipments', 'info');
+            }
+        }
 
         // Month/Year Navigation Functions
         function initializeMonthYearSelectors() {
@@ -739,233 +792,191 @@
             }
         }
 
-        // Enhanced event details function with clickable BL Numbers
-function showEventDetails(event) {
-    const eventType = event.extendedProps.type;
-    const eventDate = event.start;
-    const blNumbers = event.extendedProps.bl_numbers;
-    const count = event.extendedProps.count;
-    
-    const iconColor = eventType === 'departure' ? '#ef4444' : '#10b981';
-    const bgGradient = eventType === 'departure' 
-        ? 'linear-gradient(135deg, #fef2f2, #fee2e2)' 
-        : 'linear-gradient(135deg, #f0fdf4, #dcfce7)';
-    
-    // Split BL numbers and create clickable list
-    const blNumbersList = blNumbers.split(', ').map(bl => {
-        const trimmedBl = bl.trim();
-        return `<div style="padding: 0.75rem; margin: 0.5rem 0; background: ${eventType === 'departure' ? '#fef2f2' : '#f0fdf4'}; border-radius: 0.5rem; font-family: monospace; font-size: 0.875rem; font-weight: 600; color: #374151; border-left: 4px solid ${iconColor}; cursor: pointer; transition: all 0.3s ease; position: relative;" 
-                    class="bl-number-item" 
-                    onclick="trackBlNumber('${trimmedBl}')"
-                    onmouseover="this.style.transform='translateX(8px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'"
-                    onmouseout="this.style.transform='translateX(0)'; this.style.boxShadow='none'">
-                <div style="display: flex; align-items: center; justify-content: between;">
-                    <span style="flex: 1;">${trimmedBl}</span>
-                    <svg style="width: 1rem; height: 1rem; color: ${iconColor}; margin-left: 0.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-2M14 4h6m0 0v6m0-6L10 14"/>
-                    </svg>
+        // Enhanced event details function
+        function showEventDetails(event) {
+            const eventType = event.extendedProps.type;
+            const eventDate = event.start;
+            const blNumbers = event.extendedProps.bl_numbers;
+            const count = event.extendedProps.count;
+            const shipmentRef = event.extendedProps.shipment_reference;
+            
+            const iconColor = eventType === 'departure' ? '#ef4444' : '#10b981';
+            const bgGradient = eventType === 'departure' 
+                ? 'linear-gradient(135deg, #fef2f2, #fee2e2)' 
+                : 'linear-gradient(135deg, #f0fdf4, #dcfce7)';
+            
+            // Split BL numbers and create clickable list
+            const blNumbersList = blNumbers.split(', ').map(bl => {
+                const trimmedBl = bl.trim();
+                return `<div style="padding: 0.75rem; margin: 0.5rem 0; background: ${eventType === 'departure' ? '#fef2f2' : '#f0fdf4'}; border-radius: 0.5rem; font-family: monospace; font-size: 0.875rem; font-weight: 600; color: #374151; border-left: 4px solid ${iconColor}; cursor: pointer; transition: all 0.3s ease; position: relative;" 
+                            class="bl-number-item" 
+                            onclick="trackBlNumber('${trimmedBl}')"
+                            onmouseover="this.style.transform='translateX(8px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'"
+                            onmouseout="this.style.transform='translateX(0)'; this.style.boxShadow='none'">
+                        <div style="display: flex; align-items: center; justify-content: between;">
+                            <span style="flex: 1;">${trimmedBl}</span>
+                            <svg style="width: 1rem; height: 1rem; color: ${iconColor}; margin-left: 0.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-2M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </div>
+                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transform: translateX(-100%); transition: transform 0.5s ease;" class="shine-effect"></div>
+                    </div>`;
+            }).join('');
+            
+            const shipmentRefSection = shipmentRef ? `
+                <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.75rem;">
+                    <div style="width: 2.5rem; height: 2.5rem; background: #8b5cf6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <svg style="width: 1.25rem; height: 1.25rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p style="font-weight: 700; color: #1f2937; margin: 0;">Shipment Reference</p>
+                        <p style="color: #6b7280; margin: 0;">${shipmentRef}</p>
+                    </div>
                 </div>
-                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transform: translateX(-100%); transition: transform 0.5s ease;" class="shine-effect"></div>
-            </div>`;
-    }).join('');
-    
-    Swal.fire({
-        title: `<div style="background: ${bgGradient}; padding: 1rem; border-radius: 1rem; margin: -1rem -1rem 1rem -1rem;">
-            <div style="display: flex; align-items: center; justify-content: center; gap: 0.75rem;">
-                <div style="width: 3rem; height: 3rem; background: ${iconColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                    <svg style="width: 1.5rem; height: 1.5rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${eventType === 'departure' ? 'M17 8l4 4m0 0l-4 4m4-4H3' : 'M7 8l-4 4m0 0l4 4m0-4h18'}"/>
-                    </svg>
-                </div>
-                <div>
-                    <h3 style="font-size: 1.5rem; font-weight: 800; color: #1f2937; margin: 0;">${event.title}</h3>
-                    <p style="color: #6b7280; margin: 0; font-weight: 600;">${eventType === 'departure' ? 'Departure' : 'Arrival'} Details</p>
-                </div>
-            </div>
-        </div>`,
-        html: `
-            <div style="text-align: left; padding: 1rem;">
-                <div style="display: grid; gap: 1.5rem;">
-                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.75rem;">
-                        <div style="width: 2.5rem; height: 2.5rem; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                            <svg style="width: 1.25rem; height: 1.25rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            ` : '';
+            
+            Swal.fire({
+                title: `<div style="background: ${bgGradient}; padding: 1rem; border-radius: 1rem; margin: -1rem -1rem 1rem -1rem;">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 0.75rem;">
+                        <div style="width: 3rem; height: 3rem; background: ${iconColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <svg style="width: 1.5rem; height: 1.5rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${eventType === 'departure' ? 'M17 8l4 4m0 0l-4 4m4-4H3' : 'M7 8l-4 4m0 0l4 4m0-4h18'}"/>
                             </svg>
                         </div>
                         <div>
-                            <p style="font-weight: 700; color: #1f2937; margin: 0;">Schedule Date</p>
-                            <p style="color: #6b7280; margin: 0;">${new Date(eventDate).toLocaleDateString('en-GB', { 
-                                weekday: 'long', 
-                                year: 'numeric',
-                                month: 'long', 
-                                day: 'numeric' 
-                            })}</p>
+                            <h3 style="font-size: 1.5rem; font-weight: 800; color: #1f2937; margin: 0;">${event.title}</h3>
+                            <p style="color: #6b7280; margin: 0; font-weight: 600;">${eventType === 'departure' ? 'Departure' : 'Arrival'} Details</p>
                         </div>
                     </div>
-                    
-                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.75rem;">
-                        <div style="width: 2.5rem; height: 2.5rem; background: ${iconColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                            <svg style="width: 1.25rem; height: 1.25rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <p style="font-weight: 700; color: #1f2937; margin: 0;">Total Count</p>
-                            <p style="color: #6b7280; margin: 0;">${count} shipment${count > 1 ? 's' : ''}</p>
-                        </div>
-                    </div>
-                    
-                    <div style="padding: 1rem; background: #f8fafc; border-radius: 0.75rem;">
-                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                            <div style="width: 2.5rem; height: 2.5rem; background: #8b5cf6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                <svg style="width: 1.25rem; height: 1.25rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                </svg>
+                </div>`,
+                html: `
+                    <div style="text-align: left; padding: 1rem;">
+                        <div style="display: grid; gap: 1.5rem;">
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.75rem;">
+                                <div style="width: 2.5rem; height: 2.5rem; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <svg style="width: 1.25rem; height: 1.25rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p style="font-weight: 700; color: #1f2937; margin: 0;">Schedule Date</p>
+                                    <p style="color: #6b7280; margin: 0;">${new Date(eventDate).toLocaleDateString('en-GB', { 
+                                        weekday: 'long', 
+                                        year: 'numeric',
+                                        month: 'long', 
+                                        day: 'numeric' 
+                                    })}</p>
+                                </div>
                             </div>
-                            <div>
-                                <p style="font-weight: 700; color: #1f2937; margin: 0;">BL Numbers</p>
-                                <p style="color: #6b7280; margin: 0; font-size: 0.875rem;">Click any BL Number to track container</p>
+                            
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border-radius: 0.75rem;">
+                                <div style="width: 2.5rem; height: 2.5rem; background: ${iconColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <svg style="width: 1.25rem; height: 1.25rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p style="font-weight: 700; color: #1f2937; margin: 0;">Total Count</p>
+                                    <p style="color: #6b7280; margin: 0;">${count} shipment${count > 1 ? 's' : ''}</p>
+                                </div>
+                            </div>
+                            
+                            ${shipmentRefSection}
+                            
+                            <div style="padding: 1rem; background: #f8fafc; border-radius: 0.75rem;">
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                    <div style="width: 2.5rem; height: 2.5rem; background: #8b5cf6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                        <svg style="width: 1.25rem; height: 1.25rem; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p style="font-weight: 700; color: #1f2937; margin: 0;">BL Numbers</p>
+                                        <p style="color: #6b7280; margin: 0; font-size: 0.875rem;">Click any BL Number to track container</p>
+                                    </div>
+                                </div>
+                                <div style="max-height: 300px; overflow-y: auto; background: white; border-radius: 0.5rem; padding: 1rem; border: 1px solid #e5e7eb;">
+                                    ${blNumbersList}
+                                </div>
+                                <div style="margin-top: 1rem; padding: 0.75rem; background: #fffbeb; border: 1px solid #f59e0b; border-radius: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <svg style="width: 1.25rem; height: 1.25rem; color: #f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <span style="color: #92400e; font-size: 0.875rem; font-weight: 600;">Click any BL Number above to open container tracking</span>
+                                </div>
                             </div>
                         </div>
-                        <div style="max-height: 300px; overflow-y: auto; background: white; border-radius: 0.5rem; padding: 1rem; border: 1px solid #e5e7eb;">
-                            ${blNumbersList}
-                        </div>
-                        <div style="margin-top: 1rem; padding: 0.75rem; background: #fffbeb; border: 1px solid #f59e0b; border-radius: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                            <svg style="width: 1.25rem; height: 1.25rem; color: #f59e0b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            <span style="color: #92400e; font-size: 0.875rem; font-weight: 600;">Click any BL Number above to open container tracking</span>
-                        </div>
                     </div>
-                </div>
-            </div>
-        `,
-        showConfirmButton: true,
-        confirmButtonText: 'Close',
-        confirmButtonColor: iconColor,
-        width: '700px',
-        padding: '0',
-        background: 'rgba(255, 255, 255, 0.98)',
-        backdrop: 'rgba(0, 0, 0, 0.4)',
-        showClass: {
-            popup: 'animate__animated animate__zoomIn animate__faster'
-        },
-        hideClass: {
-            popup: 'animate__animated animate__zoomOut animate__faster'
-        },
-        customClass: {
-            popup: 'rounded-2xl shadow-2xl border border-white/20',
-            confirmButton: 'rounded-xl font-bold px-8 py-3 text-lg'
-        },
-        didOpen: () => {
-            // Add hover effects to BL number items
-            const blItems = document.querySelectorAll('.bl-number-item');
-            blItems.forEach(item => {
-                item.addEventListener('mouseenter', function() {
-                    const shineEffect = this.querySelector('.shine-effect');
-                    if (shineEffect) {
-                        shineEffect.style.transform = 'translateX(100%)';
-                    }
-                });
-                
-                item.addEventListener('mouseleave', function() {
-                    const shineEffect = this.querySelector('.shine-effect');
-                    if (shineEffect) {
-                        setTimeout(() => {
-                            shineEffect.style.transform = 'translateX(-100%)';
-                        }, 500);
-                    }
-                });
+                `,
+                showConfirmButton: true,
+                confirmButtonText: 'Close',
+                confirmButtonColor: iconColor,
+                width: '700px',
+                padding: '0',
+                background: 'rgba(255, 255, 255, 0.98)',
+                backdrop: 'rgba(0, 0, 0, 0.4)',
+                showClass: {
+                    popup: 'animate__animated animate__zoomIn animate__faster'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__zoomOut animate__faster'
+                },
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl border border-white/20',
+                    confirmButton: 'rounded-xl font-bold px-8 py-3 text-lg'
+                },
+                didOpen: () => {
+                    // Add hover effects to BL number items
+                    const blItems = document.querySelectorAll('.bl-number-item');
+                    blItems.forEach(item => {
+                        item.addEventListener('mouseenter', function() {
+                            const shineEffect = this.querySelector('.shine-effect');
+                            if (shineEffect) {
+                                shineEffect.style.transform = 'translateX(100%)';
+                            }
+                        });
+                        
+                        item.addEventListener('mouseleave', function() {
+                            const shineEffect = this.querySelector('.shine-effect');
+                            if (shineEffect) {
+                                setTimeout(() => {
+                                    shineEffect.style.transform = 'translateX(-100%)';
+                                }, 500);
+                            }
+                        });
+                    });
+                }
             });
         }
-    });
-}
 
-// Function to handle BL Number tracking
-function trackBlNumber(blNumber) {
-    // Show loading state
-    Swal.fire({
-        title: 'Redirecting...',
-        html: `Opening container tracking for <strong>${blNumber}</strong>`,
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        background: 'rgba(255, 255, 255, 0.98)',
-        customClass: {
-            popup: 'rounded-2xl shadow-2xl border border-white/20'
-        },
-        didOpen: () => {
-            Swal.showLoading();
-        }
-    });
+        // Function to handle BL Number tracking
+        function trackBlNumber(blNumber) {
+            // Show loading state
+            Swal.fire({
+                title: 'Redirecting...',
+                html: `Opening container tracking for <strong>${blNumber}</strong>`,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                background: 'rgba(255, 255, 255, 0.98)',
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl border border-white/20'
+                },
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
 
-    // Create URL with BL number parameter
-    const dashboardUrl = `${window.location.origin}/dashboard-db?bl_number=${encodeURIComponent(blNumber)}`;
-    
-    // Small delay for better UX
-    setTimeout(() => {
-        window.location.href = dashboardUrl;
-    }, 800);
-}
-
-// Function to check for BL number in URL and auto-search
-function checkForAutoSearch() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const blNumber = urlParams.get('bl_number');
-    
-    if (blNumber) {
-        // Fill the input field
-        const blInput = document.getElementById('blNumber');
-        if (blInput) {
-            blInput.value = blNumber;
+            // Create URL with BL number parameter
+            const dashboardUrl = `${window.location.origin}/dashboard-db?bl_number=${encodeURIComponent(blNumber)}`;
             
-            // Show auto-search notification
-            showNotification(`Auto-searching for BL: ${blNumber}`, 'info');
-            
-            // Auto-trigger search after a short delay
+            // Small delay for better UX
             setTimeout(() => {
-                searchTracking();
-                // Clean URL after search
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }, 1000);
+                window.location.href = dashboardUrl;
+            }, 800);
         }
-    }
-}
-
-// Enhanced notification function (if not already exists)
-function showNotification(message, type = 'info') {
-    const colors = {
-        success: 'from-green-500 to-emerald-600',
-        error: 'from-red-500 to-rose-600',
-        info: 'from-blue-500 to-indigo-600',
-        warning: 'from-yellow-500 to-orange-600'
-    };
-    
-    const notification = document.createElement('div');
-    notification.className = `fixed top-6 right-6 z-50 p-4 rounded-xl text-white font-semibold shadow-2xl transform translate-x-full transition-transform duration-300 bg-gradient-to-r ${colors[type]}`;
-    notification.textContent = message;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.classList.remove('translate-x-full');
-    }, 100);
-    
-    setTimeout(() => {
-        notification.classList.add('translate-x-full');
-        setTimeout(() => {
-            document.body.removeChild(notification);
-        }, 300);
-    }, 4000);
-}
-
-// Add to dashboard-db page initialization
-document.addEventListener('DOMContentLoaded', function() {
-    // Existing initialization code...
-    
-    // Check for auto-search parameter
-    checkForAutoSearch();
-});
 
         // Add notification system
         function showNotification(message, type = 'info') {
@@ -994,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 3000);
         }
 
-        // Inisialisassi FullCalendar untuk jalanin semua events
+        // Initialize FullCalendar
         document.addEventListener('DOMContentLoaded', function() {
             var calendarEl = document.getElementById('calendar');
             
@@ -1010,11 +1021,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 events: function(fetchInfo, successCallback, failureCallback) {
                     showLoading(true);
                     
-                    // Fetch events dari server dengan parameter tanggal
-                    fetch('{{ route("calendar.events") }}?' + new URLSearchParams({
+                    // Build URL with parameters
+                    const params = new URLSearchParams({
                         start: fetchInfo.startStr,
                         end: fetchInfo.endStr
-                    }), {
+                    });
+                    
+                    // Add shipment reference filter if selected
+                    if (currentShipmentReference) {
+                        params.append('shipment_reference', currentShipmentReference);
+                    }
+                    
+                    // Fetch events from server
+                    fetch('/calendar/events?' + params.toString(), {
                         method: 'GET',
                         headers: {
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -1127,6 +1146,9 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Initialize month/year selectors
             initializeMonthYearSelectors();
+            
+            // Load shipment references
+            loadShipmentReferences();
             
             // Initial load with delay for smooth loading
             setTimeout(() => {

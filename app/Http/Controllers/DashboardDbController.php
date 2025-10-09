@@ -7,6 +7,7 @@ use App\Models\API_Events;
 use App\Models\API_Locations;
 use App\Models\API_Route;
 use App\Models\API_Vessel;
+use App\Models\Xls_OceanShipment; // TAMBAHKAN INI
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Models\MstTracking;
@@ -50,6 +51,24 @@ class DashboardDbController extends Controller
             $vessels = API_Vessel::where('blnumber', $blNumber)->get();
             $routes = API_Route::where('blnumber', $blNumber)->get();
 
+            // TAMBAHKAN: Ambil data promised dates dengan error handling
+            $promisedDates = null;
+            try {
+                $oceanShipment = Xls_OceanShipment::where('booking_number', $blNumber)
+                    ->orWhere('booking_number', $blNumber)
+                    ->first();
+                
+                if ($oceanShipment) {
+                    $promisedDates = [
+                        'promised_etd' => $oceanShipment->promised_etd,
+                        'promised_eta' => $oceanShipment->promised_eta
+                    ];
+                }
+            } catch (\Exception $e) {
+                Log::warning("Could not fetch promised dates for BL {$blNumber}: " . $e->getMessage());
+                $promisedDates = null;
+            }
+
             // Format data EXACT seperti API response Searates
             $response = [
                 'status' => 'success',
@@ -80,7 +99,8 @@ class DashboardDbController extends Controller
                     'facilities' => [], // Empty array since we don't have facilities table
                     'route' => null,
                     'vessels' => [],
-                    'containers' => []
+                    'containers' => [],
+                    'promised_dates' => $promisedDates // TAMBAHKAN INI
                 ]
             ];
 

@@ -5,6 +5,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardSearatesAPI;
 use App\Http\Controllers\DashboardDbController;
+use App\Http\Controllers\ExcelImportController;
 use App\Http\Controllers\ImportManualOceanShipments;
 use App\Http\Controllers\OceanShipmentsController;
 use App\Http\Controllers\OceanShipmentsManualController;
@@ -17,41 +18,52 @@ Route::post('/', [LoginController::class, 'login'])->name('login.process');
 
 // Protected routes (require authentication) - gunakan 'auth' middleware bawaan
 // Route::middleware(['auth.user'])->group(function () {
-    
-    // Logout route
-    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-    
-    // Dashboard routes
-    Route::get('/dashboard', [DashboardSearatesAPI::class, 'index'])->name('dashboard');
-    Route::post('/api/search-tracking', [DashboardSearatesAPI::class, 'search'])->name('dashboard.search');
 
-    // Dashboard Database Routes
-    Route::get('/dashboard-db', [DashboardDbController::class, 'index'])->name('dashboard-db');
-    Route::post('/api/search-tracking-db', [DashboardDbController::class, 'search'])->name('dashboard-db.search');
+// Logout route
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    // Calendar Routes
-    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
-    Route::get('/api/calendar-events', [CalendarController::class, 'getEvents'])->name('calendar.events');
-    Route::get('/api/calendar-event-details', [CalendarController::class, 'getEventDetails'])->name('calendar.event.details');
+// Dashboard routes
+Route::get('/dashboard', [DashboardSearatesAPI::class, 'index'])->name('dashboard');
+Route::post('/api/search-tracking', [DashboardSearatesAPI::class, 'search'])->name('dashboard.search');
 
-    // Import Excel Routes
-    Route::get('/import-excel', [UserTestingController::class, 'index'])->name('excel-import');
-    Route::post('/import-excel', [UserTestingController::class, 'store'])->name('import.excel');
-    Route::get('/download-template', [UserTestingController::class, 'downloadTemplate'])->name('download.template');
-    Route::get('/importing', [UserTestingController::class, 'import']);
+// Dashboard Database Routes
+Route::get('/dashboard-db', [DashboardDbController::class, 'index'])->name('dashboard-db');
+Route::post('/api/search-tracking-db', [DashboardDbController::class, 'search'])->name('dashboard-db.search');
 
-    // Searates API routes (for development/testing)
-    Route::get('/searates', [SearatesApiController::class, 'index']);
-    Route::get('/insert-searates', function () {
-        return view('searates');
-    });
+// Calendar Routes
+Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
+Route::get('/calendar/events', [CalendarController::class, 'getEvents'])->name('calendar.events');
+Route::get('/calendar/event-details', [CalendarController::class, 'getEventDetails'])->name('calendar.event-details');
+Route::get('/calendar/shipment-references', [CalendarController::class, 'getShipmentReferences'])->name('calendar.shipment-references');
 
-    Route::get('/import-manual', [ImportManualOceanShipments::class, 'index'])->name('import-manual');
-    Route::post('import-manual-store', [ImportManualOceanShipments::class, 'store'])->name('import-manual.store');
+// Import Excel Routes
+Route::get('/import-excel', [ExcelImportController::class, 'index'])->name('excel-import');
+Route::post('/import-excel', [ExcelImportController::class, 'store'])->name('import.excel');
+Route::get('/download-template', [ExcelImportController::class, 'downloadTemplate'])->name('download.template');
+Route::get('/importing', [ExcelImportController::class, 'import']);
 
-        // Ocean Shipments Routes
-    Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
-    Route::post('/ocean-shipments/search', [OceanShipmentsController::class, 'search'])->name('ocean-shipments.search');
+//Add Ocean Shipments Combined
+Route::get('/ocean-shipments-add', function () {
+    return view('ocean-shipments-combined');
+})->name('ocean-shipments.combined');
+
+// Searates API routes (for development/testing)
+Route::get('/searates', [SearatesApiController::class, 'index']);
+Route::get('/insert-searates', function () {
+    return view('searates');
+});
+
+Route::get('/import-manual', [ImportManualOceanShipments::class, 'index'])->name('import-manual');
+Route::post('import-manual-store', [ImportManualOceanShipments::class, 'store'])->name('import-manual.store');
+
+// Ocean Shipments Routes
+Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
+Route::post('/ocean-shipments/search', [OceanShipmentsController::class, 'search'])->name('ocean-shipments.search');
+
+Route::get('/api/containers/{bookingNumber}', [OceanShipmentsController::class, 'getContainers'])->name('api.containers.by-booking');
+Route::get('/api/containers/{bookingNumber}/count', [OceanShipmentsController::class, 'getContainerCount'])->name('api.containers.count');
+Route::get('/api/container/{containerNumber}', [OceanShipmentsController::class, 'getContainerDetails'])->name('api.container.details');
+Route::get('/api/shipment/{bookingNumber}/with-containers', [OceanShipmentsController::class, 'getShipmentWithContainers'])->name('api.shipment.with-containers');
 
 // Redirect any other routes to login
 Route::fallback(function () {

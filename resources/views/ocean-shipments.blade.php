@@ -19,6 +19,8 @@
                         'fade-in': 'fadeIn 0.5s ease-in-out',
                         'slide-up': 'slideUp 0.3s ease-out',
                         'bounce-gentle': 'bounceGentle 2s infinite',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'scale-up': 'scaleUp 0.2s ease-out',
                     }
                 }
             }
@@ -46,6 +48,30 @@
             to {
                 opacity: 1;
                 transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleUp {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
             }
         }
 
@@ -78,45 +104,176 @@
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
 
-        /* Advanced Background Effects */
+        /* Professional Background - Subtle Green Pattern */
         .bg-pattern {
             background-image:
-                radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(168, 85, 247, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
+                radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.02) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(5, 150, 105, 0.02) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(4, 120, 87, 0.02) 0%, transparent 50%);
         }
 
-        /* Table hover effects */
+        /* Table hover effects - Professional */
         .table-row {
             transition: all 0.2s ease;
         }
 
         .table-row:hover {
-            background-color: rgba(99, 102, 241, 0.02);
+            background-color: rgba(16, 185, 129, 0.02);
             transform: translateY(-1px);
         }
 
-        /* Clickable booking number styling */
+        /* Clickable booking number styling - Green Theme */
         .booking-link {
             cursor: pointer;
             transition: all 0.2s ease;
+            color: #059669;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .booking-link:hover {
-            color: #4f46e5;
+            color: #047857;
             font-weight: 600;
             text-decoration: underline;
-            text-decoration-color: #4f46e5;
+            text-decoration-color: #047857;
         }
 
-        /* Search input styling */
+        /* Container dropdown styles */
+        .container-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .dropdown-toggle:hover {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-toggle.active {
+            transform: rotate(180deg);
+            color: #047857;
+        }
+
+        /* Container section styles - inline expansion */
+        .container-section {
+            transition: all 0.3s ease;
+            border-left: 4px solid #10b981;
+        }
+
+        .container-section.show {
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .container-content {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .container-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .container-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .container-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.1);
+            border-color: #d1fae5;
+        }
+
+        .container-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #047857;
+        }
+
+        .status-delivered {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: #15803d;
+        }
+
+        .status-in-transit {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #1d4ed8;
+        }
+
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+        }
+
+        /* Search input styling - Green Focus */
         .search-input {
             transition: all 0.3s ease;
         }
 
         .search-input:focus {
-            transform: scale(1.02);
-            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.1);
+            transform: scale(1.01);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Container count badge */
+        .container-count {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 8px;
+        }
+
+        /* Loading spinner for containers */
+        .container-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #e5e7eb;
+            border-top: 2px solid #10b981;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* No containers message */
+        .no-containers {
+            padding: 16px;
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
         }
     </style>
 </head>
@@ -135,9 +292,9 @@
         <header class="pt-8 pb-8">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center space-y-6">
-                    <!-- Brand -->
-                    <div class="inline-flex items-center space-x-3 bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 border border-gray-200 shadow-lg">
-                        <div class="w-8 h-8 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center">
+                    <!-- Brand - Professional Green -->
+                    <div class="inline-flex items-center space-x-3 bg-white/90 backdrop-blur-sm rounded-full px-6 py-3 border border-gray-200 shadow-lg">
+                        <div class="w-8 h-8 bg-gradient-to-r from-emerald-600 to-green-600 rounded-full flex items-center justify-center">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
@@ -151,7 +308,7 @@
                     </h1>
 
                     <p class="max-w-2xl mx-auto text-lg text-gray-600">
-                        View and manage all your ocean shipments in one place
+                        View and manage all your ocean shipments and containers in one place
                     </p>
                 </div>
             </div>
@@ -160,90 +317,29 @@
         <!-- Main Content -->
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
 
-            <!-- Search Section -->
-            <!-- <div class="mb-8">
-                <div class="bg-white rounded-3xl border border-gray-200 shadow-xl p-8">
-                    <h3 class="text-xl font-bold text-gray-900 mb-6">Search Shipments</h3>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Booking Number</label>
-                            <input type="text" id="searchBooking" placeholder="Enter booking number" 
-                                   class="search-input w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Shipper</label>
-                            <input type="text" id="searchShipper" placeholder="Enter shipper name" 
-                                   class="search-input w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Consignee</label>
-                            <input type="text" id="searchConsignee" placeholder="Enter consignee name" 
-                                   class="search-input w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Ocean Line</label>
-                            <input type="text" id="searchOceanLine" placeholder="Enter ocean line" 
-                                   class="search-input w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">MBL Number</label>
-                            <input type="text" id="searchMBL" placeholder="Enter MBL number" 
-                                   class="search-input w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">HBL Number</label>
-                            <input type="text" id="searchHBL" placeholder="Enter HBL number" 
-                                   class="search-input w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        </div>
-                    </div>
-
-                    <div class="flex justify-between items-center mt-6">
-                        <div class="flex space-x-3">
-                            <button onclick="searchShipments()" 
-                                    class="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center space-x-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                                <span>Search</span>
-                            </button>
-                            <button onclick="resetSearch()" 
-                                    class="px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center space-x-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
-                                <span>Reset</span>
-                            </button>
-                        </div>
-                        <div id="searchCounter" class="text-sm text-gray-600 font-medium">
-                            Total: <span id="totalCount">{{ $oceanShipments->count() ?? 0 }}</span> shipments
-                        </div>
-                    </div>
-                </div>
-            </div> -->
-
-            <!-- Loading State -->
+            <!-- Loading State - Green Theme -->
             <div id="loading" class="hidden mb-8 animate-fade-in">
                 <div class="bg-white rounded-3xl border border-gray-200 p-12 text-center shadow-xl">
-                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full mb-6 animate-bounce-gentle">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full mb-6 animate-bounce-gentle">
                         <svg class="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
                     </div>
-                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Searching Shipments...</h3>
-                    <p class="text-gray-600">Please wait while we search through your shipments</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Loading Shipments...</h3>
+                    <p class="text-gray-600">Please wait while we fetch your shipment data</p>
                 </div>
             </div>
 
-            <!-- Shipments Table -->
-            <div class="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
-                <div class="px-8 py-6 border-b border-gray-200 bg-gradient-to-r from-purple-600 to-pink-600">
+            <!-- Shipments Table - Professional Design -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
+                <!-- Header - Subtle Green Gradient -->
+                <div class="px-8 py-6 border-b border-gray-200 bg-gradient-to-r from-emerald-600 to-green-600">
                     <h3 class="text-2xl font-bold text-white flex items-center space-x-3">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                         </svg>
-                        <span>Ocean Shipments</span>
+                        <span>Ocean Shipments & Containers</span>
                     </h3>
                 </div>
 
@@ -264,12 +360,23 @@
                         <tbody id="shipmentsTableBody" class="bg-white divide-y divide-gray-200">
                             @if(isset($oceanShipments) && $oceanShipments->count() > 0)
                                 @foreach($oceanShipments as $shipment)
+                                <!-- Main Shipment Row -->
                                 <tr class="table-row">
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="booking-link text-purple-600 font-bold text-lg" 
-                                              onclick="goToTracking('{{ $shipment->booking_number }}')">
-                                            {{ $shipment->booking_number ?? 'N/A' }}
-                                        </span>
+                                        <div class="flex items-center space-x-3">
+                                            <div class="booking-link font-bold text-lg" 
+                                                 onclick="goToTracking('{{ $shipment->booking_number }}')">
+                                                <span>{{ $shipment->booking_number ?? 'N/A' }}</span>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <svg class="w-4 h-4 dropdown-toggle text-emerald-600 cursor-pointer" 
+                                                     fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                                     onclick="toggleContainerSection('{{ $shipment->booking_number }}')">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                                </svg>
+                                                <span id="container-count-{{ $shipment->booking_number }}" class="container-count hidden">0</span>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="text-sm font-medium text-gray-900">{{ $shipment->ocean_line ?? 'N/A' }}</div>
@@ -302,15 +409,34 @@
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
                                             Active
                                         </span>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Container Section Row (Hidden by default) -->
+                                <tr id="container-section-{{ $shipment->booking_number }}" class="container-section hidden">
+                                    <td colspan="8" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
+                                        <div class="px-6 py-4">
+                                            <div class="flex items-center space-x-2 mb-3">
+                                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                                </svg>
+                                                <h4 class="text-sm font-semibold text-emerald-800">Containers</h4>
+                                            </div>
+                                            
+                                            <!-- Container Content -->
+                                            <div id="container-content-{{ $shipment->booking_number }}" class="container-content">
+                                                <!-- Content will be loaded dynamically -->
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="7" class="px-6 py-12 text-center">
+                                    <td colspan="8" class="px-6 py-12 text-center">
                                         <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                                             <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
@@ -327,7 +453,7 @@
             </div>
 
             <!-- No Results Message -->
-            <div id="noResults" class="hidden bg-white rounded-3xl border border-gray-200 shadow-xl p-12 text-center">
+            <div id="noResults" class="hidden bg-white rounded-2xl border border-gray-200 shadow-lg p-12 text-center">
                 <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                     <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -342,6 +468,8 @@
 
     <script>
         let allShipments = @json($oceanShipments ?? []);
+        let containerCache = {}; // Cache for container data
+        let openDropdowns = new Set(); // Track open dropdowns
 
         // Format date function
         function formatDate(dateString) {
@@ -369,6 +497,175 @@
             window.location.href = `{{ route('dashboard-db') }}?bl_number=${encodeURIComponent(bookingNumber)}`;
         }
 
+        // Toggle container section (expandable row)
+        function toggleContainerSection(bookingNumber) {
+            const containerSection = document.getElementById(`container-section-${bookingNumber}`);
+            const toggle = document.querySelector(`[onclick="toggleContainerSection('${bookingNumber}')"]`);
+            
+            if (containerSection.classList.contains('hidden')) {
+                // Close all other sections first
+                closeAllContainerSections();
+                
+                // Open this section
+                containerSection.classList.remove('hidden');
+                containerSection.classList.add('show');
+                toggle.classList.add('active');
+                openDropdowns.add(bookingNumber);
+                
+                // Load container data if not cached
+                if (!containerCache[bookingNumber]) {
+                    loadContainerDataInline(bookingNumber);
+                }
+            } else {
+                // Close this section
+                containerSection.classList.add('hidden');
+                containerSection.classList.remove('show');
+                toggle.classList.remove('active');
+                openDropdowns.delete(bookingNumber);
+            }
+        }
+
+        // Close all container sections
+        function closeAllContainerSections() {
+            openDropdowns.forEach(bookingNumber => {
+                const containerSection = document.getElementById(`container-section-${bookingNumber}`);
+                const toggle = document.querySelector(`[onclick="toggleContainerSection('${bookingNumber}')"]`);
+                
+                if (containerSection) {
+                    containerSection.classList.add('hidden');
+                    containerSection.classList.remove('show');
+                }
+                if (toggle) {
+                    toggle.classList.remove('active');
+                }
+            });
+            openDropdowns.clear();
+        }
+
+        // Load container data for inline display
+        async function loadContainerDataInline(bookingNumber) {
+            const containerContent = document.getElementById(`container-content-${bookingNumber}`);
+            const countBadge = document.getElementById(`container-count-${bookingNumber}`);
+            
+            // Show loading
+            containerContent.innerHTML = `
+                <div class="container-loading">
+                    <div class="loading-spinner"></div>
+                    <span class="ml-2 text-gray-600">Loading containers...</span>
+                </div>
+            `;
+            
+            try {
+                // Fetch container data from API
+                const response = await fetch(`/api/containers/${encodeURIComponent(bookingNumber)}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch container data');
+                }
+                
+                const data = await response.json();
+                
+                // Cache the data
+                containerCache[bookingNumber] = data.containers || [];
+                
+                // Update container count badge
+                const containerCount = containerCache[bookingNumber].length;
+                if (containerCount > 0) {
+                    countBadge.textContent = containerCount;
+                    countBadge.classList.remove('hidden');
+                }
+                
+                // Render container grid
+                renderContainerGrid(bookingNumber, containerCache[bookingNumber]);
+                
+            } catch (error) {
+                console.error('Error loading container data:', error);
+                containerContent.innerHTML = `
+                    <div class="text-center py-8">
+                        <svg class="w-8 h-8 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p class="text-gray-500">Failed to load container data</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Render container grid layout
+        function renderContainerGrid(bookingNumber, containers) {
+            const containerContent = document.getElementById(`container-content-${bookingNumber}`);
+            
+            if (!containers || containers.length === 0) {
+                containerContent.innerHTML = `
+                    <div class="text-center py-8">
+                        <svg class="w-8 h-8 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                        <p class="text-gray-500 text-sm">No containers found for this booking</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="container-grid">';
+            containers.forEach(container => {
+                const statusClass = getContainerStatusClass(container.status);
+                html += `
+                    <div class="container-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                </svg>
+                                <span class="font-bold text-gray-900">${container.number || 'N/A'}</span>
+                            </div>
+                            <span class="container-status ${statusClass}">
+                                ${container.status || 'Unknown'}
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <div class="flex justify-between">
+                                <span>Type:</span>
+                                <span class="font-medium">${container.size_type || 'N/A'}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>ISO Code:</span>
+                                <span class="font-medium">${container.iso_code || 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            containerContent.innerHTML = html;
+        }
+
+        // Get container status CSS class
+        function getContainerStatusClass(status) {
+            const statusLower = (status || '').toLowerCase();
+            
+            if (statusLower.includes('delivered')) return 'status-delivered';
+            if (statusLower.includes('transit') || statusLower.includes('transport')) return 'status-in-transit';
+            if (statusLower.includes('pending') || statusLower.includes('waiting')) return 'status-pending';
+            
+            return 'status-active'; // default
+        }
+
+        // Close container sections when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.container-section') && !event.target.closest('[onclick*="toggleContainerSection"]')) {
+                closeAllContainerSections();
+            }
+        });
+
         // Show loading
         function showLoading() {
             document.getElementById('loading').classList.remove('hidden');
@@ -383,9 +680,6 @@
         function updateTable(shipments) {
             const tbody = document.getElementById('shipmentsTableBody');
             const noResults = document.getElementById('noResults');
-            const totalCount = document.getElementById('totalCount');
-            
-            totalCount.textContent = shipments.length;
             
             if (shipments.length === 0) {
                 tbody.innerHTML = '';
@@ -401,12 +695,23 @@
                 const eta = formatDate(shipment.promised_eta);
                 
                 html += `
+                    <!-- Main Shipment Row -->
                     <tr class="table-row">
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="booking-link text-purple-600 font-bold text-lg" 
-                                  onclick="goToTracking('${shipment.booking_number || ''}')">
-                                ${shipment.booking_number || 'N/A'}
-                            </span>
+                            <div class="flex items-center space-x-3">
+                                <div class="booking-link font-bold text-lg" 
+                                     onclick="goToTracking('${shipment.booking_number || ''}')">
+                                    <span>${shipment.booking_number || 'N/A'}</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <svg class="w-4 h-4 dropdown-toggle text-emerald-600 cursor-pointer" 
+                                         fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                         onclick="toggleContainerSection('${shipment.booking_number}')">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                    <span id="container-count-${shipment.booking_number}" class="container-count hidden">0</span>
+                                </div>
+                            </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm font-medium text-gray-900">${shipment.ocean_line || 'N/A'}</div>
@@ -439,9 +744,28 @@
                             </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
                                 Active
                             </span>
+                        </td>
+                    </tr>
+                    
+                    <!-- Container Section Row (Hidden by default) -->
+                    <tr id="container-section-${shipment.booking_number}" class="container-section hidden">
+                        <td colspan="8" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
+                            <div class="px-6 py-4">
+                                <div class="flex items-center space-x-2 mb-3">
+                                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                    </svg>
+                                    <h4 class="text-sm font-semibold text-emerald-800">Containers</h4>
+                                </div>
+                                
+                                <!-- Container Content -->
+                                <div id="container-content-${shipment.booking_number}" class="container-content">
+                                    <!-- Content will be loaded dynamically -->
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -450,81 +774,20 @@
             tbody.innerHTML = html;
         }
 
-        // Search shipments
-        async function searchShipments() {
-            const searchData = {
-                booking_number: document.getElementById('searchBooking').value.trim(),
-                shipper: document.getElementById('searchShipper').value.trim(),
-                consignee: document.getElementById('searchConsignee').value.trim(),
-                ocean_line: document.getElementById('searchOceanLine').value.trim(),
-                mbl_number: document.getElementById('searchMBL').value.trim(),
-                hbl_number: document.getElementById('searchHBL').value.trim()
-            };
-
-            // If all fields are empty, show all shipments
-            if (Object.values(searchData).every(value => value === '')) {
-                updateTable(allShipments);
-                return;
-            }
-
-            showLoading();
-
-            try {
-                const response = await fetch('{{ route("ocean-shipments.search") }}', {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(searchData)
-                });
-
-                const result = await response.json();
-
-                if (response.ok && result.status === 'success') {
-                    updateTable(result.data);
-                    showNotification(`Found ${result.count} shipment(s)`, 'success');
-                } else {
-                    showNotification('Search failed. Please try again.', 'error');
-                    updateTable([]);
-                }
-            } catch (error) {
-                console.error('Search error:', error);
-                showNotification('Network error occurred. Please try again.', 'error');
-                updateTable([]);
-            } finally {
-                hideLoading();
-            }
-        }
-
-        // Reset search
-        function resetSearch() {
-            document.getElementById('searchBooking').value = '';
-            document.getElementById('searchShipper').value = '';
-            document.getElementById('searchConsignee').value = '';
-            document.getElementById('searchOceanLine').value = '';
-            document.getElementById('searchMBL').value = '';
-            document.getElementById('searchHBL').value = '';
-            
-            updateTable(allShipments);
-            showNotification('Search reset successfully', 'info');
-        }
-
-        // Enhanced notification function
+        // Enhanced notification function - Professional Green
         function showNotification(message, type = 'info') {
             const colors = {
-                success: 'from-green-500 to-emerald-600',
-                error: 'from-red-500 to-rose-600',
-                info: 'from-blue-500 to-indigo-600',
+                success: 'from-emerald-500 to-green-600',
+                error: 'from-red-500 to-red-600', 
+                info: 'from-gray-500 to-gray-600',
                 warning: 'from-yellow-500 to-orange-600'
             };
 
             const notification = document.createElement('div');
-            notification.className = `fixed top-6 right-6 z-50 p-4 rounded-xl text-white font-semibold shadow-2xl transform translate-x-full transition-transform duration-300 bg-gradient-to-r ${colors[type]}`;
+            notification.className = `fixed top-6 right-6 z-50 p-4 rounded-xl text-white font-medium shadow-lg transform translate-x-full transition-transform duration-300 bg-gradient-to-r ${colors[type]}`;
             notification.innerHTML = `
                 <div class="flex items-center space-x-3">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span>${message}</span>
@@ -544,28 +807,56 @@
                         document.body.removeChild(notification);
                     }
                 }, 300);
-            }, 4000);
+            }, 3000);
         }
 
-        // Event listeners for search
+        // Event listeners
         document.addEventListener('DOMContentLoaded', function() {
-            // Add enter key search functionality to all search inputs
-            const searchInputs = [
-                'searchBooking', 'searchShipper', 'searchConsignee', 
-                'searchOceanLine', 'searchMBL', 'searchHBL'
-            ];
-            
-            searchInputs.forEach(inputId => {
-                const input = document.getElementById(inputId);
-                if (input) {
-                    input.addEventListener('keypress', function(e) {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            searchShipments();
-                        }
-                    });
+            // Initial load notification
+            setTimeout(() => {
+                showNotification('Ocean Shipments loaded successfully', 'success');
+            }, 500);
+
+            // Load container counts for all visible shipments
+            if (allShipments && allShipments.length > 0) {
+                allShipments.forEach(shipment => {
+                    if (shipment.booking_number) {
+                        loadContainerCount(shipment.booking_number);
+                    }
+                });
+            }
+        });
+
+        // Load container count without opening section
+        async function loadContainerCount(bookingNumber) {
+            try {
+                const response = await fetch(`/api/containers/${encodeURIComponent(bookingNumber)}/count`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const countBadge = document.getElementById(`container-count-${bookingNumber}`);
+                    
+                    if (countBadge && data.count > 0) {
+                        countBadge.textContent = data.count;
+                        countBadge.classList.remove('hidden');
+                    }
                 }
-            });
+            } catch (error) {
+                console.error('Error loading container count:', error);
+            }
+        }
+
+        // Keyboard navigation for container sections
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeAllContainerSections();
+            }
         });
     </script>
 </body>

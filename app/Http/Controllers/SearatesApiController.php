@@ -24,7 +24,7 @@ class SearatesApiController extends Controller
     {
         $apiKey = "K-C4091E4C-BB10-4D78-8011-AEB295B2BC82";
         // MRKU8340485 SSLLCBLWCAA0379 ASC0447790 ASC0447792 CNB0280539 PGUCB25000883 PGUCB25000885 SSLKUSRGCAA0479 COAU7258683330
-        $number = "2764352325";
+        $number = "047FA02351";
 
         $response = Http::get("https://tracking.searates.com/tracking", [
             'api_key' => $apiKey,
@@ -44,7 +44,7 @@ class SearatesApiController extends Controller
             // Menggunakan transaction untuk memastikan consistency
             DB::transaction(function () use ($data, $blNumber) {
 
-                // Hapus data lama untuk BL Number ini
+                // Hapus data lama
                 MstTracking::where('blnumber', $blNumber)->delete();
                 API_Container::where('blnumber', $blNumber)->delete();
                 API_Events::where('blnumber', $blNumber)->delete();

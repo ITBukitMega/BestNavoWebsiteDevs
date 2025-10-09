@@ -34,6 +34,7 @@
                 opacity: 0;
                 transform: translateY(20px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -45,6 +46,7 @@
                 opacity: 0;
                 transform: translateY(40px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -52,29 +54,50 @@
         }
 
         @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            25% { transform: translateY(-20px) rotate(1deg); }
-            50% { transform: translateY(-10px) rotate(0deg); }
-            75% { transform: translateY(-15px) rotate(-1deg); }
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            25% {
+                transform: translateY(-20px) rotate(1deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(0deg);
+            }
+
+            75% {
+                transform: translateY(-15px) rotate(-1deg);
+            }
         }
 
         @keyframes pulseGlow {
-            0%, 100% { 
+
+            0%,
+            100% {
                 box-shadow: 0 0 20px rgba(99, 102, 241, 0.4), 0 0 40px rgba(168, 85, 247, 0.3);
             }
-            50% { 
+
+            50% {
                 box-shadow: 0 0 40px rgba(99, 102, 241, 0.6), 0 0 80px rgba(168, 85, 247, 0.5);
             }
         }
 
         @keyframes rotateSlow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* Background Pattern */
         .bg-pattern {
-            background-image: 
+            background-image:
                 radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
                 radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
                 radial-gradient(circle at 60% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
@@ -129,28 +152,28 @@
         .shape-1 {
             top: 10%;
             left: 10%;
-            width: 100px;
-            height: 100px;
+            width: 80px;
+            height: 80px;
             background: linear-gradient(45deg, #6366f1, #a855f7);
             border-radius: 50%;
             animation: float 8s ease-in-out infinite;
         }
 
         .shape-2 {
-            top: 20%;
+            top: 15%;
             right: 15%;
-            width: 60px;
-            height: 60px;
+            width: 50px;
+            height: 50px;
             background: linear-gradient(45deg, #a855f7, #ec4899);
             border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
             animation: float 10s ease-in-out infinite reverse;
         }
 
         .shape-3 {
-            bottom: 20%;
+            bottom: 15%;
             left: 15%;
-            width: 80px;
-            height: 80px;
+            width: 60px;
+            height: 60px;
             background: linear-gradient(45deg, #ec4899, #6366f1);
             border-radius: 20px;
             animation: float 12s ease-in-out infinite;
@@ -158,120 +181,128 @@
         }
 
         .shape-4 {
-            bottom: 30%;
+            bottom: 25%;
             right: 20%;
-            width: 40px;
-            height: 40px;
+            width: 35px;
+            height: 35px;
             background: linear-gradient(45deg, #6366f1, #ec4899);
             border-radius: 50% 10% 50% 10%;
             animation: float 7s ease-in-out infinite reverse;
         }
+
+        /* Ensure full viewport height */
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
     </style>
 </head>
 
-<body class="h-full bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 bg-pattern font-sans">
+<body class="h-full bg-gradient-to-br from-green-50 via-white to-green-100 bg-animate font-sans overflow-hidden">
+
     <!-- Floating Background Shapes -->
     <div class="floating-shape shape-1"></div>
     <div class="floating-shape shape-2"></div>
     <div class="floating-shape shape-3"></div>
     <div class="floating-shape shape-4"></div>
 
-    <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-md w-full space-y-8 animate-fade-in">
-            <!-- Header Section -->
-            <div class="text-center space-y-6">
-                <!-- Logo and Brand -->
-                <div class="animate-pulse-glow inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-2xl shadow-2xl">
-                    <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+    <div class="h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
+        <div class="max-w-sm w-full animate-fade-in">
+            <!-- Compact Header Section -->
+            <div class="text-center space-y-3 mb-6">
+                <!-- Smaller Logo -->
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-500 rounded-xl shadow-lg">
+                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
                     </svg>
                 </div>
 
-                <!-- Welcome Text -->
-                <div class="space-y-3">
-                    <h1 class="text-4xl font-black text-gray-900 tracking-tight">
+                <!-- Compact Welcome Text -->
+                <div class="space-y-1">
+                    <h1 class="text-2xl font-black text-gray-900 tracking-tight">
                         Welcome Back!
                     </h1>
-                    <h2 class="text-xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    <h2 class="text-lg font-bold text-gray-900">
                         BM Logistics System
                     </h2>
-                    <p class="text-gray-600 font-medium">
-                        Sign in to your account to access the container tracking system
+                    <p class="text-sm text-gray-600 font-medium">
+                        Sign in to access your dashboard
                     </p>
                 </div>
             </div>
 
-            <!-- Login Form -->
-            <div class="glass-effect rounded-3xl shadow-2xl p-8 animate-slide-up">
-                <form action="{{ route('login.process') }}" method="POST" class="space-y-6" id="loginForm">
+            <!-- Compact Login Form -->
+            <div class="glass-effect rounded-2xl shadow-2xl p-6 animate-slide-up mb-4">
+                <form action="{{ route('login.process') }}" method="POST" class="space-y-4" id="loginForm">
                     @csrf
-                    
+
                     <!-- NIK Field -->
-                    <div class="space-y-2">
-                        <label for="EmpID" class="block text-sm font-bold text-gray-700 tracking-wide">
+                    <div class="space-y-1">
+                        <label for="EmpID" class="block text-sm font-bold text-gray-700">
                             Employee ID (NIK)
                         </label>
                         <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
                             </div>
-                            <input 
-                                id="EmpID" 
-                                type="text" 
-                                name="EmpID" 
-                                value="{{ old('EmpID') }}" 
-                                required 
+                            <input
+                                id="EmpID"
+                                type="text"
+                                name="EmpID"
+                                value="{{ old('EmpID') }}"
+                                required
                                 autocomplete="username"
                                 placeholder="Enter your Employee ID"
-                                class="input-field block w-full pl-12 pr-4 py-4 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium text-lg"
-                            />
+                                class="input-field block w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium" />
                         </div>
                     </div>
 
                     <!-- Password Field -->
-                    <div class="space-y-2">
-                        <label for="Password" class="block text-sm font-bold text-gray-700 tracking-wide">
+                    <div class="space-y-1">
+                        <label for="Password" class="block text-sm font-bold text-gray-700">
                             Password
                         </label>
                         <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                 </svg>
                             </div>
-                            <input 
-                                id="Password" 
-                                type="password" 
-                                name="Password" 
-                                required 
+                            <input
+                                id="Password"
+                                type="password"
+                                name="Password"
+                                required
                                 autocomplete="current-password"
                                 placeholder="Enter your password"
-                                class="input-field block w-full pl-12 pr-12 py-4 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium text-lg"
-                            />
-                            <button 
-                                type="button" 
+                                class="input-field block w-full pl-10 pr-10 py-3 border border-gray-200 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/80 backdrop-blur-sm font-medium" />
+                            <button
+                                type="button"
                                 onclick="togglePassword()"
-                                class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
-                            >
-                                <svg id="eyeIcon" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors">
+                                <svg id="eyeIcon" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 </svg>
                             </button>
                         </div>
                     </div>
 
                     <!-- Submit Button -->
-                    <div class="pt-4">
-                        <button 
-                            type="submit" 
-                            class="login-btn group relative w-full flex justify-center items-center py-4 px-6 border border-transparent text-lg font-bold rounded-xl text-white bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 transform hover:scale-105 shadow-xl"
-                            id="submitBtn"
-                        >
-                            <svg class="w-6 h-6 mr-3 group-hover:animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                    <div class="pt-3">
+                        <button
+                            type="submit"
+                            class="login-btn group relative w-full flex justify-center items-center py-3 px-4 
+               text-base font-bold rounded-lg text-white 
+               bg-green-500 
+               focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 
+               transition-transform duration-200 
+               hover:scale-105 hover:shadow-lg"
+                            id="submitBtn">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                             </svg>
                             <span id="submitText">Sign In to Dashboard</span>
                         </button>
@@ -279,13 +310,13 @@
                 </form>
             </div>
 
-            <!-- Footer -->
-            <div class="text-center space-y-4">
-                <div class="flex items-center justify-center space-x-2 text-sm text-gray-500">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            <!-- Compact Footer -->
+            <div class="text-center space-y-2">
+                <div class="flex items-center justify-center space-x-1 text-xs text-gray-500">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                    <span>Secure login system powered by BM Logistics</span>
+                    <span>Secure login powered by IT BM</span>
                 </div>
                 <p class="text-xs text-gray-400">
                     © 2025 BukitMega Logistics. All rights reserved.
@@ -299,7 +330,7 @@
         function togglePassword() {
             const passwordField = document.getElementById('Password');
             const eyeIcon = document.getElementById('eyeIcon');
-            
+
             if (passwordField.type === 'password') {
                 passwordField.type = 'text';
                 eyeIcon.innerHTML = `
@@ -318,16 +349,15 @@
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             const submitBtn = document.getElementById('submitBtn');
             const submitText = document.getElementById('submitText');
-            
+
             // Disable button and show loading state
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
             submitText.innerHTML = `
-                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Signing in...
+                <div class="flex justify-center items-center space-x-2">
+                    <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <span>Signing in...</span>
+                </div>
             `;
         });
 
@@ -393,7 +423,7 @@
         });
         @endif
 
-        @if($errors->has('login_error'))
+        @if($errors -> has('login_error'))
         Swal.fire({
             icon: 'error',
             title: 'Login Failed',
@@ -411,7 +441,7 @@
         });
         @endif
 
-        @if($errors->any() && !$errors->has('login_error'))
+        @if($errors -> any() && !$errors -> has('login_error'))
         Swal.fire({
             icon: 'error',
             title: 'Validation Error',

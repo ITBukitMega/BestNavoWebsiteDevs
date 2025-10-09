@@ -1,7 +1,7 @@
 <!-- resources/views/components/sidebar.blade.php -->
-<div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white/95 backdrop-blur-xl border-r border-white/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out shadow-2xl">
+<div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white/95 backdrop-blur-xl border-r border-white/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out shadow-2xl">
     <!-- Sidebar Header -->
-    <div class="flex items-center justify-between h-20 px-6 border-b border-white/20 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600">
+    <div class="flex items-center justify-between h-20 px-6 border-b border-gray-200 bg-gradient-to-r from-emerald-700 to-emerald-500">
         <div class="flex items-center space-x-3">
             <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                 <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -22,68 +22,84 @@
         <ul class="space-y-2">
             <!-- Dashboard -->
             <li>
-                <a href="#"
-                    class="nav-link flex items-center space-x-4 px-4 py-3 text-gray-700 rounded-xl hover:bg-gray-50 hover:text-gray-800 transition-all duration-300 group font-semibold">
-                    <div class="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors">
+                <a href="{{ route('dashboard') ?? '#' }}"
+                    class="nav-link flex items-center space-x-4 px-4 py-3 rounded-xl font-semibold transition-all duration-300 group
+                    {{ request()->routeIs('dashboard') 
+                        ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-lg' 
+                        : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-700' }}">
+                    <div class="w-5 h-5 transition-colors 
+                        {{ request()->routeIs('dashboard') 
+                            ? 'text-white' 
+                            : 'text-gray-400 group-hover:text-emerald-600' }}">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2 2v10z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                         </svg>
                     </div>
                     <span>Dashboard</span>
                 </a>
             </li>
 
-            <!-- Container Tracking -->
+            <!-- Search Shipments -->
             <li>
                 <a href="{{ route('dashboard-db') }}"
-                    class="nav-link flex items-center space-x-4 px-4 py-3 text-gray-700 rounded-xl hover:bg-blue-50 hover:text-blue-700 transition-all duration-300 group font-semibold {{ request()->routeIs('dashboard-db') ? 'text-white bg-gradient-to-r from-blue-600 to-purple-600 shadow-lg' : '' }}">
-                    <div class="w-5 h-5 {{ request()->routeIs('dashboard-db') ? 'text-white' : 'text-gray-400 group-hover:text-blue-600' }} transition-colors">
+                    class="nav-link flex items-center space-x-4 px-4 py-3 rounded-xl font-semibold transition-all duration-300 group
+               {{ request()->routeIs('dashboard-db') 
+                    ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-lg' 
+                    : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-700' }}">
+                    <div class="w-5 h-5 transition-colors 
+            {{ request()->routeIs('dashboard-db') 
+                ? 'text-white' 
+                : 'text-gray-400 group-hover:text-emerald-600' }}">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
-                    <span>Container Tracking</span>
+                    <span>Search Shipments</span>
                 </a>
             </li>
 
             <!-- Add Shipments with Submenu -->
             <li>
                 <button onclick="toggleSubmenu('add-shipments')"
-                    class="nav-link w-full flex items-center space-x-4 px-4 py-3 text-gray-700 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition-all duration-300 group font-semibold">
-                    <div class="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors">
+                    class="nav-link w-full flex items-center space-x-4 px-4 py-3 rounded-xl font-semibold transition-all duration-300 group
+                    {{ request()->routeIs('ocean-shipments.combined') 
+                        ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-lg' 
+                        : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-700' }}">
+                    <div class="w-5 h-5 transition-colors
+                        {{ request()->routeIs('ocean-shipments.combined') 
+                            ? 'text-white' 
+                            : 'text-gray-400 group-hover:text-emerald-600' }}">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                         </svg>
                     </div>
                     <span class="flex-1 text-left">Add Shipments</span>
-                    <div class="w-4 h-4 text-gray-400 transition-transform duration-200" id="add-shipments-arrow">
+                    <div class="w-4 h-4 transition-all duration-300
+                        {{ request()->routeIs('ocean-shipments.combined') 
+                            ? 'text-white transform rotate-90' 
+                            : 'text-gray-400 group-hover:text-emerald-600' }}" id="add-shipments-arrow">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
                     </div>
                 </button>
                 <!-- Submenu -->
-                <ul id="add-shipments-submenu" class="ml-6 mt-2 space-y-1 hidden">
+                <ul id="add-shipments-submenu" class="ml-6 mt-2 space-y-1 
+                    {{ request()->routeIs('ocean-shipments.combined') ? '' : 'hidden' }}">
                     <li>
-                        <a href="{{ route('import-manual')}}"
-                            class="nav-link flex items-center space-x-3 px-4 py-2 text-gray-600 rounded-lg hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-200 font-medium text-sm">
-                            <div class="w-4 h-4 text-gray-400">
+                        <a href="{{ route('ocean-shipments.combined')}}"
+                            class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
+                            {{ request()->routeIs('ocean-shipments.combined') 
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
+                                : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
+                            <div class="w-4 h-4 {{ request()->routeIs('ocean-shipments.combined') ? 'text-emerald-600' : 'text-gray-400' }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                                 </svg>
                             </div>
-                            <span>Add Ocean Shipments Manually</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('excel-import') }}"
-                            class="nav-link flex items-center space-x-3 px-4 py-2 text-gray-600 rounded-lg hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-200 font-medium text-sm {{ request()->routeIs('excel-import') ? 'text-emerald-600 bg-emerald-50' : '' }}">
-                            <div class="w-4 h-4 text-gray-400">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                                </svg>
-                            </div>
-                            <span>Import Ocean Shipments</span>
+                            <span>Ocean Shipments</span>
                         </a>
                     </li>
                 </ul>
@@ -92,43 +108,59 @@
             <!-- Shipments with Submenu -->
             <li>
                 <button onclick="toggleSubmenu('shipments')"
-                    class="nav-link w-full flex items-center space-x-4 px-4 py-3 text-gray-700 rounded-xl hover:bg-purple-50 hover:text-purple-700 transition-all duration-300 group font-semibold">
-                    <div class="w-5 h-5 text-gray-400 group-hover:text-purple-600 transition-colors">
+                    class="nav-link w-full flex items-center space-x-4 px-4 py-3 rounded-xl font-semibold transition-all duration-300 group
+               {{ request()->routeIs('ocean-shipments') 
+                   ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-lg' 
+                   : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-700' }}">
+                    <div class="w-5 h-5 transition-colors
+                        {{ request()->routeIs('ocean-shipments') 
+                            ? 'text-white' 
+                            : 'text-gray-400 group-hover:text-emerald-600' }}">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
                     </div>
                     <span class="flex-1 text-left">Shipments</span>
-                    <div class="w-4 h-4 text-gray-400 transition-transform duration-200" id="shipments-arrow">
+                    <div class="w-4 h-4 transition-all duration-300
+                        {{ request()->routeIs('ocean-shipments') 
+                            ? 'text-white transform rotate-90' 
+                            : 'text-gray-400 group-hover:text-emerald-600' }}" id="shipments-arrow">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
                     </div>
                 </button>
+
                 <!-- Submenu -->
-                <ul id="shipments-submenu" class="ml-6 mt-2 space-y-1 hidden">
+                <ul id="shipments-submenu" class="ml-6 mt-2 space-y-1 
+                    {{ request()->routeIs('ocean-shipments') ? '' : 'hidden' }}">
                     <li>
                         <a href="{{ route('ocean-shipments') }}"
-                            class="nav-link flex items-center space-x-3 px-4 py-2 text-gray-600 rounded-lg hover:bg-purple-50 hover:text-purple-600 transition-all duration-200 font-medium text-sm {{ request()->routeIs('ocean-shipments') ? 'text-purple-600 bg-purple-50' : '' }}">
-                            <div class="w-4 h-4 text-gray-400">
+                            class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
+                       {{ request()->routeIs('ocean-shipments') 
+                           ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
+                           : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
+                            <div class="w-4 h-4 {{ request()->routeIs('ocean-shipments') ? 'text-emerald-600' : 'text-gray-400' }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                                 </svg>
                             </div>
                             <span>Ocean Shipments</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#"
-                            class="nav-link flex items-center space-x-3 px-4 py-2 text-gray-400 rounded-lg cursor-not-allowed font-medium text-sm">
-                            <div class="w-4 h-4 text-gray-400">
+                        <div class="flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm border-l-2 border-gray-200 opacity-60">
+                            <div class="w-4 h-4 text-gray-400 flex-shrink-0">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
                                 </svg>
                             </div>
-                            <span>Road Shipments</span>
-                            <span class="ml-auto text-xs bg-gradient-to-r from-purple-100 to-pink-100 text-purple-600 px-2 py-0.5 rounded-full font-bold">Soon</span>
-                        </a>
+                            <span class="flex-1 whitespace-nowrap text-gray-400">Road Shipments</span>
+                            <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full font-bold">Soon</span>
+                        </div>
                     </li>
                 </ul>
             </li>
@@ -136,10 +168,18 @@
             <!-- Calendar -->
             <li>
                 <a href="{{ route('calendar') }}"
-                    class="nav-link flex items-center space-x-4 px-4 py-3 text-gray-700 rounded-xl hover:bg-pink-50 hover:text-pink-700 transition-all duration-300 group font-semibold {{ request()->routeIs('calendar') ? 'text-white bg-gradient-to-r from-pink-600 to-rose-600 shadow-lg' : '' }}">
-                    <div class="w-5 h-5 {{ request()->routeIs('calendar') ? 'text-white' : 'text-gray-400 group-hover:text-pink-600' }} transition-colors">
+                    class="nav-link flex items-center space-x-4 px-4 py-3 rounded-xl font-semibold transition-all duration-300 group 
+        {{ request()->routeIs('calendar') 
+            ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-lg' 
+            : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-700' }}">
+                    <div class="w-5 h-5 transition-colors
+                        {{ request()->routeIs('calendar') 
+                            ? 'text-white' 
+                            : 'text-gray-400 group-hover:text-emerald-600' }}">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 
+                      00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                     </div>
                     <span>Calendar</span>
@@ -150,13 +190,20 @@
 
     <div class="px-6 pb-6">
         <!-- Logout Button -->
-        <button onclick="confirmLogout()" class="w-full flex items-center justify-center space-x-3 px-4 py-3 bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg font-semibold group">
-            <svg class="w-5 h-5 group-hover:animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        <button onclick="confirmLogout()"
+            class="w-full flex items-center justify-center space-x-3 px-4 py-3 
+               bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-xl 
+               transition-all duration-300 transform hover:scale-105 
+               shadow-lg font-semibold group">
+            <svg class="w-5 h-5 group-hover:animate-bounce"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
             <span>Logout</span>
         </button>
     </div>
+
 </div>
 
 <!-- Mobile Sidebar Backdrop -->
@@ -170,13 +217,13 @@
 </button>
 
 <!-- User Greeting Header -->
-<div class="lg:pl-64 fixed top-0 right-0 z-20 w-auto">
+<div class="lg:pl-72 fixed top-0 right-0 z-20 w-auto">
     <div class="flex items-center justify-end p-6">
         <div class="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl px-6 py-3 border border-white/20">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+                <div class="w-10 h-10 bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-full flex items-center justify-center">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                 </div>
                 <div>
@@ -195,7 +242,7 @@
         position: relative;
         overflow: hidden;
     }
-    
+
     .nav-link::before {
         content: '';
         position: absolute;
@@ -203,13 +250,13 @@
         left: -100%;
         width: 100%;
         height: 100%;
-        background: linear-gradient(90deg, 
-            transparent, 
-            rgba(99, 102, 241, 0.1), 
-            transparent);
+        background: linear-gradient(90deg,
+                transparent,
+                rgba(16, 185, 129, 0.1),
+                transparent);
         transition: left 0.5s ease;
     }
-    
+
     .nav-link:hover::before {
         left: 100%;
     }
@@ -217,14 +264,25 @@
     .pulse-glow {
         animation: pulse-glow 2s ease-in-out infinite alternate;
     }
-    
+
     @keyframes pulse-glow {
         from {
-            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
         }
+
         to {
-            box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
+            box-shadow: 0 0 30px rgba(5, 150, 105, 0.6);
         }
+    }
+
+    /* Smooth hover transitions for emerald theme */
+    .nav-link:hover {
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+    }
+
+    /* Active state enhancement */
+    .nav-link.bg-gradient-to-r {
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
     }
 </style>
 
@@ -236,11 +294,11 @@
     function openSidebar() {
         const sidebar = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
-        
+
         sidebar.classList.remove('-translate-x-full');
         backdrop.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
-        
+
         // Add animation classes
         backdrop.classList.add('animate-fade-in');
         sidebar.classList.add('animate-slide-in-left');
@@ -249,11 +307,11 @@
     function closeSidebar() {
         const sidebar = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
-        
+
         sidebar.classList.add('-translate-x-full');
         backdrop.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
-        
+
         // Remove animation classes
         backdrop.classList.remove('animate-fade-in');
         sidebar.classList.remove('animate-slide-in-left');
@@ -272,7 +330,7 @@
     function toggleSubmenu(menuId) {
         const submenu = document.getElementById(`${menuId}-submenu`);
         const arrow = document.getElementById(`${menuId}-arrow`);
-        
+
         if (submenu.classList.contains('hidden')) {
             // Show submenu
             submenu.classList.remove('hidden');
@@ -284,11 +342,29 @@
         }
     }
 
-    // Auto-expand submenu if current route matches
+    // Auto-expand submenu based on current route
     document.addEventListener('DOMContentLoaded', function() {
-        // Check if we're on excel-import page and expand Add Shipments menu
-        if (window.location.href.includes('excel-import')) {
-            toggleSubmenu('add-shipments');
+        const currentRoute = window.location.href;
+        
+        // Auto-expand and set arrow for Add Shipments
+        if (currentRoute.includes('ocean-shipments/combined')) {
+            const arrow = document.getElementById('add-shipments-arrow');
+            if (arrow) {
+                arrow.style.transform = 'rotate(90deg)';
+            }
+        }
+        
+        // Auto-expand and set arrow for Shipments
+        if (currentRoute.includes('ocean-shipments') && !currentRoute.includes('combined')) {
+            const submenu = document.getElementById('shipments-submenu');
+            const arrow = document.getElementById('shipments-arrow');
+            
+            if (submenu && submenu.classList.contains('hidden')) {
+                submenu.classList.remove('hidden');
+            }
+            if (arrow) {
+                arrow.style.transform = 'rotate(90deg)';
+            }
         }
     });
 
@@ -299,7 +375,7 @@
             text: 'You will be logged out of the system.',
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#ef4444',
+            confirmButtonColor: '#10b981',
             cancelButtonColor: '#6b7280',
             confirmButtonText: 'Yes, logout',
             cancelButtonText: 'Cancel',
@@ -309,12 +385,6 @@
                 popup: 'rounded-2xl shadow-2xl border border-white/20',
                 confirmButton: 'rounded-xl font-bold px-8 py-3',
                 cancelButton: 'rounded-xl font-bold px-8 py-3'
-            },
-            showClass: {
-                popup: 'animate__animated animate__zoomIn animate__faster'
-            },
-            hideClass: {
-                popup: 'animate__animated animate__zoomOut animate__faster'
             }
         }).then((result) => {
             if (result.isConfirmed) {
@@ -335,12 +405,12 @@
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = '{{ route("logout") }}';
-                
+
                 const csrfToken = document.createElement('input');
                 csrfToken.type = 'hidden';
                 csrfToken.name = '_token';
                 csrfToken.value = '{{ csrf_token() }}';
-                
+
                 form.appendChild(csrfToken);
                 document.body.appendChild(form);
                 form.submit();

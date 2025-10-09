@@ -117,7 +117,7 @@
 
         /* Ensure location labels are visible above map elements */
         .custom-location-marker .bg-green-500,
-        .custom-location-marker .bg-blue-500,
+        .custom-location-marker .bg-emerald-500,
         .custom-location-marker .bg-red-500 {
             z-index: 1000;
             position: relative;
@@ -128,6 +128,11 @@
         .custom-popup .leaflet-popup-content-wrapper {
             border-radius: 12px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .bg-class {
+            background-color: #059669;
+            ;
         }
     </style>
 </head>
@@ -148,7 +153,7 @@
                 <div class="text-center space-y-8">
                     <!-- Brand -->
                     <div class="inline-flex items-center space-x-3 bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 border border-gray-200 shadow-lg">
-                        <div class="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+                        <div class="w-8 h-8 bg-gradient-to-r from-emerald-600 to-green-600 rounded-full flex items-center justify-center">
                             <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
                             </svg>
@@ -193,7 +198,7 @@
                                 <button
                                     type="submit"
                                     id="searchBtn"
-                                    class="px-8 py-5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold text-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 disabled:cursor-not-allowed flex items-center space-x-3">
+                                    class="px-8 py-5 bg-class disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold text-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 disabled:cursor-not-allowed flex items-center space-x-3">
                                     <span id="searchIcon">🔍</span>
                                     <span id="searchText">Track Shipment</span>
                                 </button>
@@ -206,7 +211,7 @@
             <!-- Loading State -->
             <div id="loading" class="hidden max-w-4xl mx-auto mb-12 animate-fade-in">
                 <div class="bg-white rounded-3xl border border-gray-200 p-12 text-center shadow-xl">
-                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mb-6 animate-bounce-gentle">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-emerald-600 to-green-600 rounded-full mb-6 animate-bounce-gentle">
                         <svg class="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -240,7 +245,7 @@
                 <!-- Header Card -->
                 <div class="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
                     <!-- BL Header -->
-                    <div class="bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-6">
+                    <div class="bg-gradient-to-r from-emerald-600 to-green-600 px-8 py-6">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center space-x-4">
                                 <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
@@ -251,8 +256,8 @@
                                 <div>
                                     <h2 id="blDisplay" class="text-2xl font-bold text-white"></h2>
                                     <div class="flex items-center space-x-4 mt-1">
-                                        <span id="containerInfo" class="text-blue-100 text-sm font-medium"></span>
-                                        <span class="text-blue-200">•</span>
+                                        <span id="containerInfo" class="text-emerald-100 text-sm font-medium"></span>
+                                        <span class="text-emerald-200">•</span>
                                         <span id="statusDisplay" class="bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 text-white text-sm font-semibold"></span>
                                     </div>
                                 </div>
@@ -273,7 +278,7 @@
                     <!-- Navigation Tabs -->
                     <div class="border-t border-gray-200 bg-gray-50">
                         <nav class="flex">
-                            <button onclick="switchTab('route')" data-tab="route" class="tab-btn flex-1 py-4 px-6 text-center font-semibold transition-all duration-200 border-b-2 border-blue-500 text-blue-600 bg-white">
+                            <button onclick="switchTab('route')" data-tab="route" class="tab-btn flex-1 py-4 px-6 text-center font-semibold transition-all duration-200 border-b-2 border-emerald-500 text-emerald-600 bg-white">
                                 Route
                             </button>
                             <button onclick="switchTab('map')" data-tab="map" class="tab-btn flex-1 py-4 px-6 text-center font-semibold transition-all duration-200 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:bg-white/50">
@@ -304,6 +309,138 @@
         let routeLine = null;
         let markers = [];
 
+
+        // Fixed version - remove the second formatPerformanceText function
+        // Keep only this version in your dashboard-db.blade.php
+
+        // Enhanced calculateDaysDifference function
+        function calculateDaysDifference(promisedDate, actualDate) {
+            if (!promisedDate || !actualDate) return null;
+
+            const promised = new Date(promisedDate);
+            const actual = new Date(actualDate);
+
+            // Validate dates
+            if (isNaN(promised.getTime()) || isNaN(actual.getTime())) return null;
+
+            const diffTime = actual - promised;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+            return diffDays;
+        }
+
+        // Enhanced formatPerformanceText function (KEEP ONLY THIS ONE)
+        function formatPerformanceText(daysDiff) {
+            if (daysDiff === null) return '<span class="text-gray-500">N/A</span>';
+
+            if (daysDiff > 0) {
+                return `<span class="text-red-600 font-bold">Late for ${daysDiff} day${daysDiff > 1 ? 's' : ''}</span>`;
+            } else if (daysDiff < 0) {
+                return `<span class="text-green-600 font-bold">Early for ${Math.abs(daysDiff)} day${Math.abs(daysDiff) > 1 ? 's' : ''}</span>`;
+            } else {
+                return `<span class="text-emerald-600 font-bold">On time</span>`;
+            }
+        }
+
+        // Enhanced renderRouteOverview function with proper performance calculation
+        function renderRouteOverview() {
+            const container = document.getElementById('routeOverview');
+
+            if (trackingData?.route?.pol && trackingData?.route?.pod && trackingData?.locations?.length > 0) {
+                const polLocation = getLocationById(trackingData.route.pol.location);
+                const podLocation = getLocationById(trackingData.route.pod.location);
+
+                // Get actual dates (raw format for calculation)
+                const polDateRaw = trackingData.route.pol.date || null;
+                const podDateRaw = trackingData.route.pod.date || trackingData.route.pod.predictive_eta || null;
+
+                // Format for display
+                const polDate = polDateRaw ? formatDateShort(polDateRaw) : 'N/A';
+                let podDate = 'N/A';
+                let podLabel = 'ETA';
+
+                if (trackingData.route.pod.date) {
+                    podDate = formatDateShort(trackingData.route.pod.date);
+                    podLabel = 'ATA';
+                } else if (trackingData.route.pod.predictive_eta) {
+                    podDate = formatDateShort(trackingData.route.pod.predictive_eta);
+                    podLabel = 'ETA (Predictive)';
+                }
+
+                // Get promised dates
+                const promisedETD = trackingData.promised_dates?.promised_etd || null;
+                const promisedETA = trackingData.promised_dates?.promised_eta || null;
+
+                // Calculate performance
+                const etdPerformance = calculateDaysDifference(promisedETD, polDateRaw);
+                const etaPerformance = calculateDaysDifference(promisedETA, podDateRaw);
+
+                // Debug log
+                console.log('Promised ETD:', promisedETD);
+                console.log('Actual ATD:', polDateRaw);
+                console.log('ETD Performance:', etdPerformance);
+                console.log('Promised ETA:', promisedETA);
+                console.log('Actual ATA:', podDateRaw);
+                console.log('ETA Performance:', etaPerformance);
+
+                container.innerHTML = `
+            <div class="w-full space-y-8">
+                <!-- Main Route Line -->
+                <div class="relative">
+                    <div class="absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-emerald-600 to-green-600 transform -translate-y-1/2 rounded-full"></div>
+                    
+                    <!-- Origin and Destination -->
+                    <div class="flex justify-between items-center relative z-10">
+                        <!-- Origin -->
+                        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-lg max-w-xs">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-4 h-4 bg-emerald-600 rounded-full"></div>
+                                <h3 class="font-bold text-gray-900">${polLocation.name}${polLocation.country_code ? ', ' + polLocation.country_code : ''}</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 font-medium">ATD</p>
+                            <p class="text-emerald-600 font-bold">${polDate}</p>
+                            ${promisedETD ? `
+                                <div class="mt-2 pt-2 border-t border-gray-200">
+                                    <p class="text-xs text-gray-500">Promised ETD</p>
+                                    <p class="text-sm font-medium text-gray-700">${formatDateShort(promisedETD)}</p>
+                                    <p class="text-xs mt-1">${formatPerformanceText(etdPerformance)}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <!-- Destination -->
+                        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-lg max-w-xs">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-4 h-4 bg-emerald-600 rounded-full"></div>
+                                <h3 class="font-bold text-gray-900">${podLocation.name}${podLocation.country_code ? ', ' + podLocation.country_code : ''}</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 font-medium">${podLabel}</p>
+                            <p class="text-emerald-600 font-bold">${podDate}</p>
+                            ${promisedETA ? `
+                                <div class="mt-2 pt-2 border-t border-gray-200">
+                                    <p class="text-xs text-gray-500">Promised ETA</p>
+                                    <p class="text-sm font-medium text-gray-700">${formatDateShort(promisedETA)}</p>
+                                    <p class="text-xs mt-1">${formatPerformanceText(etaPerformance)}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+            } else {
+                container.innerHTML = `
+            <div class="text-center py-8 w-full">
+                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <p class="text-gray-500">Route information not available</p>
+            </div>
+        `;
+            }
+        }
         // Format date fungsi
         function formatDate(dateString) {
             if (!dateString) return 'N/A';
@@ -363,13 +500,13 @@
                     title: 'Error'
                 },
                 success: {
-                    classes: 'bg-green-50 border-green-200 text-green-800',
-                    iconHtml: '<svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+                    classes: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                    iconHtml: '<svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
                     title: 'Success'
                 },
                 info: {
-                    classes: 'bg-blue-50 border-blue-200 text-blue-800',
-                    iconHtml: '<svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+                    classes: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                    iconHtml: '<svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
                     title: 'Information'
                 }
             };
@@ -418,7 +555,7 @@
 
             const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
             if (activeBtn) {
-                activeBtn.className = 'tab-btn flex-1 py-4 px-6 text-center font-semibold transition-all duration-200 border-b-2 border-blue-500 text-blue-600 bg-white';
+                activeBtn.className = 'tab-btn flex-1 py-4 px-6 text-center font-semibold transition-all duration-200 border-b-2 border-emerald-500 text-emerald-600 bg-white';
             }
 
             // Update content
@@ -430,75 +567,6 @@
             }
         }
 
-        // Render route overview
-        function renderRouteOverview() {
-            const container = document.getElementById('routeOverview');
-
-            if (trackingData?.route?.pol && trackingData?.route?.pod && trackingData?.locations?.length > 0) {
-                const polLocation = getLocationById(trackingData.route.pol.location);
-                const podLocation = getLocationById(trackingData.route.pod.location);
-
-                // Simple POL logic
-                const polDate = trackingData.route.pol.date ? formatDateShort(trackingData.route.pol.date) : 'N/A';
-
-                // Simple POD logic - check actual date first, then predictive
-                let podDate = 'N/A';
-                let podLabel = 'ATA';
-
-                if (trackingData.route.pod.date) {
-                    // Use actual date
-                    podDate = formatDateShort(trackingData.route.pod.date);
-                    podLabel = 'ATA';
-                } else if (trackingData.route.pod.predictive_eta) {
-                    // Use predictive ETA
-                    podDate = formatDateShort(trackingData.route.pod.predictive_eta);
-                    podLabel = 'ETA (Predictive)';
-                } else {
-                    // No date available
-                    podLabel = 'ETA';
-                }
-
-                container.innerHTML = `
-                    <div class="w-full relative">
-                        <!-- Route Line -->
-                        <div class="absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-purple-600 transform -translate-y-1/2 rounded-full"></div>
-                        
-                        <!-- Origin -->
-                        <div class="flex justify-between items-center relative z-10">
-                            <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-lg max-w-xs">
-                                <div class="flex items-center space-x-3 mb-3">
-                                    <div class="w-4 h-4 bg-blue-600 rounded-full"></div>
-                                    <h3 class="font-bold text-gray-900">${polLocation.name}${polLocation.country_code ? ', ' + polLocation.country_code : ''}</h3>
-                                </div>
-                                <p class="text-sm text-gray-600 font-medium">ATD</p>
-                                <p class="text-blue-600 font-bold">${polDate}</p>
-                            </div>
-                            
-                            <!-- Destination -->
-                            <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-lg max-w-xs">
-                                <div class="flex items-center space-x-3 mb-3">
-                                    <div class="w-4 h-4 bg-purple-600 rounded-full"></div>
-                                    <h3 class="font-bold text-gray-900">${podLocation.name}${podLocation.country_code ? ', ' + podLocation.country_code : ''}</h3>
-                                </div>
-                                <p class="text-sm text-gray-600 font-medium">${podLabel}</p>
-                                <p class="text-purple-600 font-bold">${podDate}</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                container.innerHTML = `
-                    <div class="text-center py-8 w-full">
-                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                        </div>
-                        <p class="text-gray-500">Route information not available</p>
-                    </div>
-                `;
-            }
-        }
 
         // Render tab content
         function renderTabContent() {
@@ -560,7 +628,7 @@
                     <div class="relative">
                         ${!isLast ? '<div class="absolute left-6 top-16 bottom-0 w-0.5 bg-gray-300"></div>' : ''}
                         <div class="flex items-start space-x-6">
-                            <div class="flex-shrink-0 w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center shadow-lg z-10 relative">
+                            <div class="flex-shrink-0 w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center shadow-lg z-10 relative">
                                 <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -624,7 +692,7 @@
                         <span>Origin</span>
                     </div>
                     <div class="flex items-center space-x-1">
-                        <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                        <div class="w-3 h-3 bg-emerald-500 rounded-full"></div>
                         <span>Transit</span>
                     </div>
                     <div class="flex items-center space-x-1">
@@ -658,7 +726,7 @@
             // Clear existing markers
             markers = [];
 
-            // Get unique locations from events in chronological order (latest api_id to earliest)
+            // Get unique locations from events latest -> earliest
             const routeLocations = getRouteLocations();
 
             if (routeLocations.length === 0) return;
@@ -700,15 +768,15 @@
             updateRouteSummary(routeLocations);
         }
 
-        // Get route locations in order (from events)
+        // Get route locations
         function getRouteLocations() {
             if (!trackingData?.containers?.[0]?.events?.length) return [];
 
-            // Get unique location IDs from events in chronological order
+            // Get unique location ID
             const eventLocationIds = [];
             const seenLocations = new Set();
 
-            // Sort events by order_id to get chronological order
+            // Sort events by order_id
             const sortedEvents = [...trackingData.containers[0].events].sort((a, b) => a.order_id - b.order_id);
 
             sortedEvents.forEach(event => {
@@ -734,20 +802,28 @@
         function addMarkersAndRoute(locations) {
             if (locations.length === 0) return;
 
-            // Create route line coordinates
-            const routeCoordinates = locations.map(loc => [loc.lat, loc.lng]);
-
-            // Add route line
-            if (locations.length > 1) {
-                routeLine = L.polyline(routeCoordinates, {
-                    color: '#3b82f6',
-                    weight: 3,
-                    opacity: 0.8,
-                    dashArray: '10, 5'
-                }).addTo(map);
+            // Clear existing route lines
+            if (routeLine) {
+                map.removeLayer(routeLine);
+                routeLine = null;
             }
 
-            // Add markers with location labels
+            // Create route segments with completion status
+            if (locations.length > 1) {
+                const routeSegments = createRouteSegments(locations);
+
+                // Add each segment with appropriate styling
+                routeSegments.forEach(segment => {
+                    const polyline = L.polyline(segment.coordinates, {
+                        color: '#3b82f6',
+                        weight: 3,
+                        opacity: 0.8,
+                        dashArray: segment.completed ? '0' : '10, 5' // Solid if completed, dashed if not
+                    }).addTo(map);
+                });
+            }
+
+            // Add markers with location labels (existing code remains the same)
             locations.forEach((location, index) => {
                 const isFirst = index === 0;
                 const isLast = index === locations.length - 1;
@@ -762,9 +838,9 @@
                     markerTitle = 'Destination';
                     badgeColor = 'bg-red-500';
                 } else {
-                    markerColor = '#3b82f6'; // Blue for transit
+                    markerColor = '#3b82f6'; // emerald for transit
                     markerTitle = 'Transit';
-                    badgeColor = 'bg-blue-500';
+                    badgeColor = 'bg-emerald-500';
                 }
 
                 // Create marker with location name label
@@ -794,11 +870,10 @@
                     "></div>
                 </div>
             `,
-                    iconSize: [150, 40], // Increased size to accommodate label
-                    iconAnchor: [75, 40] // Adjust anchor point for the label
+                    iconSize: [150, 40],
+                    iconAnchor: [75, 40]
                 });
 
-                // buat marker
                 const marker = L.marker([location.lat, location.lng], {
                         icon: markerIcon
                     })
@@ -807,7 +882,7 @@
                 <div class="text-center">
                     <div class="font-bold text-gray-900 text-lg">${location.name}</div>
                     <div class="text-sm text-gray-600">${location.country}${location.country_code ? ' (' + location.country_code + ')' : ''}</div>
-                    ${location.locode ? `<div class="text-xs text-blue-600 mt-1">LOCODE: ${location.locode}</div>` : ''}
+                    ${location.locode ? `<div class="text-xs text-emerald-600 mt-1">LOCODE: ${location.locode}</div>` : ''}
                     <div class="inline-block px-2 py-1 ${badgeColor} text-white text-xs font-semibold rounded-full mt-2">
                         ${markerTitle}
                     </div>
@@ -819,6 +894,53 @@
 
                 markers.push(marker);
             });
+        }
+
+        function createRouteSegments(locations) {
+            const segments = [];
+
+            for (let i = 0; i < locations.length - 1; i++) {
+                const currentLocation = locations[i];
+                const nextLocation = locations[i + 1];
+
+                // Check if this segment is completed by looking at events
+                const isSegmentCompleted = checkSegmentCompletion(currentLocation.id, nextLocation.id);
+
+                segments.push({
+                    coordinates: [
+                        [currentLocation.lat, currentLocation.lng],
+                        [nextLocation.lat, nextLocation.lng]
+                    ],
+                    completed: isSegmentCompleted
+                });
+            }
+
+            return segments;
+        }
+
+        function checkSegmentCompletion(fromLocationId, toLocationId) {
+            if (!trackingData?.containers?.[0]?.events) return false;
+
+            const events = trackingData.containers[0].events;
+
+            // Sort events by order_id to get chronological order
+            const sortedEvents = [...events].sort((a, b) => a.order_id - b.order_id);
+
+            // Find events at both locations
+            const fromLocationEvents = sortedEvents.filter(event => event.location === fromLocationId);
+            const toLocationEvents = sortedEvents.filter(event => event.location === toLocationId);
+
+            // If no events at destination location, segment is not completed
+            if (toLocationEvents.length === 0) return false;
+
+            // KEY LOGIC: A segment is completed ONLY if there are actual events at destination
+            const actualEventsAtDestination = toLocationEvents.filter(event => event.actual === true);
+
+            // Segment is completed if there are actual events at destination
+            if (actualEventsAtDestination.length > 0) return true;
+
+            // If no actual events at destination, segment is not completed (should be dashed)
+            return false;
         }
 
         // Update route summary
@@ -840,7 +962,7 @@
                     badgeClass = 'bg-red-100 text-red-800';
                     badgeText = 'Destination';
                 } else {
-                    badgeClass = 'bg-blue-100 text-blue-800';
+                    badgeClass = 'bg-emerald-100 text-emerald-800';
                     badgeText = 'Transit';
                 }
 
@@ -855,7 +977,7 @@
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-semibold text-gray-900 truncate">${location.name}</p>
                         <p class="text-xs text-gray-600">${location.country}${location.country_code ? ' (' + location.country_code + ')' : ''}</p>
-                        ${location.locode ? `<p class="text-xs text-blue-600 mt-1">LOCODE: ${location.locode}</p>` : ''}
+                        ${location.locode ? `<p class="text-xs text-emerald-600 mt-1">LOCODE: ${location.locode}</p>` : ''}
                     </div>
                 </div>
             </div>
@@ -866,19 +988,20 @@
         }
 
         //Simple Logic Vessel, cuma core logic (theme nya biru!!!!!)
+        //Simple Logic Vessel dengan promised dates comparison
         function renderVesselContent(container) {
             if (!trackingData?.vessels?.length) {
                 container.innerHTML = `
-                    <div class="text-center py-20">
-                        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-semibold text-gray-900 mb-2">No Vessel Information</h3>
-                        <p class="text-gray-500">No vessel data is available for this shipment.</p>
-                    </div>
-                `;
+            <div class="text-center py-20">
+                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">No Vessel Information</h3>
+                <p class="text-gray-500">No vessel data is available for this shipment.</p>
+            </div>
+        `;
                 return;
             }
 
@@ -914,6 +1037,8 @@
                 let dischargePort = 'N/A';
                 let atd = 'N/A';
                 let ata = 'N/A';
+                let atdRaw = null; // Raw date for calculation
+                let ataRaw = null; // Raw date for calculation
 
                 // STRICT: Only use events that specifically belong to this vessel
                 if (events.length > 0) {
@@ -936,6 +1061,7 @@
 
                         if (departureEvent) {
                             atd = formatDateShort(departureEvent.date);
+                            atdRaw = departureEvent.date;
                             const loadLocation = getLocationById(firstLocation);
                             loadingPort = `${loadLocation.name}${loadLocation.country_code ? ', ' + loadLocation.country_code : ''}`;
                         }
@@ -949,55 +1075,61 @@
 
                         if (arrivalEvent) {
                             ata = formatDateShort(arrivalEvent.date);
+                            ataRaw = arrivalEvent.date;
                             const discLocation = getLocationById(nextLocation);
                             dischargePort = `${discLocation.name}${discLocation.country_code ? ', ' + discLocation.country_code : ''}`;
                         }
                     }
                 }
 
-                // NO FALLBACK TO ROUTE DATA - Keep N/A if no vessel-specific events found
+                // Get promised dates
+                const promisedETD = trackingData.promised_dates?.promised_etd || null;
+                const promisedETA = trackingData.promised_dates?.promised_eta || null;
+
+                // Calculate performance
+                const etdPerformance = calculateDaysDifference(promisedETD, atdRaw);
+                const etaPerformance = calculateDaysDifference(promisedETA, ataRaw);
 
                 html += `
+            <div class="space-y-6">
+                <!-- Simple Vessel Header (emerald THEME) -->
+                <div class="flex items-center space-x-4 p-6 bg-emerald-50 rounded-2xl border border-emerald-100">
+                    <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-emerald-600">${vessel.name || 'Unknown'}</p>
+                    </div>
+                </div>
+                
+                <!-- Vessel Details Grid with Performance -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left Column: Basic Info -->
                     <div class="space-y-6">
-                        <!-- Simple Vessel Header (BLUE THEME) -->
-                        <div class="flex items-center space-x-4 p-6 bg-blue-50 rounded-2xl border border-blue-100">
-                            <div class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
-                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-2xl font-bold text-blue-600">${vessel.name || 'Unknown'}</p>
-                            </div>
-                        </div>
-                        
-                        <!-- Simple Vessel Details Grid -->
                         <div class="grid grid-cols-2 gap-6">
                             <div class="space-y-2">
                                 <p class="text-sm font-medium text-gray-600">Voyage</p>
                                 <p class="text-2xl font-bold text-gray-900">${voyages.length > 0 ? voyages[0] : 'N/A'}</p>
                             </div>
                             <div class="space-y-2">
-                                <p class="text-sm font-medium text-gray-600">Loading</p>
-                                <p class="text-2xl font-bold text-gray-900">${loadingPort}</p>
+                                <p class="text-sm font-medium text-gray-600">Loading Port</p>
+                                <p class="text-lg font-bold text-gray-900">${loadingPort}</p>
                             </div>
                             <div class="space-y-2">
-                                <p class="text-sm font-medium text-gray-600">Discharge</p>
-                                <p class="text-2xl font-bold text-gray-900">${dischargePort}</p>
-                            </div>
-                            <div class="space-y-2">
-                                <p class="text-sm font-medium text-gray-600">ATD</p>
-                                <p class="text-2xl font-bold text-gray-900">${atd}</p>
-                            </div>
-                            <div class="space-y-2">
-                                <p class="text-sm font-medium text-gray-600">ATA</p>
-                                <p class="text-2xl font-bold text-gray-900">${ata}</p>
+                                <p class="text-sm font-medium text-gray-600">Discharge Port</p>
+                                <p class="text-lg font-bold text-gray-900">${dischargePort}</p>
                             </div>
                         </div>
                     </div>
                     
-                    ${index < trackingData.vessels.length - 1 ? '<hr class="border-gray-200 my-8">' : ''}
-                `;
+                    
+                </div>
+            </div>
+            
+            ${index < trackingData.vessels.length - 1 ? '<hr class="border-gray-200 my-8">' : ''}
+        `;
             });
 
             html += '</div>';
@@ -1027,14 +1159,14 @@
                     <div class="space-y-8">
                         <!-- Container Header -->
                         <div class="flex items-center space-x-4 p-6 bg-gray-50 rounded-2xl">
-                            <div class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
+                            <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center">
                                 <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                                 </svg>
                             </div>
                             <div>
                                 <h3 class="text-lg font-medium text-gray-700">Container</h3>
-                                <p class="text-2xl font-bold text-blue-600">${containerData.number || 'Unknown'}</p>
+                                <p class="text-2xl font-bold text-emerald-600">${containerData.number || 'Unknown'}</p>
                             </div>
                         </div>
                 `;
@@ -1067,7 +1199,7 @@
                             <div class="relative">
                                 ${!isLast ? '<div class="absolute left-6 top-16 bottom-0 w-0.5 bg-gray-300"></div>' : ''}
                                 <div class="flex items-start space-x-6">
-                                    <div class="flex-shrink-0 w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center shadow-lg z-10 relative">
+                                    <div class="flex-shrink-0 w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center shadow-lg z-10 relative">
                                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -1287,7 +1419,7 @@
             const colors = {
                 success: 'from-green-500 to-emerald-600',
                 error: 'from-red-500 to-rose-600',
-                info: 'from-blue-500 to-indigo-600',
+                info: 'from-emerald-500 to-indigo-600',
                 warning: 'from-yellow-500 to-orange-600'
             };
 
