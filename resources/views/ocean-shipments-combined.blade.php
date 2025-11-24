@@ -165,10 +165,11 @@
                     <div class="inline-flex items-center space-x-3 bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 border border-gray-200 shadow-lg">
                         <div class="w-8 h-8 bg-gradient-to-r from-emerald-600 to-green-600 rounded-full flex items-center justify-center">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                            </svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                </svg>
                         </div>
-                        <span class="text-gray-700 font-semibold">Ocean Shipments</span>
+                        <span class="text-gray-700 font-semibold">Import Ocean Shipments</span>
                     </div>
 
                     <!-- Title -->
@@ -237,30 +238,60 @@
             </div>
             @endif
 
+
+            @if(isset($isViewer) && $isViewer)
+            <!-- Viewer Notice -->
+            <div class="mb-8 animate-slide-up">
+                <div class="bg-amber-50 border-l-4 border-amber-500 rounded-lg p-6 shadow-md">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0">
+                            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-lg text-amber-800">Read-Only Access</h4>
+                            <p class="mt-1 text-amber-700">You are logged in as a Viewer. You can view shipment data but cannot add, import, or modify shipments. Contact an Administrator for permissions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
             <!-- Tab Navigation -->
             <div class="mb-8">
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-lg p-2">
                     <nav class="flex space-x-2" aria-label="Tabs">
                         <button onclick="switchTab('import')" id="tab-import" 
-                                class="tab-button active flex-1 flex items-center justify-center space-x-3 px-6 py-4 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+                                class="tab-button active flex-1 flex items-center justify-center space-x-3 px-6 py-4 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg" @if(isset($isViewer) && $isViewer) disabled style="opacity: 0.5; cursor: not-allowed;" @endif>
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                             </svg>
                             <span>Import Excel</span>
+                            @if(isset($isViewer) && $isViewer)
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            @endif
                         </button>
                         <button onclick="switchTab('manual')" id="tab-manual" 
-                                class="tab-button flex-1 flex items-center justify-center space-x-3 px-6 py-4 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-xl font-semibold transition-all duration-300">
+                                class="tab-button flex-1 flex items-center justify-center space-x-3 px-6 py-4 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-xl font-semibold transition-all duration-300" @if(isset($isViewer) && $isViewer) disabled style="opacity: 0.5; cursor: not-allowed;" @endif>
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
                             <span>Manual Entry</span>
+                            @if(isset($isViewer) && $isViewer)
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            @endif
                         </button>
                     </nav>
                 </div>
             </div>
 
             <!-- Import Tab Content -->
-            <div id="import-content" class="tab-content active">
+            <div id="import-content" class="tab-content active @if(isset($isViewer) && $isViewer) opacity-60 pointer-events-none @endif">
                 <div class="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden animate-fade-in">
                     <div class="p-8 sm:p-12">
                         <form action="{{ route('import.excel') }}" method="POST" enctype="multipart/form-data" id="importForm">
@@ -270,7 +301,7 @@
                             <div class="mb-8">
                                 <div id="dropZone" class="file-drop-zone relative bg-gray-50 rounded-2xl p-12 text-center cursor-pointer">
                                     <input type="file" id="fileInput" name="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                        accept=".xlsx,.xls,.csv" required>
+                                        accept=".xlsx,.xls,.csv" required @if(isset($isViewer) && $isViewer) disabled @endif>
 
                                     <div id="uploadContent" class="space-y-6">
                                         <!-- Upload Icon -->
@@ -339,7 +370,8 @@
                             <!-- Submit Button -->
                             <div class="flex justify-center">
                                 <button type="submit" id="submitBtn"
-                                    class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold text-lg rounded-2xl transition-all duration-200 transform hover:scale-105 disabled:scale-100 disabled:cursor-not-allowed shadow-lg">
+                                    class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold text-lg rounded-2xl transition-all duration-200 transform hover:scale-105 disabled:scale-100 disabled:cursor-not-allowed shadow-lg"
+                                    @if(isset($isViewer) && $isViewer) disabled @endif>
                                     <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                                     </svg>
@@ -378,7 +410,7 @@
             </div>
 
             <!-- Manual Tab Content -->
-            <div id="manual-content" class="tab-content">
+            <div id="manual-content" class="tab-content @if(isset($isViewer) && $isViewer) opacity-60 pointer-events-none @endif">
                 <div class="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden animate-fade-in">
                     <div class="p-8 sm:p-12">
                         <form action="{{ route('import-manual.store') }}" method="POST" id="manualForm">
@@ -398,74 +430,24 @@
                                            class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
                                            placeholder="Enter Booking Number"
                                            value="{{ old('booking_number') }}"
-                                           required>
+                                           required @if(isset($isViewer) && $isViewer) disabled @endif>
                                 </div>
 
-                                <!-- Ocean Line -->
+                                <!-- PO Date -->
                                 <div class="form-group">
-                                    <label for="ocean_line" class="block text-sm font-semibold text-gray-700 mb-2">
-                                        Ocean Line
+                                    <label for="po_date" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        PO Date
                                         <span class="text-red-500">*</span>
                                     </label>
-                                    <input type="text" 
-                                           id="ocean_line" 
-                                           name="ocean_line" 
-                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                           placeholder="Enter Ocean Line"
-                                           value="{{ old('ocean_line') }}"
-                                           required>
-                                </div>
-
-                                <!-- Shipment Reference -->
-                                <div class="form-group">
-                                    <label for="shipment_reference" class="block text-sm font-semibold text-gray-700 mb-2">
-                                        Shipment Reference
-                                    </label>
-                                    <input type="text" 
-                                           id="shipment_reference" 
-                                           name="shipment_reference" 
-                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                           placeholder="Enter Shipment Reference"
-                                           value="{{ old('shipment_reference') }}">
-                                </div>
-
-                                <!-- Shipper -->
-                                <div class="form-group">
-                                    <label for="shipper" class="block text-sm font-semibold text-gray-700 mb-2">
-                                        Shipper
-                                    </label>
-                                    <input type="text" 
-                                           id="shipper" 
-                                           name="shipper" 
-                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                           placeholder="Enter Shipper"
-                                           value="{{ old('shipper') }}">
-                                </div>
-
-                                <!-- Promised ETA -->
-                                <div class="form-group">
-                                    <label for="promised_eta" class="block text-sm font-semibold text-gray-700 mb-2">
-                                        Promised ETA
-                                    </label>
                                     <input type="date" 
-                                           id="promised_eta" 
-                                           name="promised_eta" 
+                                           id="po_date" 
+                                           name="po_date" 
                                            class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                           value="{{ old('promised_eta') }}">
+                                           placeholder="Enter PO Date"
+                                           value="{{ old('po_date') }}"
+                                           required @if(isset($isViewer) && $isViewer) disabled @endif>
                                 </div>
-
-                                <!-- Promised ETD -->
-                                <div class="form-group">
-                                    <label for="promised_etd" class="block text-sm font-semibold text-gray-700 mb-2">
-                                        Promised ETD
-                                    </label>
-                                    <input type="date" 
-                                           id="promised_etd" 
-                                           name="promised_etd" 
-                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                           value="{{ old('promised_etd') }}">
-                                </div>
-
+                                
                                 <!-- PO Number -->
                                 <div class="form-group">
                                     <label for="po_number" class="block text-sm font-semibold text-gray-700 mb-2">
@@ -475,26 +457,81 @@
                                            id="po_number" 
                                            name="po_number" 
                                            class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                           placeholder="Enter PO Number"
-                                           value="{{ old('po_number') }}">
+                                           placeholder="Enter po_number"
+                                           value="{{ old('po_number') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
                                 </div>
 
-                                <!-- Product Number -->
+                                <!-- Supplier Name -->
                                 <div class="form-group">
-                                    <label for="product_number" class="block text-sm font-semibold text-gray-700 mb-2">
-                                        Product Number
+                                    <label for="supplier_name" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Supplier Name
                                     </label>
                                     <input type="text" 
-                                           id="product_number" 
-                                           name="product_number" 
+                                           id="supplier_name" 
+                                           name="supplier_name" 
                                            class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                           placeholder="Enter Product Number"
-                                           value="{{ old('product_number') }}">
+                                           placeholder="Enter supplier_name"
+                                           value="{{ old('supplier_name') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
                                 </div>
-                            </div>
 
-                            <!-- Full Width Fields -->
-                            <div class="mt-6 space-y-6">
+                                <!-- Ocean Line -->
+                                <div class="form-group">
+                                    <label for="ocean_line" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Ocean Line
+                                    </label>
+                                    <input type="text" 
+                                           id="ocean_line" 
+                                           name="ocean_line" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter ocean_line"
+                                           value="{{ old('ocean_line') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
+
+                                <!-- Lot Month -->
+                                <div class="form-group">
+                                    <label for="lot_month" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Lot Month
+                                    </label>
+                                    <input type="text" 
+                                           id="lot_month" 
+                                           name="lot_month" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter lot_month"
+                                           value="{{ old('lot_month') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
+
+                                <!-- Lot Intake -->
+                                <div class="form-group">
+                                    <label for="lot_intake" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Lot Intake
+                                    </label>
+                                    <input type="text" 
+                                           id="lot_intake" 
+                                           name="lot_intake" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter lot_intake"
+                                           value="{{ old('lot_intake') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
+
+                                <!-- Grade -->
+                                <div class="form-group">
+                                    <label for="grade" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Grade
+                                    </label>
+                                    <input type="text" 
+                                           id="grade" 
+                                           name="grade" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter grade"
+                                           value="{{ old('grade') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
+
                                 <!-- Product Description -->
                                 <div class="form-group">
                                     <label for="product_description" class="block text-sm font-semibold text-gray-700 mb-2">
@@ -507,60 +544,100 @@
                                              placeholder="Enter Product Description">{{ old('product_description') }}</textarea>
                                 </div>
 
-                                <!-- Quantity Section -->
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="product_quantity" class="block text-sm font-semibold text-gray-700 mb-2">
-                                            Product Quantity
-                                        </label>
-                                        <input type="number" 
-                                               id="product_quantity" 
-                                               name="product_quantity" 
-                                               class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                               placeholder="Enter Quantity"
-                                               value="{{ old('product_quantity') }}"
-                                               min="0"
-                                               step="0.01">
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="quantity_uom" class="block text-sm font-semibold text-gray-700 mb-2">
-                                            Quantity UOM
-                                        </label>
-                                        <input type="text" 
-                                               id="quantity_uom" 
-                                               name="quantity_uom" 
-                                               class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                               placeholder="Enter Quantity UOM"
-                                               value="{{ old('quantity_uom') }}">
-                                    </div>
+                                <!-- Product Quantity -->
+                                <div class="form-group">
+                                    <label for="product_quantity" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Product Quantity
+                                    </label>
+                                    <input type="text" 
+                                           id="product_quantity" 
+                                           name="product_quantity" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter product_quantity"
+                                           value="{{ old('product_quantity') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
                                 </div>
 
-                                <!-- Tags Section -->
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="shipment_tags" class="block text-sm font-semibold text-gray-700 mb-2">
-                                            Shipment Tags
-                                        </label>
-                                        <input type="text" 
-                                               id="shipment_tags" 
-                                               name="shipment_tags" 
-                                               class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                               placeholder="Enter Shipment Tags"
-                                               value="{{ old('shipment_tags') }}">
-                                    </div>
+                                <!-- Site -->
+                                <div class="form-group">
+                                    <label for="site" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Site
+                                    </label>
+                                    <input type="text" 
+                                           id="site" 
+                                           name="site" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter site"
+                                           value="{{ old('site') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
 
-                                    <div class="form-group">
-                                        <label for="visible_to" class="block text-sm font-semibold text-gray-700 mb-2">
-                                            Visible To
-                                        </label>
-                                        <input type="text" 
-                                               id="visible_to" 
-                                               name="visible_to" 
-                                               class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                               placeholder="Enter Visible To"
-                                               value="{{ old('visible_to') }}">
-                                    </div>
+                                <!-- Promised ETA -->
+                                <div class="form-group">
+                                    <label for="promised_eta" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Promised ETA
+                                    </label>
+                                    <input type="date" 
+                                           id="promised_eta" 
+                                           name="promised_eta" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           value="{{ old('promised_eta') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
+
+                                <!-- Promised ETD -->
+                                <div class="form-group">
+                                    <label for="promised_etd" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        Promised ETD
+                                    </label>
+                                    <input type="date" 
+                                           id="promised_etd" 
+                                           name="promised_etd" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           value="{{ old('promised_etd') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
+
+                                <!-- For -->
+                                <div class="form-group">
+                                    <label for="for" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        For
+                                    </label>
+                                    <input type="text" 
+                                           id="for" 
+                                           name="for" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter for"
+                                           value="{{ old('for') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
+
+                                <!-- ATA -->
+                                <div class="form-group">
+                                    <label for="ata" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        ATA
+                                    </label>
+                                    <input type="date" 
+                                           id="ata" 
+                                           name="ata" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter ata"
+                                           value="{{ old('ata') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
+                                </div>
+
+                                <!-- ATD -->
+                                <div class="form-group">
+                                    <label for="atd" class="block text-sm font-semibold text-gray-700 mb-2">
+                                        ATD
+                                    </label>
+                                    <input type="date"
+                                           id="atd" 
+                                           name="atd" 
+                                           class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                           placeholder="Enter atd"
+                                           value="{{ old('atd') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
                                 </div>
 
                                 <!-- Team Names -->
@@ -572,10 +649,10 @@
                                            id="team_names" 
                                            name="team_names" 
                                            class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
-                                           placeholder="Enter Team Names"
-                                           value="{{ old('team_names') }}">
+                                           placeholder="Enter team_names"
+                                           value="{{ old('team_names') }}"
+                                           @if(isset($isViewer) && $isViewer) disabled @endif>
                                 </div>
-                            </div>
 
                             <!-- Submit Section -->
                             <div class="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
@@ -590,7 +667,8 @@
 
                                 <button type="submit" 
                                         id="manualSubmitBtn"
-                                        class="inline-flex items-center justify-center px-8 py-4 bg-emerald-600 hover:bg-emerald-600 text-white font-semibold text-lg rounded-2xl transition-all duration-200 transform hover:scale-105 shadow-lg">
+                                        class="inline-flex items-center justify-center px-8 py-4 bg-emerald-600 hover:bg-emerald-600 text-white font-semibold text-lg rounded-2xl transition-all duration-200 transform hover:scale-105 shadow-lg"
+                                        @if(isset($isViewer) && $isViewer) disabled @endif>
                                     <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                     </svg>
@@ -609,6 +687,16 @@
         // Tab switching functionality
         function switchTab(tab) {
             // Hide all tab contents
+            @if(isset($isViewer) && $isViewer)
+            Swal.fire({
+                icon: 'warning',
+                title: 'Read-Only Access',
+                text: 'You are logged in as a Viewer and cannot access these features.',
+                confirmButtonColor: '#059669'
+            });
+            return;
+            @endif
+
             document.querySelectorAll('.tab-content').forEach(content => {
                 content.classList.remove('active');
             });

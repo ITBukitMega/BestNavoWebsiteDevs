@@ -10,12 +10,14 @@ use App\Models\API_Vessel;
 use App\Models\Xls_OceanShipment; // TAMBAHKAN INI
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 use App\Models\MstTracking;
 use App\Models\DtlContainer;
 use App\Models\DtlEvents;
 use App\Models\DtlLocation;
 use App\Models\DtlRoute;
 use App\Models\DtlVessel;
+use App\Models\Xls_OceanShipmentFix;
 
 class DashboardDbController extends Controller
 {
@@ -38,10 +40,9 @@ class DashboardDbController extends Controller
             $masterTracking = MstTracking::where('blnumber', $blNumber)->first();
 
             if (!$masterTracking) {
-                return response()->json([
-                    'status' => 'error',
-                    'error' => "BL Number '{$blNumber}' not found in the system."
-                ], 404);
+                // Jika tidak ada di database, coba hit API Searates
+                Log::info("BL Number '{$blNumber}' not found in database, trying API...");
+                return $this->searchFromAPI($blNumber);
             }
 
             // Ambil semua data terkait
@@ -54,7 +55,7 @@ class DashboardDbController extends Controller
             // TAMBAHKAN: Ambil data promised dates dengan error handling
             $promisedDates = null;
             try {
-                $oceanShipment = Xls_OceanShipment::where('booking_number', $blNumber)
+                $oceanShipment = Xls_OceanShipmentFix::where('booking_number', $blNumber)
                     ->orWhere('booking_number', $blNumber)
                     ->first();
                 
@@ -73,6 +74,7 @@ class DashboardDbController extends Controller
             $response = [
                 'status' => 'success',
                 'message' => 'OK',
+                'data_source' => 'database', // TAMBAHKAN FLAG INI
                 'data' => [
                     'metadata' => [
                         'type' => $masterTracking->type,
@@ -183,10 +185,17 @@ class DashboardDbController extends Controller
             // Format route data dari DtlRoute table - EXACT format seperti API
             $routeData = [];
             foreach ($routes as $route) {
+                // Convert actual dari berbagai format ke boolean
+                $isActual = false;
+                if ($route->actual) {
+                    $actualValue = strtolower(trim($route->actual));
+                    $isActual = in_array($actualValue, ['1', 'true', 'yes']);
+                }
+                
                 $routeData[$route->route_type] = [
                     'location' => (int)$route->location,
                     'date' => $route->date,
-                    'actual' => $route->actual == '1' ? true : false
+                    'actual' => $isActual
                 ];
 
                 // Add predictive_eta untuk POD jika ada
@@ -200,6 +209,14 @@ class DashboardDbController extends Controller
             // Set route ke response
             if (!empty($routeData)) {
                 $response['data']['route'] = $routeData;
+                
+                // Tambahkan ATD/ETD dan ATA/ETA berdasarkan actual flag
+                $response['data']['route_details'] = [
+                    'pol_date' => isset($routeData['pol']) ? $routeData['pol']['date'] : null,
+                    'pol_type' => isset($routeData['pol']) ? ($routeData['pol']['actual'] ? 'ATD' : 'ETD') : null,
+                    'pod_date' => isset($routeData['pod']) ? $routeData['pod']['date'] : null,
+                    'pod_type' => isset($routeData['pod']) ? ($routeData['pod']['actual'] ? 'ATA' : 'ETA') : null,
+                ];
             }
 
             Log::info("Database tracking search successful for BL: {$blNumber}");
@@ -209,6 +226,96 @@ class DashboardDbController extends Controller
             return response()->json([
                 'status' => 'error',
                 'error' => 'An error occurred while fetching tracking data from database. Please try again.'
+            ], 500);
+        }
+    }
+
+    /**
+     * Search tracking data from Searates API (fallback method)
+     */
+    private function searchFromAPI($blNumber)
+    {
+        try {
+            // API key - format query parameter
+            $apiKey = 'K-C4091E4C-BB10-4D78-8011-AEB295B2BC82';
+
+            Log::info("Attempting to fetch BL {$blNumber} from Searates API...");
+
+            // Hit Searates API dengan query parameters
+            $response = Http::timeout(30)
+                ->get('https://tracking.searates.com/tracking', [
+                    'api_key' => $apiKey,
+                    'number' => $blNumber
+                ]);
+
+            Log::info("API Response Status: " . $response->status());
+
+            if (!$response->successful()) {
+                Log::error("Searates API failed for BL {$blNumber}: HTTP " . $response->status());
+                return response()->json([
+                    'status' => 'error',
+                    'error' => "BL Number '{$blNumber}' not found in database and API."
+                ], 404);
+            }
+
+            $apiData = $response->json();
+
+            // Cek error dari API
+            if (isset($apiData['status']) && $apiData['status'] === 'error') {
+                Log::error("API returned error for BL {$blNumber}");
+                return response()->json([
+                    'status' => 'error',
+                    'error' => "BL Number '{$blNumber}' not found."
+                ], 404);
+            }
+
+            // Cek data valid
+            if (!isset($apiData['data'])) {
+                Log::error("Invalid API response for BL {$blNumber}");
+                return response()->json([
+                    'status' => 'error',
+                    'error' => "BL Number '{$blNumber}' not found."
+                ], 404);
+            }
+
+            // Tambahkan flag data_source
+            $apiData['data_source'] = 'api';
+            
+            // Coba ambil promised dates
+            try {
+                $oceanShipment = Xls_OceanShipmentFix::where('booking_number', $blNumber)->first();
+                
+                if ($oceanShipment) {
+                    $apiData['data']['promised_dates'] = [
+                        'promised_etd' => $oceanShipment->promised_etd,
+                        'promised_eta' => $oceanShipment->promised_eta
+                    ];
+                } else {
+                    $apiData['data']['promised_dates'] = null;
+                }
+            } catch (\Exception $e) {
+                $apiData['data']['promised_dates'] = null;
+            }
+
+            // Tambahkan route_details untuk ATD/ETD dan ATA/ETA
+            if (isset($apiData['data']['route'])) {
+                $route = $apiData['data']['route'];
+                $apiData['data']['route_details'] = [
+                    'pol_date' => isset($route['pol']) ? $route['pol']['date'] : null,
+                    'pol_type' => isset($route['pol']) ? ($route['pol']['actual'] ? 'ATD' : 'ETD') : null,
+                    'pod_date' => isset($route['pod']) ? $route['pod']['date'] : null,
+                    'pod_type' => isset($route['pod']) ? ($route['pod']['actual'] ? 'ATA' : 'ETA') : null,
+                ];
+            }
+
+            Log::info("API tracking search successful for BL: {$blNumber}");
+            return response()->json($apiData);
+
+        } catch (\Exception $e) {
+            Log::error("API error for BL {$blNumber}: " . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'error' => "Failed to retrieve tracking data for '{$blNumber}'."
             ], 500);
         }
     }

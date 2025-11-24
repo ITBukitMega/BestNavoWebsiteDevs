@@ -275,6 +275,164 @@
             color: #6b7280;
             font-style: italic;
         }
+
+        /* Table Loading Overlay */
+        .table-loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .table-loading-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .table-container {
+            position: relative;
+            transition: opacity 0.3s ease;
+        }
+
+        .table-container.loading {
+            opacity: 0.5;
+        }
+
+        /* Loading Spinner Animation */
+        .loading-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .loading-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            animation: bounce-dot 1.4s infinite ease-in-out;
+        }
+
+        .loading-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce-dot {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Status Filter Styles */
+        .status-filter-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-filter-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-filter-btn.active {
+            transform: translateY(0);
+            box-shadow: 0 2px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .status-all {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .status-all:hover {
+            background-color: #e5e7eb;
+        }
+
+        .status-all.active {
+            background-color: #10b981;
+            color: white;
+            border-color: #059669;
+        }
+
+        .status-in_transit {
+            background-color: #00445d;
+            color: #ffff;
+        }
+
+        .status-in_transit:hover {
+            background-color: #005577;
+        }
+
+        .status-in_transit.active {
+            background-color: #00445d;
+            color: white;
+            border-color: #003344;
+        }
+
+        .status-delivered {
+            background-color: #5fb25c;
+            color: #ffff;
+        }
+
+        .status-delivered:hover {
+            background-color: #6fc66c;
+        }
+
+        .status-delivered.active {
+            background-color: #5fb25c;
+            color: white;
+            border-color: #4a8f47;
+        }
+
+        .status-planned {
+            background-color: #fcb83f;
+            color: #ffff;
+        }
+
+        .status-planned:hover {
+            background-color: #fdc870;
+        }
+
+        .status-planned.active {
+            background-color: #fcb83f;
+            color: white;
+            border-color: #e0a020;
+        }
+
+        .status-badge {
+            background-color: white;
+            color: #6b7280;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
     </style>
 </head>
 
@@ -341,20 +499,93 @@
                         </svg>
                         <span>Ocean Shipments & Containers</span>
                     </h3>
+                    </div>
+
+                <!-- Status Filter Section -->
+                <div class="px-8 py-4 border-b border-gray-200 bg-gray-50">
+                    <div class="flex items-center flex-wrap gap-3">
+                        <!-- ALL -->
+                        <button onclick="filterByStatus('ALL')" 
+                                class="status-filter-btn status-all {{ !request('status') || request('status') == 'ALL' ? 'active' : '' }}" 
+                                id="filter-ALL">
+                            <span>All</span>
+                            <span class="status-badge">{{ $statusCounts['ALL'] ?? 0 }}</span>
+                        </button>
+
+                        <!-- IN TRANSIT -->
+                        <button onclick="filterByStatus('IN_TRANSIT')" 
+                                class="status-filter-btn status-in_transit {{ request('status') == 'IN_TRANSIT' ? 'active' : '' }}" 
+                                id="filter-IN_TRANSIT">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                            <span>Active</span>
+                            <span class="status-badge">{{ $statusCounts['IN_TRANSIT'] ?? 0 }}</span>
+                        </button>
+
+                        <!-- DELIVERED -->
+                        <button onclick="filterByStatus('DELIVERED')" 
+                                class="status-filter-btn status-delivered {{ request('status') == 'DELIVERED' ? 'active' : '' }}" 
+                                id="filter-DELIVERED">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Completed</span>
+                            <span class="status-badge">{{ $statusCounts['DELIVERED'] ?? 0 }}</span>
+                        </button>
+
+                        <!-- PLANNED -->
+                        <button onclick="filterByStatus('PLANNED')" 
+                                class="status-filter-btn status-planned {{ request('status') == 'PLANNED' ? 'active' : '' }}" 
+                                id="filter-PLANNED">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Pending</span>
+                            <span class="status-badge">{{ $statusCounts['PLANNED'] ?? 0 }}</span>
+                        </button>
+                    </div>
                 </div>
+
+                <!-- Table Container with Loading Overlay -->
+                <div class="table-container" id="tableContainer">
+                    <!-- Loading Overlay -->
+                    <div class="table-loading-overlay" id="tableLoadingOverlay">
+                        <div class="text-center">
+                            <div class="loading-dots mb-4">
+                                <div class="loading-dot"></div>
+                                <div class="loading-dot"></div>
+                                <div class="loading-dot"></div>
+                            </div>
+                            <p class="text-emerald-600 font-semibold text-lg">Loading shipments...</p>
+                            <p class="text-gray-500 text-sm mt-1">Please wait</p>
+                        </div>
+                    </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
                                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Booking Number</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">PO Date</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">PO Number</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Supplier</th>
                                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Ocean Line</th>
-                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">MBL/HBL</th>
-                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Shipper</th>
-                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Shipment Reference</th>
-                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Consignee</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Lot Month</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Lot Intake</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Product Description</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Product Quantity</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Site</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Promised ETA</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Promised ETD</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">For</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ATA</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ATD</th>
                                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ETD/ETA</th>
                                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider bg-gray-100">
+                                        Actions
+                                    </th>
                             </tr>
                         </thead>
                         <tbody id="shipmentsTableBody" class="bg-white divide-y divide-gray-200">
@@ -378,29 +609,51 @@
                                             </div>
                                         </div>
                                     </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm text-gray-900 max-w-xs truncate" title="{{ $shipment->po_date ?? 'N/A' }}">
+                                            {{ $shipment->po_date ?? 'N/A' }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm text-gray-900 max-w-xs truncate" title="{{ $shipment->po_number ?? 'N/A' }}">
+                                            {{ $shipment->po_number ?? 'N/A' }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->supplier_name ?? 'N/A' }}</div>
+                                    </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="text-sm font-medium text-gray-900">{{ $shipment->ocean_line ?? 'N/A' }}</div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm text-gray-900">
-                                            <div>MBL: {{ $shipment->mbl_number ?? 'N/A' }}</div>
-                                            <div class="text-gray-500">HBL: {{ $shipment->hbl_number ?? 'N/A' }}</div>
-                                        </div>
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->lot_month ?? 'N/A' }}</div>
                                     </td>
-                                    <td class="px-6 py-4">
-                                        <div class="text-sm text-gray-900 max-w-xs truncate" title="{{ $shipment->shipper ?? 'N/A' }}">
-                                            {{ $shipment->shipper ?? 'N/A' }}
-                                        </div>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->lot_intake ?? 'N/A' }}</div>
                                     </td>
-                                    <td class="px-6 py-4">
-                                        <div class="text-sm text-gray-900 max-w-xs truncate" title="{{ $shipment->shipment_reference ?? 'N/A' }}">
-                                            {{ $shipment->shipment_reference ?? 'N/A' }}
-                                        </div>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->product_description ?? 'N/A' }}</div>
                                     </td>
-                                    <td class="px-6 py-4">
-                                        <div class="text-sm text-gray-900 max-w-xs truncate" title="{{ $shipment->consignee ?? 'N/A' }}">
-                                            {{ $shipment->consignee ?? 'N/A' }}
-                                        </div>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->product_quantity ?? 'N/A' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->site ?? 'N/A' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->promised_eta ?? 'N/A' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->promised_etd ?? 'N/A' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->for ?? 'N/A' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->ata ?? 'N/A' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">{{ $shipment->atd ?? 'N/A' }}</div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="text-sm text-gray-900">
@@ -412,6 +665,27 @@
                                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
                                             Active
                                         </span>
+                                    </td>
+                                    <!-- Actions Column -->
+                                    <td class="px-6 py-4 whitespace-nowrap" onclick="event.stopPropagation()">
+                                        @if(session('is_admin') || session('is_contributor'))
+                                        <button onclick="deleteShipment('{{ $shipment->booking_number }}')" 
+                                                class="inline-flex items-center px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md">
+                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                            Delete
+                                        </button>
+                                        @else
+                                        <button disabled 
+                                                class="inline-flex items-center px-3 py-2 bg-gray-400 text-gray-600 text-sm font-medium rounded-lg cursor-not-allowed opacity-50"
+                                                title="You do not have permission to delete shipments">
+                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                            Delete
+                                        </button>
+                                        @endif
                                     </td>
                                 </tr>
                                 
@@ -522,6 +796,34 @@
                 containerSection.classList.remove('show');
                 toggle.classList.remove('active');
                 openDropdowns.delete(bookingNumber);
+            }
+        }
+
+        // Filter by status - redirects with query parameter
+        function filterByStatus(status) {
+            // Show loading overlay on table
+            showTableLoading();
+            
+            // Build URL with status parameter
+            const url = new URL(window.location.href);
+            if (status === 'ALL') {
+                url.searchParams.delete('status');
+            } else {
+                url.searchParams.set('status', status);
+            }
+            
+            // Redirect to filtered page
+            window.location.href = url.toString();
+        }
+
+        // Show table loading overlay
+        function showTableLoading() {
+            const overlay = document.getElementById('tableLoadingOverlay');
+            const container = document.getElementById('tableContainer');
+            
+            if (overlay && container) {
+                overlay.classList.add('active');
+                container.classList.add('loading');
             }
         }
 
@@ -717,14 +1019,52 @@
                             <div class="text-sm font-medium text-gray-900">${shipment.ocean_line || 'N/A'}</div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.lot_month || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.lot_intake || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.product_description || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.product_quantity || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.site || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.promised_eta || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.promised_etd || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.for || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.ata || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.atd || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${shipment.supplier_name || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-900">
                                 <div>MBL: ${shipment.mbl_number || 'N/A'}</div>
                                 <div class="text-gray-500">HBL: ${shipment.hbl_number || 'N/A'}</div>
                             </div>
                         </td>
                         <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900 max-w-xs truncate" title="${shipment.shipper || 'N/A'}">
-                                ${shipment.shipper || 'N/A'}
+                            <div class="text-sm text-gray-900 max-w-xs truncate" title="${shipment.po_date || 'N/A'}">
+                                ${shipment.po_date || 'N/A'}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-900 max-w-xs truncate" title="${shipment.po_number || 'N/A'}">
+                                ${shipment.po_number || 'N/A'}
                             </div>
                         </td>
                         <td class="px-6 py-4">
@@ -858,6 +1198,93 @@
                 closeAllContainerSections();
             }
         });
+
+        /**
+         * Delete shipment with confirmation
+         */
+        function deleteShipment(bookingNumber) {
+            Swal.fire({
+                title: 'Delete Shipment?',
+                html: `
+                    <div class="text-left">
+                        <p class="mb-2">Are you sure you want to delete shipment:</p>
+                        <p class="font-bold text-emerald-600 mb-3">${bookingNumber}</p>
+                        <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded">
+                            <p class="text-sm text-red-700">
+                                <strong>⚠️ Warning:</strong> This will permanently delete:
+                            </p>
+                            <ul class="text-sm text-red-600 mt-2 ml-4 list-disc">
+                                <li>Shipment data from database</li>
+                                <li>All tracking data</li>
+                                <li>All container data</li>
+                                <li>All events and routes</li>
+                            </ul>
+                            <p class="text-sm text-red-700 mt-2 font-semibold">
+                                This action cannot be undone!
+                            </p>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, Delete It',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+                focusCancel: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        title: 'Deleting...',
+                        html: 'Please wait while we delete the shipment data.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                    fetch(`/ocean-shipments/${bookingNumber}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Deleted!',
+                                text: data.message || 'Shipment has been deleted successfully.',
+                                confirmButtonColor: '#059669',
+                                timer: 3000,
+                                timerProgressBar: true
+                            }).then(() => {
+                                window.location.reload();
+                            });
+                        } else {
+                            throw new Error(data.message || 'Failed to delete shipment');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Delete error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Delete Failed',
+                            text: error.message || 'An error occurred while deleting the shipment.',
+                            confirmButtonColor: '#059669'
+                        });
+                    });
+                }
+            });
+        }
+
     </script>
 </body>
 

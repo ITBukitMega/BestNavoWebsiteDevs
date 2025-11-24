@@ -2,68 +2,96 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\DashboardSearatesAPI;
 use App\Http\Controllers\DashboardDbController;
 use App\Http\Controllers\ExcelImportController;
-use App\Http\Controllers\ImportManualOceanShipments;
-use App\Http\Controllers\OceanShipmentsController;
-use App\Http\Controllers\OceanShipmentsManualController;
 use App\Http\Controllers\SearatesApiController;
 use App\Http\Controllers\UserTestingController;
+use App\Http\Controllers\TestingBryanController;
+use App\Http\Controllers\OceanShipmentsController;
+use App\Http\Controllers\ImportManualOceanShipments;
+use App\Http\Controllers\OceanShipmentsManualController;
+use App\Http\Middleware\ForcePasswordChange;
 
 // Public routes (accessible without authentication)
 Route::get('/', [LoginController::class, 'index'])->name('login_form');
 Route::post('/', [LoginController::class, 'login'])->name('login.process');
 
-// Protected routes (require authentication) - gunakan 'auth' middleware bawaan
-// Route::middleware(['auth.user'])->group(function () {
-
 // Logout route
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-// Dashboard routes
-Route::get('/dashboard', [DashboardSearatesAPI::class, 'index'])->name('dashboard');
-Route::post('/api/search-tracking', [DashboardSearatesAPI::class, 'search'])->name('dashboard.search');
+// Settings Routes (accessible even with force password change)
+Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
+Route::post('/settings/update', [SettingsController::class, 'update'])->name('settings.update');
+Route::post('/settings/manual-refresh', [SettingsController::class, 'manualRefresh'])->name('settings.manual-refresh');
+Route::get('/settings/refresh-status', [SettingsController::class, 'getRefreshStatus'])->name('settings.refresh-status');
+Route::post('/settings/change-password', [SettingsController::class, 'changePassword'])->name('settings.change-password');
 
-// Dashboard Database Routes
-Route::get('/dashboard-db', [DashboardDbController::class, 'index'])->name('dashboard-db');
-Route::post('/api/search-tracking-db', [DashboardDbController::class, 'search'])->name('dashboard-db.search');
+// Protected routes with force password change middleware
+Route::middleware([ForcePasswordChange::class])->group(function () {
+    
+    // Dashboard routes
+    Route::get('/dashboard', [DashboardSearatesAPI::class, 'index'])->name('dashboard');
+    Route::post('/api/search-tracking', [DashboardSearatesAPI::class, 'search'])->name('dashboard.search');
 
-// Calendar Routes
-Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
-Route::get('/calendar/events', [CalendarController::class, 'getEvents'])->name('calendar.events');
-Route::get('/calendar/event-details', [CalendarController::class, 'getEventDetails'])->name('calendar.event-details');
-Route::get('/calendar/shipment-references', [CalendarController::class, 'getShipmentReferences'])->name('calendar.shipment-references');
+    //Testing Bryan
+    Route::get('/testingBryan', [TestingBryanController::class, 'index']);
 
-// Import Excel Routes
-Route::get('/import-excel', [ExcelImportController::class, 'index'])->name('excel-import');
-Route::post('/import-excel', [ExcelImportController::class, 'store'])->name('import.excel');
-Route::get('/download-template', [ExcelImportController::class, 'downloadTemplate'])->name('download.template');
-Route::get('/importing', [ExcelImportController::class, 'import']);
+    // Dashboard Database Routes
+    Route::get('/dashboard-db', [DashboardDbController::class, 'index'])->name('dashboard-db');
+    Route::post('/api/search-tracking-db', [DashboardDbController::class, 'search'])->name('dashboard-db.search');
 
-//Add Ocean Shipments Combined
-Route::get('/ocean-shipments-add', function () {
-    return view('ocean-shipments-combined');
-})->name('ocean-shipments.combined');
+    // Calendar Routes
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
+    Route::get('/calendar/events', [CalendarController::class, 'getEvents'])->name('calendar.events');
+    Route::get('/calendar/event-details', [CalendarController::class, 'getEventDetails'])->name('calendar.event-details');
+    Route::get('/calendar/container-details', [CalendarController::class, 'getContainerDetails'])->name('calendar.container-details');
+    Route::get('/calendar/shipment-references', [CalendarController::class, 'getShipmentReferences'])->name('calendar.shipment-references');
+    Route::get('/calendar/locations', [CalendarController::class, 'getLocations'])->name('calendar.locations');
 
-// Searates API routes (for development/testing)
-Route::get('/searates', [SearatesApiController::class, 'index']);
-Route::get('/insert-searates', function () {
-    return view('searates');
+    // Import Excel Routes
+    Route::get('/import-excel', [ExcelImportController::class, 'index'])->name('excel-import');
+    Route::post('/import-excel', [ExcelImportController::class, 'store'])->name('import.excel');
+    Route::get('/download-template', [ExcelImportController::class, 'downloadTemplate'])->name('download.template');
+    Route::get('/importing', [ExcelImportController::class, 'import']);
+
+    // Reports Routes
+    Route::get('/reports/iodp', [ReportsController::class, 'iodp'])->name('reports.iodp');
+
+    //Add Ocean Shipments Combined
+    Route::get('/ocean-shipments-add', [ImportManualOceanShipments::class, 'index'])->name('ocean-shipments.combined');
+
+    // Searates API routes (for development/testing)
+    Route::get('/searates', [SearatesApiController::class, 'index']);
+    Route::get('/insert-searates', function () {
+        return view('searates');
+    });
+
+    Route::get('/import-manual', [ImportManualOceanShipments::class, 'index'])->name('import-manual');
+    Route::post('import-manual-store', [ImportManualOceanShipments::class, 'store'])->name('import-manual.store');
+
+    // Ocean Shipments Routes
+    Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
+    Route::post('/ocean-shipments/search', [OceanShipmentsController::class, 'search'])->name('ocean-shipments.search');
+    Route::delete('/ocean-shipments/{bookingNumber}', [OceanShipmentsController::class, 'delete'])->name('ocean-shipments.delete');
+
+    Route::get('/api/containers/{bookingNumber}', [OceanShipmentsController::class, 'getContainers'])->name('api.containers.by-booking');
+    Route::get('/api/containers/{bookingNumber}/count', [OceanShipmentsController::class, 'getContainerCount'])->name('api.containers.count');
+    Route::get('/api/container/{containerNumber}', [OceanShipmentsController::class, 'getContainerDetails'])->name('api.container.details');
+    Route::get('/api/shipment/{bookingNumber}/with-containers', [OceanShipmentsController::class, 'getShipmentWithContainers'])->name('api.shipment.with-containers');
+
+    // Add this route for testing the command manually (optional, remove in production)
+    Route::get('/test-refresh', function () {
+        if (app()->environment('local')) {
+            \Illuminate\Support\Facades\Artisan::call('shipments:refresh', ['--force' => true]);
+            return 'Refresh command executed. Check logs for details.';
+        }
+        return 'Only available in local environment';
+    });
 });
-
-Route::get('/import-manual', [ImportManualOceanShipments::class, 'index'])->name('import-manual');
-Route::post('import-manual-store', [ImportManualOceanShipments::class, 'store'])->name('import-manual.store');
-
-// Ocean Shipments Routes
-Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
-Route::post('/ocean-shipments/search', [OceanShipmentsController::class, 'search'])->name('ocean-shipments.search');
-
-Route::get('/api/containers/{bookingNumber}', [OceanShipmentsController::class, 'getContainers'])->name('api.containers.by-booking');
-Route::get('/api/containers/{bookingNumber}/count', [OceanShipmentsController::class, 'getContainerCount'])->name('api.containers.count');
-Route::get('/api/container/{containerNumber}', [OceanShipmentsController::class, 'getContainerDetails'])->name('api.container.details');
-Route::get('/api/shipment/{bookingNumber}/with-containers', [OceanShipmentsController::class, 'getShipmentWithContainers'])->name('api.shipment.with-containers');
 
 // Redirect any other routes to login
 Route::fallback(function () {

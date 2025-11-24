@@ -73,7 +73,7 @@
         }
 
         .glass-effect {
-            backdrop-filter: blur(20px);
+            backdrop-filter:    r(20px);
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
@@ -154,16 +154,17 @@
                     <!-- Brand -->
                     <div class="inline-flex items-center space-x-3 bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 border border-gray-200 shadow-lg">
                         <div class="w-8 h-8 bg-gradient-to-r from-emerald-600 to-green-600 rounded-full flex items-center justify-center">
-                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
-                            </svg>
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
                         </div>
-                        <span class="text-gray-700 font-semibold">BM Logistics</span>
+                        <span class="text-gray-700 font-semibold">Search Shipments</span>
                     </div>
 
                     <!-- Title -->
                     <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight">
-                        BukitMega Container Tracking
+                        Ocean Shipment Tracking
                     </h1>
 
                     <p class="max-w-2xl mx-auto text-lg text-gray-600">
@@ -254,7 +255,11 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h2 id="blDisplay" class="text-2xl font-bold text-white"></h2>
+                                    <div class="flex items-center space-x-3">
+                                        <h2 id="blDisplay" class="text-2xl font-bold text-white"></h2>
+                                        <!-- Data Source Badge -->
+                                        <span id="dataSourceBadge" class="hidden"></span>
+                                    </div>
                                     <div class="flex items-center space-x-4 mt-1">
                                         <span id="containerInfo" class="text-emerald-100 text-sm font-medium"></span>
                                         <span class="text-emerald-200">•</span>
@@ -264,6 +269,46 @@
                             </div>
                             <div class="text-right">
                                 <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Warning Message for API Data (Below Green Header) -->
+                    <div id="apiWarningMessage" class="hidden mx-8 -mt-2 mb-6">
+                        <div class="bg-amber-50 border border-amber-300 rounded-xl shadow-sm">
+                            <div class="p-4">
+                                <div class="flex items-start space-x-3">
+                                    <!-- Icon -->
+                                    <div class="flex-shrink-0 mt-0.5">
+                                        <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Content -->
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <h3 class="text-sm font-semibold text-amber-900">
+                                                Live Data from Searates API
+                                            </h3>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
+                                                LIVE
+                                            </span>
+                                        </div>
+                                        
+                                        <p class="text-sm text-amber-800 leading-relaxed">
+                                            This shipment was not found in database and retrieved directly from API. This data will <span class="font-semibold">not be saved</span> to the database.
+                                        </p>
+                                        
+                                        <div class="mt-3 pt-3 border-t border-amber-200">
+                                            <p class="text-xs text-amber-700">
+                                                <span class="font-medium">💡 Tip:</span> To save permanently, import via <span class="font-semibold">Excel Import on Add Shipments</span> menu
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -309,10 +354,6 @@
         let routeLine = null;
         let markers = [];
 
-
-        // Fixed version - remove the second formatPerformanceText function
-        // Keep only this version in your dashboard-db.blade.php
-
         // Enhanced calculateDaysDifference function
         function calculateDaysDifference(promisedDate, actualDate) {
             if (!promisedDate || !actualDate) return null;
@@ -329,7 +370,7 @@
             return diffDays;
         }
 
-        // Enhanced formatPerformanceText function (KEEP ONLY THIS ONE)
+        // Enhanced formatPerformanceText function
         function formatPerformanceText(daysDiff) {
             if (daysDiff === null) return '<span class="text-gray-500">N/A</span>';
 
@@ -342,6 +383,23 @@
             }
         }
 
+        // Get status color gradient based on shipment status (matching ocean-shipments)
+        function getStatusGradient(status) {
+            switch(status) {
+                case 'DELIVERED':
+                    return 'from-green-600 to-green-500'; // Green for delivered
+                case 'IN_TRANSIT':
+                    return 'from-blue-600 to-blue-500'; // Blue for in transit
+                case 'PLANNED':
+                case 'PENDING':
+                    return 'from-amber-600 to-amber-500'; // Amber/Orange for planned/pending
+                case 'UNKNOWN':
+                    return 'from-gray-600 to-gray-500'; // Gray for unknown
+                default:
+                    return 'from-emerald-600 to-green-600'; // Default emerald green
+            }
+        }
+
         // Enhanced renderRouteOverview function with proper performance calculation
         function renderRouteOverview() {
             const container = document.getElementById('routeOverview');
@@ -349,6 +407,10 @@
             if (trackingData?.route?.pol && trackingData?.route?.pod && trackingData?.locations?.length > 0) {
                 const polLocation = getLocationById(trackingData.route.pol.location);
                 const podLocation = getLocationById(trackingData.route.pod.location);
+
+                // Get shipment status
+                const shipmentStatus = trackingData?.metadata?.status || 'IN_TRANSIT';
+                const statusGradient = getStatusGradient(shipmentStatus);
 
                 // Get actual dates (raw format for calculation)
                 const polDateRaw = trackingData.route.pol.date || null;
@@ -359,9 +421,12 @@
                 let podDate = 'N/A';
                 let podLabel = 'ETA';
 
+                // UPDATED: Use route_details from controller for accurate ATD/ETD and ATA/ETA
+                const polLabel = trackingData.route_details?.pol_type || 'ETD';
+                
                 if (trackingData.route.pod.date) {
                     podDate = formatDateShort(trackingData.route.pod.date);
-                    podLabel = 'ATA';
+                    podLabel = trackingData.route_details?.pod_type || 'ETA';
                 } else if (trackingData.route.pod.predictive_eta) {
                     podDate = formatDateShort(trackingData.route.pod.predictive_eta);
                     podLabel = 'ETA (Predictive)';
@@ -375,19 +440,11 @@
                 const etdPerformance = calculateDaysDifference(promisedETD, polDateRaw);
                 const etaPerformance = calculateDaysDifference(promisedETA, podDateRaw);
 
-                // Debug log
-                console.log('Promised ETD:', promisedETD);
-                console.log('Actual ATD:', polDateRaw);
-                console.log('ETD Performance:', etdPerformance);
-                console.log('Promised ETA:', promisedETA);
-                console.log('Actual ATA:', podDateRaw);
-                console.log('ETA Performance:', etaPerformance);
-
                 container.innerHTML = `
             <div class="w-full space-y-8">
-                <!-- Main Route Line -->
+                <!-- Main Route Line with Dynamic Color -->
                 <div class="relative">
-                    <div class="absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-emerald-600 to-green-600 transform -translate-y-1/2 rounded-full"></div>
+                    <div class="absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r ${statusGradient} transform -translate-y-1/2 rounded-full"></div>
                     
                     <!-- Origin and Destination -->
                     <div class="flex justify-between items-center relative z-10">
@@ -397,7 +454,7 @@
                                 <div class="w-4 h-4 bg-emerald-600 rounded-full"></div>
                                 <h3 class="font-bold text-gray-900">${polLocation.name}${polLocation.country_code ? ', ' + polLocation.country_code : ''}</h3>
                             </div>
-                            <p class="text-sm text-gray-600 font-medium">ATD</p>
+                            <p class="text-sm text-gray-600 font-medium">${polLabel}</p>
                             <p class="text-emerald-600 font-bold">${polDate}</p>
                             ${promisedETD ? `
                                 <div class="mt-2 pt-2 border-t border-gray-200">
@@ -811,14 +868,33 @@
             // Create route segments with completion status
             if (locations.length > 1) {
                 const routeSegments = createRouteSegments(locations);
+                
+                // Get current BL status
+                const blStatus = trackingData?.metadata?.status || 'UNKNOWN';
 
                 // Add each segment with appropriate styling
                 routeSegments.forEach(segment => {
+                    let segmentColor, segmentDash;
+                    
+                    // If BL status is PLANNED, all segments are amber dashed
+                    if (blStatus === 'PLANNED' || blStatus === 'PENDING') {
+                        segmentColor = '#d97706'; // Amber-600 for PLANNED
+                        segmentDash = '10, 5'; // Always dashed for PLANNED
+                    } 
+                    // Otherwise, use completion-based logic
+                    else if (segment.completed) {
+                        segmentColor = '#059669'; // Green for completed
+                        segmentDash = '0'; // Solid line
+                    } else {
+                        segmentColor = '#3b82f6'; // Blue for in-transit
+                        segmentDash = '10, 5'; // Dashed line
+                    }
+                    
                     const polyline = L.polyline(segment.coordinates, {
-                        color: '#3b82f6',
+                        color: segmentColor,
                         weight: 3,
                         opacity: 0.8,
-                        dashArray: segment.completed ? '0' : '10, 5' // Solid if completed, dashed if not
+                        dashArray: segmentDash
                     }).addTo(map);
                 });
             }
@@ -1080,7 +1156,7 @@
                             dischargePort = `${discLocation.name}${discLocation.country_code ? ', ' + discLocation.country_code : ''}`;
                         }
                     }
-                }
+                }   
 
                 // Get promised dates
                 const promisedETD = trackingData.promised_dates?.promised_etd || null;
@@ -1281,6 +1357,26 @@
             // Update header info
             document.getElementById('blDisplay').textContent = `BL ${data.metadata.number}`;
 
+            // Show data source badge and warning if from API
+            const dataSourceBadge = document.getElementById('dataSourceBadge');
+            const apiWarningMessage = document.getElementById('apiWarningMessage');
+            
+            if (window.trackingDataSource === 'api') {
+                dataSourceBadge.innerHTML = `
+                    <span class="bg-yellow-500 text-white text-xs font-bold px-3 py-1 rounded-full inline-flex items-center">
+                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        Live from API
+                    </span>
+                `;
+                dataSourceBadge.classList.remove('hidden');
+                apiWarningMessage.classList.remove('hidden'); // Show warning
+            } else {
+                dataSourceBadge.classList.add('hidden');
+                apiWarningMessage.classList.add('hidden'); // Hide warning
+            }
+
             // Count containers by size_type
             let containerCounts = {};
             if (data.containers && data.containers.length > 0) {
@@ -1354,11 +1450,21 @@
 
                 if (response.ok && result.status === 'success') {
                     hideLoading();
+                    
+                    // Store data source info
+                    window.trackingDataSource = result.data_source || 'database';
+                    
                     displayTrackingData(result.data);
-                    showMessage('success', `Tracking data loaded successfully from database for BL ${blNumber}!`);
+                    
+                    // Show appropriate message based on data source
+                    if (result.data_source === 'api') {
+                        showMessage('success', `⚡ Tracking data loaded successfully from LIVE API for BL ${blNumber}!`);
+                    } else {
+                        showMessage('success', `📦 Tracking data loaded successfully from database for BL ${blNumber}!`);
+                    }
                 } else {
                     hideLoading();
-                    showMessage('error', result.error || 'Failed to fetch tracking data from database');
+                    showMessage('error', result.error || 'Failed to fetch tracking data');
                 }
             } catch (error) {
                 hideLoading();

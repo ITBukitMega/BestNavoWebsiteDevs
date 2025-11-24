@@ -11,11 +11,23 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // 🔥 TAMBAHKAN BARIS INI - Daftarkan middleware custom
+
+        // =============================
+        // 🔥 Tambahkan middleware alias
+        // =============================
         $middleware->alias([
             'auth.user' => \App\Http\Middleware\AuthenticateUser::class,
+
+            // 👉 Alias middleware Force Password Change
+            'force.password.change' => \App\Http\Middleware\ForcePasswordChange::class,
         ]);
+
+        // (Jika suatu saat kamu ingin masukkan ke grup WEB, bisa ditambahkan di sini:)
+        // $middleware->group('web', [
+        //     \App\Http\Middleware\ForcePasswordChange::class,
+        // ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
-    })->create();
+    })
+    ->create();

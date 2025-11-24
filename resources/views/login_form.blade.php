@@ -211,19 +211,17 @@
             <!-- Compact Header Section -->
             <div class="text-center space-y-3 mb-6">
                 <!-- Smaller Logo -->
-                <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-500 rounded-xl shadow-lg">
-                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
-                    </svg>
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg">
+                    <img src="bukitmega_logo.png" alt="">
                 </div>
 
                 <!-- Compact Welcome Text -->
                 <div class="space-y-1">
-                    <h1 class="text-2xl font-black text-gray-900 tracking-tight">
-                        Welcome Back!
+                    <h1 class="text-3xl font-black text-gray-900 tracking-tight">
+                        BEST
                     </h1>
                     <h2 class="text-lg font-bold text-gray-900">
-                        BM Logistics System
+                        BukitMega Enhanced Shipment Tracking
                     </h2>
                     <p class="text-sm text-gray-600 font-medium">
                         Sign in to access your dashboard
