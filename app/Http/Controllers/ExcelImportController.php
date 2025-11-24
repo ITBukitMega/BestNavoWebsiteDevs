@@ -215,7 +215,7 @@ class ExcelImportController extends Controller
        // More conservative rate limiting for production
        $chunkSize = 50; // Reduced from 90
        $delayBetweenChunks = 25; // Increased from 20
-       $delayBetweenRequests = 0.5; // Increased from 0.2
+       $delayBetweenRequests = 0.3; // Increased from 0.2
        
        $chunks = array_chunk($bookingNumbers, $chunkSize);
        $totalChunks = count($chunks);
@@ -259,7 +259,7 @@ class ExcelImportController extends Controller
                    }
 
                    // Longer delay between requests
-                   usleep(500000); // 0.5 seconds
+                   usleep(300000); // 0.5 seconds
 
                } catch (\Exception $e) {
                    $results['failed'][] = $bookingNumber;
