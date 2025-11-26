@@ -890,16 +890,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             submitBtn.disabled = true;
 
-            // Auto-hide alerts after 8 seconds
-            setTimeout(() => {
-                const alerts = document.querySelectorAll('.animate-slide-up');
-                alerts.forEach(alert => {
-                    alert.style.transition = 'all 0.5s ease-out';
-                    alert.style.opacity = '0';
-                    alert.style.transform = 'translateY(-10px)';
-                    setTimeout(() => alert.remove(), 500);
-                });
-            }, 8000);
+            // Don't auto-hide alerts - let user close them manually with X button
         });
 
         // Enhanced form interactions
@@ -913,27 +904,38 @@
             });
         });
 
-        // SweetAlert notifications
+        // SweetAlert notifications - PERSISTENT with close button
         @if(session('success'))
         Swal.fire({
             icon: 'success',
-            title: 'Success!',
-            text: '{{ session("success") }}',
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
-            toast: true,
-            position: 'top-end'
+            title: 'Import Berhasil!',
+            html: `{!! str_replace("\n", "<br>", session("success")) !!}`,
+            showConfirmButton: true,
+            confirmButtonText: 'Tutup',
+            confirmButtonColor: '#10b981',
+            allowOutsideClick: false,
+            allowEscapeKey: true,
+            customClass: {
+                popup: 'rounded-2xl shadow-2xl',
+                confirmButton: 'rounded-xl font-bold px-8 py-3'
+            }
         });
         @endif
 
         @if($errors->any())
         Swal.fire({
             icon: 'error',
-            title: 'Error!',
-            html: '@foreach($errors->all() as $error) {{ $error }}<br> @endforeach',
-            confirmButtonText: 'OK',
-            confirmButtonColor: '#ef4444'
+            title: 'Terjadi Kesalahan!',
+            html: `@foreach($errors->all() as $error){!! $error !!}<br>@endforeach`,
+            showConfirmButton: true,
+            confirmButtonText: 'Tutup',
+            confirmButtonColor: '#ef4444',
+            allowOutsideClick: false,
+            allowEscapeKey: true,
+            customClass: {
+                popup: 'rounded-2xl shadow-2xl',
+                confirmButton: 'rounded-xl font-bold px-8 py-3'
+            }
         });
         @endif
     </script>

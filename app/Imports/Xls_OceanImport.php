@@ -5,20 +5,52 @@ namespace App\Imports;
 use App\Models\Xls_OceanShipmentFix;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
-class Xls_OceanImport implements ToCollection, WithHeadingRow
+class Xls_OceanImport implements WithMultipleSheets
 {
     private $importedData = [];
+
+    /**
+     * Specify that we only want to import the first sheet
+     */
+    public function sheets(): array
+    {
+        return [
+            0 => new FirstSheetImport($this->importedData)
+        ];
+    }
+
+    /**
+     * Get imported data for controller to process
+     */
+    public function getImportedData()
+    {
+        return $this->importedData;
+    }
+}
+
+/**
+ * Class to handle the first sheet import
+ */
+class FirstSheetImport implements ToCollection, WithHeadingRow
+{
+    private $importedData;
+
+    public function __construct(&$importedData)
+    {
+        $this->importedData = &$importedData;
+    }
 
     /**
      * Process collection - simpan ke memory dulu, JANGAN langsung insert
      */
     public function collection(Collection $rows)
     {
-        Log::info("Processing " . $rows->count() . " rows from Excel");
+        Log::info("Processing " . $rows->count() . " rows from Excel (Sheet 1 only)");
 
         foreach ($rows as $index => $row) {
             try {
@@ -62,15 +94,7 @@ class Xls_OceanImport implements ToCollection, WithHeadingRow
             }
         }
 
-        Log::info("Total rows successfully processed: " . count($this->importedData));
-    }
-
-    /**
-     * Get imported data for controller to process
-     */
-    public function getImportedData()
-    {
-        return $this->importedData;
+        Log::info("Total rows successfully processed from Sheet 1: " . count($this->importedData));
     }
 
     /**
