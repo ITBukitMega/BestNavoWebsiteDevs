@@ -469,8 +469,8 @@
                                     <td>{{ $shipment->promised_eta ? date('d M Y', strtotime($shipment->promised_eta)) : '-' }}</td>
                                     <td>{{ $shipment->promised_etd ? date('d M Y', strtotime($shipment->promised_etd)) : '-' }}</td>
                                     <td>{{ $shipment->for ?? '-' }}</td>
-                                    <td>{{ $shipment->ata ? date('d M Y', strtotime($shipment->ata)) : '-' }}</td>
-                                    <td>{{ $shipment->atd ? date('d M Y', strtotime($shipment->atd)) : '-' }}</td>
+                                    <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
+                                    <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
                                 </tr>
                                 @empty
                                 <tr>
@@ -648,8 +648,8 @@
                 <td>{{ $shipment->promised_eta }}</td>
                 <td>{{ $shipment->promised_etd }}</td>
                 <td>{{ $shipment->for }}</td>
-                <td>{{ $shipment->ata }}</td>
-                <td>{{ $shipment->atd }}</td>
+                <td>{{ $shipment->pod_date }}</td>
+                <td>{{ $shipment->pol_date }}</td>
             </tr>
             @endforeach
         </tbody>
