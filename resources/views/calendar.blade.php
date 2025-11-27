@@ -944,6 +944,8 @@
             const selector = document.getElementById('shipmentReferenceSelector');
             currentShipmentReference = selector.value;
 
+            // Clear before refetch
+            allEvents = [];
             showLoading(true);
             calendar.refetchEvents();
 
@@ -995,7 +997,14 @@
         function onLocationChange() {
             const selector = document.getElementById('locationSelector');
             currentLocation = selector.value;
+            
+            console.log('=== LOCATION FILTER CHANGED ===');
+            console.log('New Location:', currentLocation || 'All Locations');
+            console.log('Current Filter:', currentFilter);
 
+            // CRITICAL FIX: Clear allEvents before refetch
+            allEvents = [];
+            
             showLoading(true);
             calendar.refetchEvents();
 
@@ -1070,36 +1079,27 @@
         }
 
         function filterEvents(type) {
+            console.log('Filter changed to:', type);
+            
             currentFilter = type;
 
+            // Update button UI
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.remove('active');
-                btn.style.transform = 'scale(0.95)';
-                setTimeout(() => {
-                    btn.style.transform = 'scale(1)';
-                }, 100);
             });
 
             const activeBtn = document.getElementById('filter-' + type);
             activeBtn.classList.add('active');
-            activeBtn.style.transform = 'scale(1.05)';
-            setTimeout(() => {
-                activeBtn.style.transform = 'scale(1)';
-            }, 200);
 
+            // Clear and refetch with new filter
+            allEvents = [];
             showMiniLoading(true);
+            
+            calendar.refetchEvents();
+            
             setTimeout(() => {
-                let filteredEvents = allEvents;
-                if (type === 'departures') {
-                    filteredEvents = allEvents.filter(event => event.extendedProps.type === 'departure');
-                } else if (type === 'arrivals') {
-                    filteredEvents = allEvents.filter(event => event.extendedProps.type === 'arrival');
-                }
-
-                calendar.removeAllEvents();
-                calendar.addEventSource(filteredEvents);
                 showMiniLoading(false);
-            }, 300);
+            }, 500);
         }
 
         function refreshCalendar() {
@@ -1111,6 +1111,10 @@
                 fab.style.transform = 'scale(1) rotate(0deg)';
             }, 600);
 
+            // CRITICAL FIX: Clear allEvents to prevent doubles
+            allEvents = [];
+            
+            // Refetch with current filters maintained
             calendar.refetchEvents();
 
             setTimeout(() => {
@@ -1175,8 +1179,8 @@
                 type: routeType
             });
 
-            if (shipmentRef) {
-                params.append('product_description', shipmentRef);
+            if (currentShipmentReference) {
+                params.append('product_description', currentShipmentReference);
             }
 
             if (currentLocation) {
@@ -1570,10 +1574,14 @@
                 },
                 events: function(fetchInfo, successCallback, failureCallback) {
                     showLoading(true);
+                    
+                    console.log('=== FETCHING CALENDAR EVENTS ===');
+                    console.log('Filter:', currentFilter, 'Location:', currentLocation);
 
                     const params = new URLSearchParams({
                         start: fetchInfo.startStr,
-                        end: fetchInfo.endStr
+                        end: fetchInfo.endStr,
+                        event_type: currentFilter  // Send filter to backend
                     });
 
                     if (currentShipmentReference) {
@@ -1599,18 +1607,13 @@
                             return response.json();
                         })
                         .then(data => {
+                            console.log('Events received:', data.length);
+                            
+                            // Backend already filtered everything, just display
                             allEvents = data;
-
-                            let filteredEvents = data;
-                            if (currentFilter === 'departures') {
-                                filteredEvents = data.filter(event => event.extendedProps.type === 'departure');
-                            } else if (currentFilter === 'arrivals') {
-                                filteredEvents = data.filter(event => event.extendedProps.type === 'arrival');
-                            }
-
-                            successCallback(filteredEvents);
+                            successCallback(data);
                             showLoading(false);
-                            showNotification('Calendar data loaded successfully!', 'success');
+                            showNotification('Calendar loaded!', 'success');
                         })
                         .catch(error => {
                             console.error('Error fetching events:', error);
@@ -1696,13 +1699,6 @@
             setTimeout(() => {
                 showNotification('Welcome to your Shipment Calendar!', 'info');
             }, 1000);
-
-            // Auto-refresh every 5 minutes
-            setInterval(() => {
-                console.log('Auto-refreshing calendar...');
-                calendar.refetchEvents();
-                showNotification('Calendar auto-refreshed', 'info');
-            }, 300000);
 
             // Keyboard shortcuts
             document.addEventListener('keydown', function(e) {

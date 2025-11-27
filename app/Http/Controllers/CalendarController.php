@@ -73,14 +73,25 @@ class CalendarController extends Controller
             $end = $request->input('end');
             $shipmentReference = $request->input('product_description');
             $locationFilter = $request->input('location');
+            $eventType = $request->input('event_type', 'all'); // 'all', 'arrivals', 'departures'
             
             Log::info('=== GET EVENTS START ===');
             Log::info('Date range: ' . $start . ' to ' . $end);
+            Log::info('Event type: ' . $eventType);
             Log::info('Location filter: ' . ($locationFilter ?? 'None'));
             
-            // STEP 1: Ambil SEMUA routes POL & POD
-            $query = API_Route::whereNotNull('date')
-                ->whereIn('route_type', ['pol', 'pod']);
+            // STEP 1: Ambil routes berdasarkan event_type
+            $query = API_Route::whereNotNull('date');
+            
+            // Apply event type filter
+            if ($eventType === 'arrivals') {
+                $query->where('route_type', 'pod');
+            } elseif ($eventType === 'departures') {
+                $query->where('route_type', 'pol');
+            } else {
+                // 'all' - ambil POL & POD
+                $query->whereIn('route_type', ['pol', 'pod']);
+            }
                 
             if ($start) {
                 $query->whereDate('date', '>=', $start);
@@ -104,28 +115,31 @@ class CalendarController extends Controller
 
             $allRoutes = $query->get();
             
-            // Filter by location AFTER getting routes - check each BL's actual POL/POD
+            Log::info('Routes BEFORE location filter: ' . $allRoutes->count());
+            
+            // Filter by location AFTER getting routes
             if ($locationFilter) {
-                // CRITICAL FIX: api_id is NOT unique across BLs!
-                // Same api_id can be different locations for different BLs
-                // We need to check: blnumber + location (api_id) + name combination
-                
                 $filteredRoutes = collect();
+                $uniqueKeys = [];
                 
                 foreach ($allRoutes as $route) {
-                    // Check if THIS route's location matches the filter for THIS blnumber
                     $locationMatch = API_Locations::where('blnumber', $route->blnumber)
                         ->where('api_id', $route->location)
                         ->where('name', $locationFilter)
                         ->exists();
                     
                     if ($locationMatch) {
-                        $filteredRoutes->push($route);
+                        $uniqueKey = $route->blnumber . '|' . $route->date . '|' . $route->route_type;
+                        
+                        if (!in_array($uniqueKey, $uniqueKeys)) {
+                            $filteredRoutes->push($route);
+                            $uniqueKeys[] = $uniqueKey;
+                        }
                     }
                 }
                 
                 $allRoutes = $filteredRoutes;
-                Log::info('Routes after location filter: ' . $allRoutes->count());
+                Log::info('Routes AFTER location filter (' . $locationFilter . '): ' . $allRoutes->count());
             }
 
             Log::info('Total routes found: ' . $allRoutes->count());
@@ -333,12 +347,15 @@ class CalendarController extends Controller
             
             $routes = $query->get();
             
+            Log::info('Routes BEFORE location filter: ' . $routes->count());
+            
             // Filter by location AFTER getting routes - only check this specific route_type's location
             if ($locationFilter) {
                 // CRITICAL FIX: api_id is NOT unique across BLs!
                 // Must check: blnumber + location (api_id) + name combination
                 
                 $filteredRoutes = collect();
+                $uniqueKeys = []; // Track unique BL + Date + Type combinations
                 
                 foreach ($routes as $route) {
                     // Check if THIS route's location matches the filter for THIS blnumber
@@ -348,12 +365,18 @@ class CalendarController extends Controller
                         ->exists();
                     
                     if ($locationMatch) {
-                        $filteredRoutes->push($route);
+                        // CRITICAL: Ensure no duplicate routes (same BL + date + type)
+                        $uniqueKey = $route->blnumber . '|' . $route->date . '|' . $route->route_type;
+                        
+                        if (!in_array($uniqueKey, $uniqueKeys)) {
+                            $filteredRoutes->push($route);
+                            $uniqueKeys[] = $uniqueKey;
+                        }
                     }
                 }
                 
                 $routes = $filteredRoutes;
-                Log::info('Routes after location filter: ' . $routes->count());
+                Log::info('Routes AFTER location filter (' . $locationFilter . '): ' . $routes->count());
             }
             
             Log::info('Routes found: ' . $routes->count());
