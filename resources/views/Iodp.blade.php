@@ -456,7 +456,7 @@
                                 @forelse($shipments as $shipment)
                                 <tr>
                                     <td class="font-medium">{{ $shipment->booking_number }}</td>
-                                    <td>{{ $shipment->po_date ? date('d M Y', strtotime($shipment->po_date)) : '-' }}</td>
+                                    <td>{{ $shipment->po_date ? date('d M Y') : '-' }}</td>
                                     <td>{{ $shipment->po_number ?? '-' }}</td>
                                     <td>{{ $shipment->supplier_name ?? '-' }}</td>
                                     <td>{{ $shipment->ocean_line ?? '-' }}</td>
@@ -466,8 +466,8 @@
                                     <td>{{ $shipment->product_description ?? '-' }}</td>
                                     <td>{{ $shipment->product_quantity ?? '-' }}</td>
                                     <td>{{ $shipment->site ?? '-' }}</td>
-                                    <td>{{ $shipment->promised_eta ? date('d M Y', strtotime($shipment->promised_eta)) : '-' }}</td>
-                                    <td>{{ $shipment->promised_etd ? date('d M Y', strtotime($shipment->promised_etd)) : '-' }}</td>
+                                    <td>{{ $shipment->promised_eta ? date('d M Y') : '-' }}</td>
+                                    <td>{{ $shipment->promised_etd ? date('d M Y') : '-' }}</td>
                                     <td>{{ $shipment->for ?? '-' }}</td>
                                     <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                                     <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
