@@ -445,11 +445,11 @@
                                     <th class="col-desc sticky-header">Product Description</th>
                                     <th class="col-quantity sticky-header">Product Quantity</th>
                                     <th class="col-site sticky-header">Site</th>
-                                    <th class="col-eta sticky-header">Promised ETA</th>
                                     <th class="col-etd sticky-header">Promised ETD</th>
+                                    <th class="col-eta sticky-header">Promised ETA</th>
                                     <th class="col-for sticky-header">For</th>
-                                    <th class="col-ata sticky-header">ATA</th>
                                     <th class="col-atd sticky-header">ATD</th>
+                                    <th class="col-ata sticky-header">ATA</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -466,11 +466,11 @@
                                     <td>{{ $shipment->product_description ?? '-' }}</td>
                                     <td>{{ $shipment->product_quantity ?? '-' }}</td>
                                     <td>{{ $shipment->site ?? '-' }}</td>
-                                    <td>{{ $shipment->promised_eta ? date('d M Y') : '-' }}</td>
-                                    <td>{{ $shipment->promised_etd ? date('d M Y') : '-' }}</td>
+                                    <td>{{ $shipment->promised_etd->format('d M Y') ?? '-' }}</td>
+                                    <td>{{ $shipment->promised_eta->format('d M Y') ?? '-' }}</td>
                                     <td>{{ $shipment->for ?? '-' }}</td>
-                                    <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                                     <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
+                                    <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                                 </tr>
                                 @empty
                                 <tr>
@@ -645,11 +645,11 @@
                 <td>{{ $shipment->product_description }}</td>
                 <td>{{ $shipment->product_quantity }}</td>
                 <td>{{ $shipment->site }}</td>
-                <td>{{ $shipment->promised_eta->format('d M Y') }}</td>
                 <td>{{ $shipment->promised_etd->format('d M Y') }}</td>
+                <td>{{ $shipment->promised_eta->format('d M Y') }}</td>
                 <td>{{ $shipment->for }}</td>
-                <td>{{ $shipment->pod_date }}</td>
-                <td>{{ $shipment->pol_date }}</td>
+                <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
+                <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
             </tr>
             @endforeach
         </tbody>
