@@ -7,8 +7,10 @@ use App\Models\API_Container;
 use App\Models\MstTracking;
 use App\Models\Xls_OceanShipmentFix;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Log as LogFacade;
 use Illuminate\Support\Facades\DB;
+use App\Models\Log as LogModel;
+use Carbon\Carbon;
 
 class OceanShipmentsController extends Controller
 {
@@ -22,22 +24,21 @@ class OceanShipmentsController extends Controller
             $query = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipmentTesting.booking_number', '=', 'MstTracking.blnumber')
                 ->select('Xls_OceanShipmentTesting.*', 'MstTracking.status as tracking_status')
                 ->orderBy('Xls_OceanShipmentTesting.created_at', 'desc');
-            
+
             // Apply status filter if provided
             if ($request->filled('status') && $request->status != 'ALL') {
                 $query->where('MstTracking.status', $request->status);
             }
-            
+
             $oceanShipments = $query->get();
-            
+
             // Get status counts for the filter badges
             $statusCounts = $this->getStatusCounts();
-            
+
             return view('ocean-shipments', compact('oceanShipments', 'statusCounts'));
-            
         } catch (\Exception $e) {
-            Log::error("Error fetching ocean shipments: " . $e->getMessage());
-            
+            LogFacade::error("Error fetching ocean shipments: " . $e->getMessage());
+
             return view('ocean-shipments')->with('error', 'Failed to load ocean shipments data.');
         }
     }
@@ -53,10 +54,10 @@ class OceanShipmentsController extends Controller
                 ->groupBy('MstTracking.status')
                 ->pluck('total', 'status')
                 ->toArray();
-            
+
             // Get total count
             $total = Xls_OceanShipmentFix::count();
-            
+
             return [
                 'ALL' => $total,
                 'IN_TRANSIT' => $counts['IN_TRANSIT'] ?? 0,
@@ -64,7 +65,7 @@ class OceanShipmentsController extends Controller
                 'PLANNED' => $counts['PLANNED'] ?? 0,
             ];
         } catch (\Exception $e) {
-            Log::error("Error getting status counts: " . $e->getMessage());
+            LogFacade::error("Error getting status counts: " . $e->getMessage());
             return [
                 'ALL' => 0,
                 'IN_TRANSIT' => 0,
@@ -82,12 +83,12 @@ class OceanShipmentsController extends Controller
         try {
             $query = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipmentTesting.booking_number', '=', 'MstTracking.blnumber')
                 ->select('Xls_OceanShipmentTesting.*', 'MstTracking.status as tracking_status');
-            
+
             // Apply status filter
             if ($request->filled('status') && $request->status != 'ALL') {
                 $query->where('MstTracking.status', $request->status);
             }
-            
+
             // Search by booking number
             if ($request->filled('booking_number')) {
                 $query->where('Xls_OceanShipmentTesting.booking_number', 'like', '%' . $request->booking_number . '%');
@@ -107,7 +108,7 @@ class OceanShipmentsController extends Controller
             if ($request->filled('supplier_name')) {
                 $query->where('Xls_OceanShipmentTesting.supplier_name', 'like', '%' . $request->supplier_name . '%');
             }
-            
+
             // Search by ocean line
             if ($request->filled('ocean_line')) {
                 $query->where('Xls_OceanShipmentTesting.ocean_line', 'like', '%' . $request->ocean_line . '%');
@@ -162,7 +163,7 @@ class OceanShipmentsController extends Controller
             if ($request->filled('atd')) {
                 $query->where('Xls_OceanShipmentTesting.atd', 'like', '%' . $request->atd . '%');
             }
-            
+
             // Search by shipper
             if ($request->filled('shipper')) {
                 $query->where('Xls_OceanShipmentTesting.shipper', 'like', '%' . $request->shipper . '%');
@@ -172,33 +173,32 @@ class OceanShipmentsController extends Controller
             if ($request->filled('shipment_reference')) {
                 $query->where('Xls_OceanShipmentTesting.shipment_reference', 'like', '%' . $request->shipment_reference . '%');
             }
-            
+
             // Search by consignee
             if ($request->filled('consignee')) {
                 $query->where('Xls_OceanShipmentTesting.consignee', 'like', '%' . $request->consignee . '%');
             }
-            
+
             // Search by MBL number
             if ($request->filled('mbl_number')) {
                 $query->where('Xls_OceanShipmentTesting.mbl_number', 'like', '%' . $request->mbl_number . '%');
             }
-            
+
             // Search by HBL number
             if ($request->filled('hbl_number')) {
                 $query->where('Xls_OceanShipmentTesting.hbl_number', 'like', '%' . $request->hbl_number . '%');
             }
-            
+
             $oceanShipments = $query->orderBy('Xls_OceanShipmentTesting.created_at', 'desc')->get();
-            
+
             return response()->json([
                 'status' => 'success',
                 'data' => $oceanShipments,
                 'count' => $oceanShipments->count()
             ]);
-            
         } catch (\Exception $e) {
-            Log::error("Error searching ocean shipments: " . $e->getMessage());
-            
+            LogFacade::error("Error searching ocean shipments: " . $e->getMessage());
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to search ocean shipments.'
@@ -235,10 +235,9 @@ class OceanShipmentsController extends Controller
                 'containers' => $transformedContainers,
                 'count' => $transformedContainers->count()
             ]);
-
         } catch (\Exception $e) {
-            Log::error("Error fetching containers for booking {$bookingNumber}: " . $e->getMessage());
-            
+            LogFacade::error("Error fetching containers for booking {$bookingNumber}: " . $e->getMessage());
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch container data.',
@@ -261,10 +260,9 @@ class OceanShipmentsController extends Controller
                 'booking_number' => $bookingNumber,
                 'count' => $count
             ]);
-
         } catch (\Exception $e) {
-            Log::error("Error fetching container count for booking {$bookingNumber}: " . $e->getMessage());
-            
+            LogFacade::error("Error fetching container count for booking {$bookingNumber}: " . $e->getMessage());
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch container count.',
@@ -300,10 +298,9 @@ class OceanShipmentsController extends Controller
                     'blnumber' => $container->blnumber
                 ]
             ]);
-
         } catch (\Exception $e) {
-            Log::error("Error fetching container details for {$containerNumber}: " . $e->getMessage());
-            
+            LogFacade::error("Error fetching container details for {$containerNumber}: " . $e->getMessage());
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch container details.'
@@ -353,10 +350,9 @@ class OceanShipmentsController extends Controller
                 'containers' => $transformedContainers,
                 'container_count' => $transformedContainers->count()
             ]);
-
         } catch (\Exception $e) {
-            Log::error("Error fetching shipment with containers for {$bookingNumber}: " . $e->getMessage());
-            
+            LogFacade::error("Error fetching shipment with containers for {$bookingNumber}: " . $e->getMessage());
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch shipment and container data.'
@@ -371,67 +367,48 @@ class OceanShipmentsController extends Controller
     public function delete($bookingNumber)
     {
         try {
-            // Check user role - only Admin and Contributor can delete
-            if (!session('is_admin') && !session('is_contributor')) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'You do not have permission to delete shipments.'
-                ], 403);
-            }
-
-            // Start transaction
             DB::beginTransaction();
 
-            try {
-                // Delete from Xls_OceanShipmentFix
-                $deleted = Xls_OceanShipmentFix::where('booking_number', $bookingNumber)->delete();
+            // Get booking details before delete
+            $booking = Xls_OceanShipmentFix::where('booking_number', $bookingNumber)->first();
 
-                if (!$deleted) {
-                    DB::rollBack();
-                    return response()->json([
-                        'status' => 'error',
-                        'message' => 'Shipment not found.'
-                    ], 404);
-                }
-
-                // Delete all related data from tracking tables
-                MstTracking::where('blnumber', $bookingNumber)->delete();
-                API_Container::where('blnumber', $bookingNumber)->delete();
-                
-                // Also delete from API_Events and API_Route if they exist
-                try {
-                    \App\Models\API_Events::where('blnumber', $bookingNumber)->delete();
-                } catch (\Exception $e) {
-                    // Table might not exist, continue
-                }
-                
-                try {
-                    \App\Models\API_Route::where('blnumber', $bookingNumber)->delete();
-                } catch (\Exception $e) {
-                    // Table might not exist, continue
-                }
-
-                // Commit transaction
-                DB::commit();
-
-                Log::info("Shipment {$bookingNumber} and all related data deleted by user " . session('EmpID'));
-
+            if (!$booking) {
                 return response()->json([
-                    'status' => 'success',
-                    'message' => 'Shipment and all related data have been deleted successfully.'
-                ]);
-
-            } catch (\Exception $e) {
-                DB::rollBack();
-                throw $e;
+                    'status' => 'error',
+                    'message' => 'Booking number not found'
+                ], 404);
             }
 
-        } catch (\Exception $e) {
-            Log::error("Error deleting shipment {$bookingNumber}: " . $e->getMessage());
+            // Delete containers
+            API_Container::where('blnumber', $bookingNumber)->delete();
             
+            // Delete tracking
+            MstTracking::where('blnumber', $bookingNumber)->delete();
+            
+            // Delete shipment
+            Xls_OceanShipmentFix::where('booking_number', $bookingNumber)->delete();
+
+            // Insert log dengan waktu WIB
+            LogModel::create([
+                'EmpID' => session('EmpID'),
+                'EmpName' => session('EmpName'),
+                'Action' => 'Delete',
+                'BookingNumber' => $bookingNumber,
+                'CreatedAt' => Carbon::now('Asia/Jakarta')
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Shipment deleted successfully'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            LogFacade::error("Error deleting shipment {$bookingNumber}: " . $e->getMessage());
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to delete shipment. Please try again.'
+                'message' => 'Error: ' . $e->getMessage()
             ], 500);
         }
     }
