@@ -7,7 +7,7 @@ use App\Models\API_Events;
 use App\Models\API_Locations;
 use App\Models\API_Route;
 use App\Models\API_Vessel;
-use App\Models\Xls_OceanShipment; // TAMBAHKAN INI
+use App\Models\Xls_OceanShipment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
@@ -237,7 +237,7 @@ class DashboardDbController extends Controller
     {
         try {
             // API key - format query parameter
-            $apiKey = 'K-C4091E4C-BB10-4D78-8011-AEB295B2BC82';
+            $apiKey = 'K-829DE0E6-4A19-4555-B774-7E88FCA5C640';
 
             Log::info("Attempting to fetch BL {$blNumber} from Searates API...");
 

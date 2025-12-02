@@ -19,7 +19,7 @@ class ReportsController extends Controller
         $endDate = $request->input('end_date') ? Carbon::parse($request->input('end_date'))->endOfDay() : Carbon::now()->endOfDay();
         
         // Query shipments within date range with API_Route data
-        $tableName = (new Xls_OceanShipmentFix)->getTable(); // Get actual table name
+        $tableName = (new Xls_OceanShipmentFix)->getTable();
         
         $query = Xls_OceanShipmentFix::select(
                 "{$tableName}.id",
