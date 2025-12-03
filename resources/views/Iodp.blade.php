@@ -8,8 +8,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         tailwind.config = {
@@ -161,22 +159,6 @@
         .report-table .col-ata { width: 100px; white-space: nowrap; }
         .report-table .col-atd { width: 100px; white-space: nowrap; }
         
-        /* Datepicker customization */
-        .flatpickr-calendar {
-            border-radius: 0.75rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-            padding: 0.5rem;
-        }
-        
-        .flatpickr-day.selected {
-            background-color: #10b981 !important;
-            border-color: #10b981 !important;
-        }
-        
-        .flatpickr-day:hover {
-            background-color: #d1fae5 !important;
-        }
-        
         /* Responsive table */
         @media (max-width: 1024px) {
             .table-container {
@@ -321,65 +303,6 @@
         <!-- Main Content -->
         <main class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
             
-            <!-- Filter Section Card -->
-            <div class="mb-10 bg-white rounded-2xl shadow-xl border border-gray-100 p-6 animate-fade-in hover-lift">
-                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    Date Filter
-                </h2>
-                
-                <form action="{{ route('reports.iodp') }}" method="GET" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div class="md:col-span-1 space-y-2">
-                            <label for="start_date" class="block text-sm font-medium text-gray-700">Start Date</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                                    </svg>
-                                </div>
-                                <input 
-                                    type="text" 
-                                    id="start_date" 
-                                    name="start_date" 
-                                    value="{{ $startDate ?? '' }}" 
-                                    class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-emerald-500 focus:border-emerald-500 transition-all text-sm"
-                                    placeholder="Select start date">
-                            </div>
-                        </div>
-                        <div class="md:col-span-1 space-y-2">
-                            <label for="end_date" class="block text-sm font-medium text-gray-700">End Date</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                                    </svg>
-                                </div>
-                                <input 
-                                    type="text" 
-                                    id="end_date" 
-                                    name="end_date" 
-                                    value="{{ $endDate ?? '' }}" 
-                                    class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-emerald-500 focus:border-emerald-500 transition-all text-sm"
-                                    placeholder="Select end date">
-                            </div>
-                        </div>
-                        <div class="md:col-span-1 flex items-end">
-                            <button 
-                                type="submit" 
-                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 w-full flex items-center justify-center">
-                                <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                                </svg>
-                                Apply Filter
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            
             <!-- Results Section Card -->
             <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden animate-slide-up">
                 <!-- Card Header -->
@@ -392,15 +315,9 @@
                                 </svg>
                                 IODP Shipments Data
                             </h2>
-                            <div class="flex items-center mt-2">
-                                <p class="text-sm text-gray-500">
-                                    <span class="font-medium text-emerald-600">{{ $shipments->total() }}</span> records found
-                                </p>
-                                <span class="mx-2 text-gray-300">|</span>
-                                <p class="text-sm text-gray-500">
-                                    <span class="font-medium text-emerald-600">{{ $startDate }}</span> to <span class="font-medium text-emerald-600">{{ $endDate }}</span>
-                                </p>
-                            </div>
+                            <p class="text-sm text-gray-500 mt-2">
+                                <span class="font-medium text-emerald-600">{{ $shipments->total() }}</span> records found
+                            </p>
                         </div>
                         <div class="flex space-x-3">
                             <button 
@@ -456,7 +373,7 @@
                                 @forelse($shipments as $shipment)
                                 <tr>
                                     <td class="font-medium">{{ $shipment->booking_number }}</td>
-                                    <td>{{ $shipment->po_date->format('d M Y') ?? '-' }}</td>
+                                    <td>{{ $shipment->po_date ? $shipment->po_date->format('d M Y') : '-' }}</td>
                                     <td>{{ $shipment->po_number ?? '-' }}</td>
                                     <td>{{ $shipment->supplier_name ?? '-' }}</td>
                                     <td>{{ $shipment->ocean_line ?? '-' }}</td>
@@ -466,15 +383,15 @@
                                     <td>{{ $shipment->product_description ?? '-' }}</td>
                                     <td>{{ $shipment->product_quantity ?? '-' }}</td>
                                     <td>{{ $shipment->site ?? '-' }}</td>
-                                    <td>{{ $shipment->promised_etd->format('d M Y') ?? '-' }}</td>
-                                    <td>{{ $shipment->promised_eta->format('d M Y') ?? '-' }}</td>
+                                    <td>{{ $shipment->promised_etd ? $shipment->promised_etd->format('d M Y') : '-' }}</td>
+                                    <td>{{ $shipment->promised_eta ? $shipment->promised_eta->format('d M Y') : '-' }}</td>
                                     <td>{{ $shipment->for ?? '-' }}</td>
                                     <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
                                     <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="17" class="text-center py-10 px-4 border-b">
+                                    <td colspan="16" class="text-center py-10 px-4 border-b">
                                         <div class="flex flex-col items-center justify-center space-y-3">
                                             <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                                                 <svg class="h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -483,13 +400,8 @@
                                             </div>
                                             <div class="text-center">
                                                 <p class="text-lg font-medium text-gray-900">No shipments found</p>
-                                                <p class="text-sm text-gray-500 mt-1">Try adjusting your filter criteria</p>
+                                                <p class="text-sm text-gray-500 mt-1">No active shipments available</p>
                                             </div>
-                                            <button 
-                                                onclick="resetFilters()" 
-                                                class="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
-                                                Reset Filters
-                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -499,8 +411,8 @@
                     </div>
                 </div>
                 
-                <!-- Column Selection Modal -->
-                <div id="columnsModal" class="hidden fixed inset-0 z-50 overflow-auto bg-black/50 backdrop-blur-sm flex items-center justify-center">
+                <!-- Column Filter Modal -->
+                <div id="columnsModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50">
                     <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full m-4 transform transition-all">
                         <div class="flex justify-between items-center mb-4">
                             <h3 class="text-lg font-bold text-gray-900">Filter Columns</h3>
@@ -557,24 +469,24 @@
                                 <label for="col-site" class="ml-2 text-sm text-gray-700">Site</label>
                             </div>
                             <div class="flex items-center">
-                                <input type="checkbox" id="col-eta" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
-                                <label for="col-eta" class="ml-2 text-sm text-gray-700">Promised ETA</label>
-                            </div>
-                            <div class="flex items-center">
                                 <input type="checkbox" id="col-etd" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
                                 <label for="col-etd" class="ml-2 text-sm text-gray-700">Promised ETD</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="col-eta" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
+                                <label for="col-eta" class="ml-2 text-sm text-gray-700">Promised ETA</label>
                             </div>
                             <div class="flex items-center">
                                 <input type="checkbox" id="col-for" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
                                 <label for="col-for" class="ml-2 text-sm text-gray-700">For</label>
                             </div>
                             <div class="flex items-center">
-                                <input type="checkbox" id="col-ata" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
-                                <label for="col-ata" class="ml-2 text-sm text-gray-700">ATA</label>
-                            </div>
-                            <div class="flex items-center">
                                 <input type="checkbox" id="col-atd" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
                                 <label for="col-atd" class="ml-2 text-sm text-gray-700">ATD</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="col-ata" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
+                                <label for="col-ata" class="ml-2 text-sm text-gray-700">ATA</label>
                             </div>
                         </div>
                         <div class="flex justify-between">
@@ -601,7 +513,7 @@
                             of <span class="font-medium text-emerald-600">{{ $shipments->total() }}</span> entries
                         </div>
                         <div class="pagination-container">
-                            {{ $shipments->appends(request()->query())->links() }}
+                            {{ $shipments->links() }}
                         </div>
                     </div>
                 </div>
@@ -624,18 +536,18 @@
                 <th>Product Description</th>
                 <th>Product Quantity</th>
                 <th>Site</th>
-                <th>Promised ETA</th>
                 <th>Promised ETD</th>
+                <th>Promised ETA</th>
                 <th>For</th>
-                <th>ATA</th>
                 <th>ATD</th>
+                <th>ATA</th>
             </tr>
         </thead>
         <tbody>
             @foreach($allShipments as $shipment)
             <tr>
                 <td>{{ $shipment->booking_number }}</td>
-                <td>{{ $shipment->po_date->format('d M Y') }}</td>
+                <td>{{ $shipment->po_date ? $shipment->po_date->format('d M Y') : '-' }}</td>
                 <td>{{ $shipment->po_number }}</td>
                 <td>{{ $shipment->supplier_name }}</td>
                 <td>{{ $shipment->ocean_line }}</td>
@@ -645,8 +557,8 @@
                 <td>{{ $shipment->product_description }}</td>
                 <td>{{ $shipment->product_quantity }}</td>
                 <td>{{ $shipment->site }}</td>
-                <td>{{ $shipment->promised_etd->format('d M Y') }}</td>
-                <td>{{ $shipment->promised_eta->format('d M Y') }}</td>
+                <td>{{ $shipment->promised_etd ? $shipment->promised_etd->format('d M Y') : '-' }}</td>
+                <td>{{ $shipment->promised_eta ? $shipment->promised_eta->format('d M Y') : '-' }}</td>
                 <td>{{ $shipment->for }}</td>
                 <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
                 <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
@@ -656,24 +568,13 @@
     </table>
     
     <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
     <script>
-        // initiliaze date picker
         document.addEventListener('DOMContentLoaded', function() {
-            flatpickr("#start_date", {
-                dateFormat: "Y-m-d",
-                onChange: function(selectedDates, dateStr, instance) {
-                    endDatePicker.set('minDate', dateStr);
-                }
-            });
-            
-            const endDatePicker = flatpickr("#end_date", {
-                dateFormat: "Y-m-d",
-            });
-            
-            // event for export
+            // Event for export
             document.getElementById('exportButton').addEventListener('click', exportToExcel);
             
-            // initialize filter columns
+            // Initialize filter columns
             const toggleColumnsBtn = document.getElementById('toggleColumnsBtn');
             const columnsModal = document.getElementById('columnsModal');
             const closeColumnsModal = document.getElementById('closeColumnsModal');
@@ -740,12 +641,7 @@
             });
         });
         
-        // Reset filters function
-        function resetFilters() {
-            window.location = '{{ route("reports.iodp") }}';
-        }
-        
-        // Export to Excel function
+        // Export to Excel function with styling
         function exportToExcel() {
             // Show a loading notification
             const loadingToast = Swal.fire({
@@ -760,22 +656,116 @@
                 background: 'rgba(255, 255, 255, 0.98)',
             });
             
-            // Use the hidden table with all data
-            const table = document.getElementById('exportTable');
-            
             setTimeout(() => {
                 try {
-                    const wb = XLSX.utils.table_to_book(table, { 
-                        sheet: "IODP Report",
-                        raw: true
+                    // Define headers
+                    const headers = [
+                        'Booking Number', 'PO Date', 'PO Number', 'Supplier Name', 
+                        'Ocean Line', 'Lot Month', 'Lot Intake', 'Grade',
+                        'Product Description', 'Product Quantity', 'Site',
+                        'Promised ETD', 'Promised ETA', 'For', 'ATD', 'ATA'
+                    ];
+                    
+                    // Get data from hidden table
+                    const table = document.getElementById('exportTable');
+                    const rows = table.querySelectorAll('tbody tr');
+                    const data = [];
+                    
+                    rows.forEach(row => {
+                        const cells = row.querySelectorAll('td');
+                        const rowData = [];
+                        cells.forEach(cell => {
+                            rowData.push(cell.textContent.trim());
+                        });
+                        if (rowData.length > 0) {
+                            data.push(rowData);
+                        }
                     });
                     
-                    // Generate filename with current date and filter dates
+                    // Create workbook and worksheet
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+                    
+                    // Define column widths
+                    const colWidths = [
+                        { wch: 18 },  // Booking Number
+                        { wch: 12 },  // PO Date
+                        { wch: 14 },  // PO Number
+                        { wch: 25 },  // Supplier Name
+                        { wch: 18 },  // Ocean Line
+                        { wch: 12 },  // Lot Month
+                        { wch: 12 },  // Lot Intake
+                        { wch: 10 },  // Grade
+                        { wch: 30 },  // Product Description
+                        { wch: 16 },  // Product Quantity
+                        { wch: 10 },  // Site
+                        { wch: 14 },  // Promised ETD
+                        { wch: 14 },  // Promised ETA
+                        { wch: 12 },  // For
+                        { wch: 12 },  // ATD
+                        { wch: 12 },  // ATA
+                    ];
+                    ws['!cols'] = colWidths;
+                    
+                    // Style for header row
+                    const headerStyle = {
+                        font: { bold: true, color: { rgb: "FFFFFF" }, sz: 11 },
+                        fill: { fgColor: { rgb: "059669" } },
+                        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                        border: {
+                            top: { style: "thin", color: { rgb: "000000" } },
+                            bottom: { style: "thin", color: { rgb: "000000" } },
+                            left: { style: "thin", color: { rgb: "000000" } },
+                            right: { style: "thin", color: { rgb: "000000" } }
+                        }
+                    };
+                    
+                    // Style for data cells
+                    const cellStyle = {
+                        font: { sz: 10 },
+                        alignment: { vertical: "center", wrapText: true },
+                        border: {
+                            top: { style: "thin", color: { rgb: "D1D5DB" } },
+                            bottom: { style: "thin", color: { rgb: "D1D5DB" } },
+                            left: { style: "thin", color: { rgb: "D1D5DB" } },
+                            right: { style: "thin", color: { rgb: "D1D5DB" } }
+                        }
+                    };
+                    
+                    // Style for alternating rows
+                    const cellStyleAlt = {
+                        ...cellStyle,
+                        fill: { fgColor: { rgb: "F9FAFB" } }
+                    };
+                    
+                    // Apply styles to cells
+                    const range = XLSX.utils.decode_range(ws['!ref']);
+                    
+                    for (let R = range.s.r; R <= range.e.r; R++) {
+                        for (let C = range.s.c; C <= range.e.c; C++) {
+                            const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                            if (!ws[cellAddress]) continue;
+                            
+                            if (R === 0) {
+                                // Header row
+                                ws[cellAddress].s = headerStyle;
+                            } else {
+                                // Data rows with alternating colors
+                                ws[cellAddress].s = R % 2 === 0 ? cellStyleAlt : cellStyle;
+                            }
+                        }
+                    }
+                    
+                    // Set row height for header
+                    ws['!rows'] = [{ hpt: 30 }];
+                    
+                    // Add worksheet to workbook
+                    XLSX.utils.book_append_sheet(wb, ws, "IODP Report");
+                    
+                    // Generate filename with current date
                     const now = new Date();
                     const dateStr = now.toISOString().split('T')[0];
-                    const startDate = document.getElementById('start_date').value || 'all';
-                    const endDate = document.getElementById('end_date').value || 'all';
-                    const fileName = `IODP_Report_${startDate}_to_${endDate}_exported_${dateStr}.xlsx`;
+                    const fileName = `IODP_Report_${dateStr}.xlsx`;
                     
                     XLSX.writeFile(wb, fileName);
                     

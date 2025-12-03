@@ -60,6 +60,7 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
 
     // Reports Routes
     Route::get('/reports/iodp', [ReportsController::class, 'iodp'])->name('reports.iodp');
+    Route::get('/reports/shipments', [ReportsController::class, 'shipments'])->name('reports.shipments');
 
     //Add Ocean Shipments Combined
     Route::get('/ocean-shipments-add', [ImportManualOceanShipments::class, 'index'])->name('ocean-shipments.combined');

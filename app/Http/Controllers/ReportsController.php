@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Xls_OceanShipmentFix;
+use App\Models\MstTracking;
 use App\Models\API_Route;
 use Carbon\Carbon;
 
@@ -11,14 +12,10 @@ class ReportsController extends Controller
 {
     /**
      * Display the IODP report page
+     * Shows shipments where sppbdate is NULL and tracking status != DELIVERED
      */
     public function iodp(Request $request)
     {
-        // Get date filters from request or set defaults
-        $startDate = $request->input('start_date') ? Carbon::parse($request->input('start_date'))->startOfDay() : Carbon::now()->subDays(30)->startOfDay();
-        $endDate = $request->input('end_date') ? Carbon::parse($request->input('end_date'))->endOfDay() : Carbon::now()->endOfDay();
-        
-        // Query shipments within date range with API_Route data
         $tableName = (new Xls_OceanShipmentFix)->getTable();
         
         $query = Xls_OceanShipmentFix::select(
@@ -52,7 +49,9 @@ class ReportsController extends Controller
                 $join->on("{$tableName}.booking_number", '=', 'pod.blnumber')
                      ->where('pod.route_type', '=', 'pod');
             })
-            ->whereBetween("{$tableName}.po_date", [$startDate, $endDate])
+            ->join('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber')
+            ->whereNull("{$tableName}.sppbdate")
+            ->where('MstTracking.status', '!=', 'DELIVERED')
             ->groupBy(
                 "{$tableName}.id",
                 "{$tableName}.booking_number",
@@ -81,9 +80,125 @@ class ReportsController extends Controller
         
         return view('Iodp', [
             'shipments' => $shipments,
+            'allShipments' => $allShipments
+        ]);
+    }
+
+    /**
+     * Display the Shipments report page
+     * Shows all shipments with filtering capabilities
+     */
+    public function shipments(Request $request)
+    {
+        $tableName = (new Xls_OceanShipmentFix)->getTable();
+        
+        // Get filter values
+        $filters = [
+            'booking_number' => $request->input('booking_number'),
+            'po_date_start' => $request->input('po_date_start'),
+            'po_date_end' => $request->input('po_date_end'),
+            'lot_intake' => $request->input('lot_intake'),
+            'site' => $request->input('site'),
+        ];
+        
+        $query = Xls_OceanShipmentFix::select(
+                "{$tableName}.id",
+                "{$tableName}.booking_number",
+                "{$tableName}.po_date",
+                "{$tableName}.po_number",
+                "{$tableName}.supplier_name",
+                "{$tableName}.ocean_line",
+                "{$tableName}.lot_month",
+                "{$tableName}.lot_intake",
+                "{$tableName}.grade",
+                "{$tableName}.product_description",
+                "{$tableName}.product_quantity",
+                "{$tableName}.site",
+                "{$tableName}.promised_eta",
+                "{$tableName}.promised_etd",
+                "{$tableName}.for",
+                "{$tableName}.ata",
+                "{$tableName}.atd"
+            )
+            ->selectRaw('
+                MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
+                MAX(CASE WHEN pod.route_type = ? THEN pod.date END) as pod_date
+            ', ['pol', 'pod'])
+            ->leftJoin('API_Route as pol', function($join) use ($tableName) {
+                $join->on("{$tableName}.booking_number", '=', 'pol.blnumber')
+                     ->where('pol.route_type', '=', 'pol');
+            })
+            ->leftJoin('API_Route as pod', function($join) use ($tableName) {
+                $join->on("{$tableName}.booking_number", '=', 'pod.blnumber')
+                     ->where('pod.route_type', '=', 'pod');
+            });
+        
+        // Apply filters
+        if (!empty($filters['booking_number'])) {
+            $query->where("{$tableName}.booking_number", 'LIKE', '%' . $filters['booking_number'] . '%');
+        }
+        
+        if (!empty($filters['po_date_start'])) {
+            $query->where("{$tableName}.po_date", '>=', Carbon::parse($filters['po_date_start'])->startOfDay());
+        }
+        
+        if (!empty($filters['po_date_end'])) {
+            $query->where("{$tableName}.po_date", '<=', Carbon::parse($filters['po_date_end'])->endOfDay());
+        }
+        
+        if (!empty($filters['lot_intake'])) {
+            $query->where("{$tableName}.lot_intake", 'LIKE', '%' . $filters['lot_intake'] . '%');
+        }
+        
+        if (!empty($filters['site'])) {
+            $query->where("{$tableName}.site", $filters['site']);
+        }
+        
+        $query->groupBy(
+            "{$tableName}.id",
+            "{$tableName}.booking_number",
+            "{$tableName}.po_date",
+            "{$tableName}.po_number",
+            "{$tableName}.supplier_name",
+            "{$tableName}.ocean_line",
+            "{$tableName}.lot_month",
+            "{$tableName}.lot_intake",
+            "{$tableName}.grade",
+            "{$tableName}.product_description",
+            "{$tableName}.product_quantity",
+            "{$tableName}.site",
+            "{$tableName}.promised_eta",
+            "{$tableName}.promised_etd",
+            "{$tableName}.for",
+            "{$tableName}.ata",
+            "{$tableName}.atd"
+        );
+        
+        // Get distinct values for filter dropdowns
+        $sites = Xls_OceanShipmentFix::select('site')
+            ->distinct()
+            ->whereNotNull('site')
+            ->orderBy('site')
+            ->pluck('site');
+        
+        $lotIntakes = Xls_OceanShipmentFix::select('lot_intake')
+            ->distinct()
+            ->whereNotNull('lot_intake')
+            ->orderBy('lot_intake')
+            ->pluck('lot_intake');
+        
+        // Get all filtered data for export
+        $allShipments = $query->get();
+        
+        // Execute query with pagination
+        $shipments = $query->paginate(50);
+        
+        return view('Shipments', [
+            'shipments' => $shipments,
             'allShipments' => $allShipments,
-            'startDate' => $startDate->format('Y-m-d'),
-            'endDate' => $endDate->format('Y-m-d')
+            'filters' => $filters,
+            'sites' => $sites,
+            'lotIntakes' => $lotIntakes
         ]);
     }
 }

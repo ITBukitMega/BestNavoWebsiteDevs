@@ -227,6 +227,21 @@
                             <span>IODP</span>
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('reports.shipments') }}"
+                            class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
+                        {{ request()->routeIs('reports.shipments') 
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
+                            : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
+                            <div class="w-4 h-4 {{ request()->routeIs('reports.shipments') ? 'text-emerald-600' : 'text-gray-400' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                </svg>
+                            </div>
+                            <span>Shipments</span>
+                        </a>
+                    </li>
                 </ul>
             </li>
 

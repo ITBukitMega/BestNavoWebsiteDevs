@@ -29,12 +29,12 @@ class Xls_OceanShipmentFix extends Model
         'for',
         'ata',
         'atd',
+        'sppbdate',
         'team_names',
         'created_at',
         'updated_at'
     ];
 
-    // Cast dates for SQL Server compatibility
     protected $casts = [
         'booking_number' => 'string',
         'po_date' => 'date',
@@ -42,6 +42,7 @@ class Xls_OceanShipmentFix extends Model
         'promised_etd' => 'date',
         'ata' => 'date',
         'atd' => 'date',
+        'sppbdate' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
