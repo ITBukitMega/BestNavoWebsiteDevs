@@ -438,7 +438,7 @@ class ExcelImportController extends Controller
 
    public function downloadTemplate()
    {
-       $filePath = public_path('template_production.xlsx');
+       $filePath = public_path('BEST_Template_Excel.xlsx');
        
        if (!file_exists($filePath)) {
            return back()->withErrors(['error' => 'Template file not found.']);

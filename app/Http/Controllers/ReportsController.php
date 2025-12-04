@@ -24,7 +24,7 @@ class ReportsController extends Controller
                 "{$tableName}.po_date",
                 "{$tableName}.po_number",
                 "{$tableName}.supplier_name",
-                "{$tableName}.ocean_line",
+                'MstTracking.sealine_name as ocean_line',
                 "{$tableName}.lot_month",
                 "{$tableName}.lot_intake",
                 "{$tableName}.grade",
@@ -58,7 +58,7 @@ class ReportsController extends Controller
                 "{$tableName}.po_date",
                 "{$tableName}.po_number",
                 "{$tableName}.supplier_name",
-                "{$tableName}.ocean_line",
+                'MstTracking.sealine_name',
                 "{$tableName}.lot_month",
                 "{$tableName}.lot_intake",
                 "{$tableName}.grade",
@@ -107,7 +107,7 @@ class ReportsController extends Controller
                 "{$tableName}.po_date",
                 "{$tableName}.po_number",
                 "{$tableName}.supplier_name",
-                "{$tableName}.ocean_line",
+                'MstTracking.sealine_name as ocean_line',
                 "{$tableName}.lot_month",
                 "{$tableName}.lot_intake",
                 "{$tableName}.grade",
@@ -131,7 +131,8 @@ class ReportsController extends Controller
             ->leftJoin('API_Route as pod', function($join) use ($tableName) {
                 $join->on("{$tableName}.booking_number", '=', 'pod.blnumber')
                      ->where('pod.route_type', '=', 'pod');
-            });
+            })
+            ->leftJoin('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber');
         
         // Apply filters
         if (!empty($filters['booking_number'])) {
@@ -160,7 +161,7 @@ class ReportsController extends Controller
             "{$tableName}.po_date",
             "{$tableName}.po_number",
             "{$tableName}.supplier_name",
-            "{$tableName}.ocean_line",
+            'MstTracking.sealine_name',
             "{$tableName}.lot_month",
             "{$tableName}.lot_intake",
             "{$tableName}.grade",

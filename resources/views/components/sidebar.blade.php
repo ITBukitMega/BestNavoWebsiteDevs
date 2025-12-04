@@ -4,7 +4,7 @@
     <div class="flex items-center justify-between h-20 px-6 border-b border-gray-200 bg-gradient-to-r from-emerald-700 to-emerald-500">
         <div class="flex items-center space-x-3">
             <div class="w-10 h-10 bg-gray-50 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                <img src="bukitmega_logo.png" alt="">
+                <img src="{{ asset('bukitmega_logo.png') }}" alt="BM Logo">
             </div>
             <span class="text-white font-black text-xl tracking-tight">BEST</span>
         </div>

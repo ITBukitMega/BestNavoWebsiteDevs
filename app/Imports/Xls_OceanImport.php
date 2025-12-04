@@ -62,13 +62,12 @@ class FirstSheetImport implements ToCollection, WithHeadingRow
                     continue;
                 }
 
-                // Prepare data - convert arrays to strings if needed
+                // Prepare data
                 $rowData = [
                     'booking_number' => $this->convertToString($bookingNumber),
                     'po_date' => $this->parseDate($row['po_date'] ?? null),
                     'po_number' => $this->convertToString($row['po_number'] ?? null),
                     'supplier_name' => $this->convertToString($row['supplier_name'] ?? null),
-                    'ocean_line' => $this->convertToString($row['ocean_line'] ?? null),
                     'lot_month' => $this->convertToString($row['lot_month'] ?? null),
                     'lot_intake' => $this->convertToString($row['lot_intake'] ?? null),
                     'grade' => $this->convertToString($row['grade'] ?? null),
@@ -78,8 +77,6 @@ class FirstSheetImport implements ToCollection, WithHeadingRow
                     'promised_eta' => $this->parseDate($row['promised_eta'] ?? null),
                     'promised_etd' => $this->parseDate($row['promised_etd'] ?? null),
                     'for' => $this->convertToString($row['for'] ?? null),
-                    'ata' => $this->parseDate($row['ata'] ?? null),
-                    'atd' => $this->parseDate($row['atd'] ?? null),
                 ];
 
                 // Simpan ke memory
