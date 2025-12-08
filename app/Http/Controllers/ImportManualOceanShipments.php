@@ -21,7 +21,7 @@ class ImportManualOceanShipments extends Controller
         }
 
         $request->validate([
-            'booking_number' => 'required|unique:Xls_OceanShipmentTesting,booking_number',
+            'booking_number' => 'required|unique:Xls_OceanShipment,booking_number',
             'po_date' => 'required',
             'po_number' => 'required',
             'supplier_name'=> 'required',

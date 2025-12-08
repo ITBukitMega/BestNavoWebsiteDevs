@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Xls_OceanShipmentFix extends Model
 {
-    public $table = 'Xls_OceanShipmentTesting';
+    public $table = 'Xls_OceanShipment';
 
     public $primaryKey = 'id';
     public $incrementing = true;

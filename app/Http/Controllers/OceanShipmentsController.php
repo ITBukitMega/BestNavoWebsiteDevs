@@ -21,9 +21,9 @@ class OceanShipmentsController extends Controller
     {
         try {
             // Start with base query joining with MstTracking
-            $query = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipmentTesting.booking_number', '=', 'MstTracking.blnumber')
-                ->select('Xls_OceanShipmentTesting.*', 'MstTracking.status as tracking_status')
-                ->orderBy('Xls_OceanShipmentTesting.created_at', 'desc');
+            $query = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipment.booking_number', '=', 'MstTracking.blnumber')
+                ->select('Xls_OceanShipment.*', 'MstTracking.status as tracking_status')
+                ->orderBy('Xls_OceanShipment.created_at', 'desc');
 
             // Apply status filter if provided
             if ($request->filled('status') && $request->status != 'ALL') {
@@ -49,7 +49,7 @@ class OceanShipmentsController extends Controller
     private function getStatusCounts()
     {
         try {
-            $counts = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipmentTesting.booking_number', '=', 'MstTracking.blnumber')
+            $counts = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipment.booking_number', '=', 'MstTracking.blnumber')
                 ->select('MstTracking.status', DB::raw('count(*) as total'))
                 ->groupBy('MstTracking.status')
                 ->pluck('total', 'status')
@@ -81,8 +81,8 @@ class OceanShipmentsController extends Controller
     public function search(Request $request)
     {
         try {
-            $query = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipmentTesting.booking_number', '=', 'MstTracking.blnumber')
-                ->select('Xls_OceanShipmentTesting.*', 'MstTracking.status as tracking_status');
+            $query = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipment.booking_number', '=', 'MstTracking.blnumber')
+                ->select('Xls_OceanShipment.*', 'MstTracking.status as tracking_status');
 
             // Apply status filter
             if ($request->filled('status') && $request->status != 'ALL') {
@@ -91,105 +91,105 @@ class OceanShipmentsController extends Controller
 
             // Search by booking number
             if ($request->filled('booking_number')) {
-                $query->where('Xls_OceanShipmentTesting.booking_number', 'like', '%' . $request->booking_number . '%');
+                $query->where('Xls_OceanShipment.booking_number', 'like', '%' . $request->booking_number . '%');
             }
 
             // Search by po date
             if ($request->filled('po_date')) {
-                $query->where('Xls_OceanShipmentTesting.po_date', 'like', '%' . $request->po_date . '%');
+                $query->where('Xls_OceanShipment.po_date', 'like', '%' . $request->po_date . '%');
             }
 
             // Search by po_number
             if ($request->filled('po_number')) {
-                $query->where('Xls_OceanShipmentTesting.po_number', 'like', '%' . $request->po_number . '%');
+                $query->where('Xls_OceanShipment.po_number', 'like', '%' . $request->po_number . '%');
             }
 
             // Search by supplier_name
             if ($request->filled('supplier_name')) {
-                $query->where('Xls_OceanShipmentTesting.supplier_name', 'like', '%' . $request->supplier_name . '%');
+                $query->where('Xls_OceanShipment.supplier_name', 'like', '%' . $request->supplier_name . '%');
             }
 
             // Search by ocean line
             if ($request->filled('ocean_line')) {
-                $query->where('Xls_OceanShipmentTesting.ocean_line', 'like', '%' . $request->ocean_line . '%');
+                $query->where('Xls_OceanShipment.ocean_line', 'like', '%' . $request->ocean_line . '%');
             }
 
             // Search by lot month
             if ($request->filled('lot_month')) {
-                $query->where('Xls_OceanShipmentTesting.lot_month', 'like', '%' . $request->lot_month . '%');
+                $query->where('Xls_OceanShipment.lot_month', 'like', '%' . $request->lot_month . '%');
             }
 
             // Search by lot intake
             if ($request->filled('lot_intake')) {
-                $query->where('Xls_OceanShipmentTesting.lot_intake', 'like', '%' . $request->lot_intake . '%');
+                $query->where('Xls_OceanShipment.lot_intake', 'like', '%' . $request->lot_intake . '%');
             }
 
             // Search by product description
             if ($request->filled('product_description')) {
-                $query->where('Xls_OceanShipmentTesting.product_description', 'like', '%' . $request->product_description . '%');
+                $query->where('Xls_OceanShipment.product_description', 'like', '%' . $request->product_description . '%');
             }
 
             // Search by product quantity
             if ($request->filled('product_quantity')) {
-                $query->where('Xls_OceanShipmentTesting.product_quantity', 'like', '%' . $request->product_quantity . '%');
+                $query->where('Xls_OceanShipment.product_quantity', 'like', '%' . $request->product_quantity . '%');
             }
 
             // Search by site
             if ($request->filled('site')) {
-                $query->where('Xls_OceanShipmentTesting.site', 'like', '%' . $request->site . '%');
+                $query->where('Xls_OceanShipment.site', 'like', '%' . $request->site . '%');
             }
 
             // Search by promised eta
             if ($request->filled('promised_eta')) {
-                $query->where('Xls_OceanShipmentTesting.promised_eta', 'like', '%' . $request->promised_eta . '%');
+                $query->where('Xls_OceanShipment.promised_eta', 'like', '%' . $request->promised_eta . '%');
             }
 
             // Search by promised etd
             if ($request->filled('promised_etd')) {
-                $query->where('Xls_OceanShipmentTesting.promised_etd', 'like', '%' . $request->promised_etd . '%');
+                $query->where('Xls_OceanShipment.promised_etd', 'like', '%' . $request->promised_etd . '%');
             }
 
             // Search by for
             if ($request->filled('for')) {
-                $query->where('Xls_OceanShipmentTesting.for', 'like', '%' . $request->for . '%');
+                $query->where('Xls_OceanShipment.for', 'like', '%' . $request->for . '%');
             }
 
             // Search by ata
             if ($request->filled('ata')) {
-                $query->where('Xls_OceanShipmentTesting.ata', 'like', '%' . $request->ata . '%');
+                $query->where('Xls_OceanShipment.ata', 'like', '%' . $request->ata . '%');
             }
 
             // Search by atd
             if ($request->filled('atd')) {
-                $query->where('Xls_OceanShipmentTesting.atd', 'like', '%' . $request->atd . '%');
+                $query->where('Xls_OceanShipment.atd', 'like', '%' . $request->atd . '%');
             }
 
             // Search by shipper
             if ($request->filled('shipper')) {
-                $query->where('Xls_OceanShipmentTesting.shipper', 'like', '%' . $request->shipper . '%');
+                $query->where('Xls_OceanShipment.shipper', 'like', '%' . $request->shipper . '%');
             }
 
             // Search by shipment reference
             if ($request->filled('shipment_reference')) {
-                $query->where('Xls_OceanShipmentTesting.shipment_reference', 'like', '%' . $request->shipment_reference . '%');
+                $query->where('Xls_OceanShipment.shipment_reference', 'like', '%' . $request->shipment_reference . '%');
             }
 
             // Search by consignee
             if ($request->filled('consignee')) {
-                $query->where('Xls_OceanShipmentTesting.consignee', 'like', '%' . $request->consignee . '%');
+                $query->where('Xls_OceanShipment.consignee', 'like', '%' . $request->consignee . '%');
             }
 
             // Search by MBL number
             if ($request->filled('mbl_number')) {
-                $query->where('Xls_OceanShipmentTesting.mbl_number', 'like', '%' . $request->mbl_number . '%');
+                $query->where('Xls_OceanShipment.mbl_number', 'like', '%' . $request->mbl_number . '%');
             }
 
             // Search by HBL number
             if ($request->filled('hbl_number')) {
-                $query->where('Xls_OceanShipmentTesting.hbl_number', 'like', '%' . $request->hbl_number . '%');
+                $query->where('Xls_OceanShipment.hbl_number', 'like', '%' . $request->hbl_number . '%');
             }
 
-            $oceanShipments = $query->orderBy('Xls_OceanShipmentTesting.created_at', 'desc')->get();
+            $oceanShipments = $query->orderBy('Xls_OceanShipment.created_at', 'desc')->get();
 
             return response()->json([
                 'status' => 'success',
@@ -315,9 +315,9 @@ class OceanShipmentsController extends Controller
     {
         try {
             // Get shipment data with tracking status
-            $shipment = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipmentTesting.booking_number', '=', 'MstTracking.blnumber')
-                ->select('Xls_OceanShipmentTesting.*', 'MstTracking.status as tracking_status')
-                ->where('Xls_OceanShipmentTesting.booking_number', $bookingNumber)
+            $shipment = Xls_OceanShipmentFix::leftJoin('MstTracking', 'Xls_OceanShipment.booking_number', '=', 'MstTracking.blnumber')
+                ->select('Xls_OceanShipment.*', 'MstTracking.status as tracking_status')
+                ->where('Xls_OceanShipment.booking_number', $bookingNumber)
                 ->first();
 
             if (!$shipment) {
