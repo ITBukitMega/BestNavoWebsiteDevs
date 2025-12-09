@@ -155,7 +155,7 @@
     <!-- Main Content -->
     <div class="lg:pl-64 min-h-screen">
         <!-- Spacer for user greeting -->
-        <div class="h-20"></div>
+        <div class="h-2"></div>
         
         <!-- Header -->
         <header class="pt-8 pb-12">

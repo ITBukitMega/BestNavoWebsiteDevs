@@ -577,9 +577,8 @@
     @include('components.sidebar')
 
     <div class="lg:pl-64 min-h-screen">
-        <div class="h-20"></div>
 
-        <header class="pt-12 pb-16">
+        <header class="pt-7 pb-16">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center space-y-12 animate-fade-in">
                     <div class="inline-flex items-center space-x-4 bg-white/80 backdrop-blur-xl rounded-full px-8 py-4 border border-white/30 shadow-2xl">

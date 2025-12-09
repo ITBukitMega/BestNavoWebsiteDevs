@@ -259,7 +259,7 @@
     @include('components.sidebar')
 
     <div class="lg:pl-72 min-h-screen">
-        <div class="h-20"></div>
+        <div class="h-3"></div>
         
         <!-- Header section -->
         <header class="pt-8 pb-12">

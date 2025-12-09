@@ -272,7 +272,7 @@
     <!-- Main Content -->
     <div class="lg:pl-72 min-h-screen">
         <!-- Spacer for user greeting -->
-        <div class="h-20"></div>
+        <div class="h-3"></div>
         
         <!-- Header section -->
         <header class="pt-8 pb-12">

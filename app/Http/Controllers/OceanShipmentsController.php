@@ -15,23 +15,20 @@ use Carbon\Carbon;
 class OceanShipmentsController extends Controller
 {
     /**
-     * Display a listing of all ocean shipments
-     * Modified: Added ocean_line from MstTracking.sealine_name and ATD/ATA from API_Route
+     * Display a listing of all ocean shipments with pagination and search
      */
     public function index(Request $request)
     {
         try {
-            // Get the actual table name from the model
             $tableName = (new Xls_OceanShipmentFix)->getTable();
             
-            // Build query with proper joins - similar to ReportsController
             $query = Xls_OceanShipmentFix::select(
                     "{$tableName}.id",
                     "{$tableName}.booking_number",
                     "{$tableName}.po_date",
                     "{$tableName}.po_number",
                     "{$tableName}.supplier_name",
-                    'MstTracking.sealine_name as ocean_line',  // Ocean line from MstTracking
+                    'MstTracking.sealine_name as ocean_line',
                     "{$tableName}.lot_month",
                     "{$tableName}.lot_intake",
                     "{$tableName}.grade",
@@ -46,7 +43,6 @@ class OceanShipmentsController extends Controller
                     "{$tableName}.created_at",
                     'MstTracking.status as tracking_status'
                 )
-                // Add ATD (pol_date) and ATA (pod_date) from API_Route
                 ->selectRaw('
                     MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
                     MAX(CASE WHEN pod.route_type = ? THEN pod.date END) as pod_date
@@ -61,9 +57,29 @@ class OceanShipmentsController extends Controller
                 })
                 ->leftJoin('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber');
 
-            // Apply status filter if provided
+            // Apply status filter
             if ($request->filled('status') && $request->status != 'ALL') {
                 $query->where('MstTracking.status', $request->status);
+            }
+
+            // ============================================
+            // GLOBAL SEARCH - Search across all columns
+            // ============================================
+            if ($request->filled('search')) {
+                $searchTerm = $request->search;
+                $query->where(function($q) use ($tableName, $searchTerm) {
+                    $q->where("{$tableName}.booking_number", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.po_number", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.supplier_name", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere('MstTracking.sealine_name', 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.lot_month", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.lot_intake", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.grade", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.product_description", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.product_quantity", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.site", 'LIKE', "%{$searchTerm}%")
+                      ->orWhere("{$tableName}.for", 'LIKE', "%{$searchTerm}%");
+                });
             }
 
             // Group by all non-aggregated columns
@@ -89,15 +105,15 @@ class OceanShipmentsController extends Controller
                 'MstTracking.status'
             );
 
-            $oceanShipments = $query->orderBy("{$tableName}.created_at", 'desc')->get();
+            // Pagination 50 per page
+            $oceanShipments = $query->orderBy("{$tableName}.created_at", 'desc')->paginate(50);
 
-            // Get status counts for the filter badges
+            // Get status counts
             $statusCounts = $this->getStatusCounts();
 
             return view('ocean-shipments', compact('oceanShipments', 'statusCounts'));
         } catch (\Exception $e) {
             LogFacade::error("Error fetching ocean shipments: " . $e->getMessage());
-
             return view('ocean-shipments')->with('error', 'Failed to load ocean shipments data.');
         }
     }
@@ -116,7 +132,6 @@ class OceanShipmentsController extends Controller
                 ->pluck('total', 'status')
                 ->toArray();
 
-            // Get total count
             $total = Xls_OceanShipmentFix::count();
 
             return [
@@ -137,7 +152,7 @@ class OceanShipmentsController extends Controller
     }
 
     /**
-     * Search ocean shipments with status filter
+     * Search ocean shipments (API endpoint for AJAX if needed)
      */
     public function search(Request $request)
     {
@@ -188,7 +203,7 @@ class OceanShipmentsController extends Controller
                 $query->where("{$tableName}.supplier_name", 'like', '%' . $request->supplier_name . '%');
             }
 
-            // Search by ocean line (now from MstTracking.sealine_name)
+            // Search by ocean line
             if ($request->filled('ocean_line')) {
                 $query->where('MstTracking.sealine_name', 'like', '%' . $request->ocean_line . '%');
             }
@@ -208,74 +223,19 @@ class OceanShipmentsController extends Controller
                 $query->where("{$tableName}.product_description", 'like', '%' . $request->product_description . '%');
             }
 
-            // Search by product quantity
-            if ($request->filled('product_quantity')) {
-                $query->where("{$tableName}.product_quantity", 'like', '%' . $request->product_quantity . '%');
-            }
-
             // Search by site
             if ($request->filled('site')) {
                 $query->where("{$tableName}.site", 'like', '%' . $request->site . '%');
             }
 
-            // Search by promised eta
-            if ($request->filled('promised_eta')) {
-                $query->where("{$tableName}.promised_eta", 'like', '%' . $request->promised_eta . '%');
-            }
-
-            // Search by promised etd
-            if ($request->filled('promised_etd')) {
-                $query->where("{$tableName}.promised_etd", 'like', '%' . $request->promised_etd . '%');
-            }
-
-            // Search by for
-            if ($request->filled('for')) {
-                $query->where("{$tableName}.for", 'like', '%' . $request->for . '%');
-            }
-
-            // Search by ata
-            if ($request->filled('ata')) {
-                $query->where("{$tableName}.ata", 'like', '%' . $request->ata . '%');
-            }
-
-            // Search by atd
-            if ($request->filled('atd')) {
-                $query->where("{$tableName}.atd", 'like', '%' . $request->atd . '%');
-            }
-
-            // Search by shipper
-            if ($request->filled('shipper')) {
-                $query->where("{$tableName}.shipper", 'like', '%' . $request->shipper . '%');
-            }
-
-            // Search by shipment reference
-            if ($request->filled('shipment_reference')) {
-                $query->where("{$tableName}.shipment_reference", 'like', '%' . $request->shipment_reference . '%');
-            }
-
-            // Search by consignee
-            if ($request->filled('consignee')) {
-                $query->where("{$tableName}.consignee", 'like', '%' . $request->consignee . '%');
-            }
-
-            // Search by MBL number
-            if ($request->filled('mbl_number')) {
-                $query->where("{$tableName}.mbl_number", 'like', '%' . $request->mbl_number . '%');
-            }
-
-            // Search by HBL number
-            if ($request->filled('hbl_number')) {
-                $query->where("{$tableName}.hbl_number", 'like', '%' . $request->hbl_number . '%');
-            }
-
-            // Group by for aggregate functions
+            // Group by
             $query->groupBy(
                 "{$tableName}.id",
                 "{$tableName}.booking_number",
                 "{$tableName}.po_date",
                 "{$tableName}.po_number",
                 "{$tableName}.supplier_name",
-                "{$tableName}.ocean_line",
+                'MstTracking.sealine_name',
                 "{$tableName}.lot_month",
                 "{$tableName}.lot_intake",
                 "{$tableName}.grade",
@@ -287,11 +247,8 @@ class OceanShipmentsController extends Controller
                 "{$tableName}.for",
                 "{$tableName}.ata",
                 "{$tableName}.atd",
-                "{$tableName}.sppbdate",
-                "{$tableName}.team_names",
                 "{$tableName}.created_at",
                 "{$tableName}.updated_at",
-                'MstTracking.sealine_name',
                 'MstTracking.status'
             );
 
@@ -304,10 +261,10 @@ class OceanShipmentsController extends Controller
             ]);
         } catch (\Exception $e) {
             LogFacade::error("Error searching ocean shipments: " . $e->getMessage());
-
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to search ocean shipments.'
+                'message' => 'Failed to search ocean shipments.',
+                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -318,12 +275,10 @@ class OceanShipmentsController extends Controller
     public function getContainers($bookingNumber)
     {
         try {
-            // Get containers by booking number (BL Number)
             $containers = API_Container::where('blnumber', $bookingNumber)
                 ->orderBy('syncTime', 'desc')
                 ->get();
 
-            // Transform data for better frontend handling
             $transformedContainers = $containers->map(function ($container) {
                 return [
                     'number' => $container->number,
@@ -343,7 +298,6 @@ class OceanShipmentsController extends Controller
             ]);
         } catch (\Exception $e) {
             LogFacade::error("Error fetching containers for booking {$bookingNumber}: " . $e->getMessage());
-
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch container data.',
@@ -354,7 +308,6 @@ class OceanShipmentsController extends Controller
 
     /**
      * Get container count for a specific booking number
-     * This is a lighter endpoint just for getting the count without full data
      */
     public function getContainerCount($bookingNumber)
     {
@@ -368,7 +321,6 @@ class OceanShipmentsController extends Controller
             ]);
         } catch (\Exception $e) {
             LogFacade::error("Error fetching container count for booking {$bookingNumber}: " . $e->getMessage());
-
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch container count.',
@@ -406,7 +358,6 @@ class OceanShipmentsController extends Controller
             ]);
         } catch (\Exception $e) {
             LogFacade::error("Error fetching container details for {$containerNumber}: " . $e->getMessage());
-
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch container details.'
@@ -422,7 +373,6 @@ class OceanShipmentsController extends Controller
         try {
             $tableName = (new Xls_OceanShipmentFix)->getTable();
             
-            // Get shipment data with tracking status
             $shipment = Xls_OceanShipmentFix::leftJoin('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber')
                 ->select("{$tableName}.*", 'MstTracking.status as tracking_status', 'MstTracking.sealine_name as ocean_line')
                 ->where("{$tableName}.booking_number", $bookingNumber)
@@ -435,12 +385,10 @@ class OceanShipmentsController extends Controller
                 ], 404);
             }
 
-            // Get containers for this shipment
             $containers = API_Container::where('blnumber', $bookingNumber)
                 ->orderBy('syncTime', 'desc')
                 ->get();
 
-            // Transform container data
             $transformedContainers = $containers->map(function ($container) {
                 return [
                     'number' => $container->number,
@@ -460,7 +408,6 @@ class OceanShipmentsController extends Controller
             ]);
         } catch (\Exception $e) {
             LogFacade::error("Error fetching shipment with containers for {$bookingNumber}: " . $e->getMessage());
-
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch shipment and container data.'
@@ -477,7 +424,6 @@ class OceanShipmentsController extends Controller
         try {
             DB::beginTransaction();
 
-            // Get booking details before delete
             $booking = Xls_OceanShipmentFix::where('booking_number', $bookingNumber)->first();
 
             if (!$booking) {
@@ -487,16 +433,17 @@ class OceanShipmentsController extends Controller
                 ], 404);
             }
 
-            // Delete containers
+            // Delete related data
             API_Container::where('blnumber', $bookingNumber)->delete();
-            
-            // Delete tracking
             MstTracking::where('blnumber', $bookingNumber)->delete();
+            
+            // Delete from API_Route as well
+            DB::table('API_Route')->where('blnumber', $bookingNumber)->delete();
             
             // Delete shipment
             Xls_OceanShipmentFix::where('booking_number', $bookingNumber)->delete();
 
-            // Insert log dengan waktu WIB
+            // Insert log
             LogModel::create([
                 'EmpID' => session('EmpID'),
                 'EmpName' => session('EmpName'),

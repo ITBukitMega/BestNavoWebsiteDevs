@@ -28,38 +28,17 @@
         }
     </script>
     <style>
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes scaleUp {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        @keyframes bounceGentle {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-4px); }
-            60% { transform: translateY(-2px); }
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes bounceGentle { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } 60% { transform: translateY(-2px); } }
         .glass-effect { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
         .card-shadow { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
-        .bg-pattern {
-            background-image:
-                radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.02) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(5, 150, 105, 0.02) 0%, transparent 50%),
-                radial-gradient(circle at 50% 50%, rgba(4, 120, 87, 0.02) 0%, transparent 50%);
-        }
+        .bg-pattern { background-image: radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.02) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(5, 150, 105, 0.02) 0%, transparent 50%), radial-gradient(circle at 50% 50%, rgba(4, 120, 87, 0.02) 0%, transparent 50%); }
         .table-row { transition: all 0.2s ease; }
-        .table-row:hover { background-color: rgba(16, 185, 129, 0.02); transform: translateY(-1px); }
-        .booking-link { cursor: pointer; transition: all 0.2s ease; color: #059669; display: flex; align-items: center; gap: 8px; }
+        .table-row:hover { background-color: rgba(16, 185, 129, 0.04); }
+        .booking-link { cursor: pointer; transition: all 0.2s ease; color: #059669; display: flex; align-items: center; gap: 6px; }
         .booking-link:hover { color: #047857; font-weight: 600; text-decoration: underline; text-decoration-color: #047857; }
         .dropdown-toggle { transition: all 0.2s ease; cursor: pointer; }
         .dropdown-toggle:hover { transform: rotate(180deg); }
@@ -67,28 +46,28 @@
         .container-section { transition: all 0.3s ease; border-left: 4px solid #10b981; }
         .container-section.show { animation: slideDown 0.3s ease-out; }
         .container-content { max-height: 400px; overflow-y: auto; }
-        .container-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 8px; }
-        .container-card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+        .container-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 8px; }
+        .container-card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
         .container-card:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(16, 185, 129, 0.1); border-color: #d1fae5; }
-        .container-status { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 500; }
+        .container-status { display: inline-flex; align-items: center; padding: 3px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 500; }
         .status-active { background-color: rgba(16, 185, 129, 0.1); color: #047857; }
         .status-delivered { background-color: rgba(34, 197, 94, 0.1); color: #15803d; }
         .status-in-transit { background-color: rgba(59, 130, 246, 0.1); color: #1d4ed8; }
         .status-pending { background-color: rgba(245, 158, 11, 0.1); color: #d97706; }
-        .container-count { background: linear-gradient(135deg, #10b981, #059669); color: white; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 12px; margin-left: 8px; }
+        .container-count { background: linear-gradient(135deg, #10b981, #059669); color: white; font-size: 0.65rem; font-weight: 600; padding: 2px 6px; border-radius: 10px; margin-left: 6px; }
         .container-loading { display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .loading-spinner { width: 24px; height: 24px; border: 2px solid #e5e7eb; border-top: 2px solid #10b981; border-radius: 50%; animation: spin 1s linear infinite; }
+        .loading-spinner { width: 20px; height: 20px; border: 2px solid #e5e7eb; border-top: 2px solid #10b981; border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .table-loading-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .table-loading-overlay.active { opacity: 1; pointer-events: all; }
         .table-container { position: relative; transition: opacity 0.3s ease; }
         .table-container.loading { opacity: 0.5; }
-        .loading-dots { display: flex; gap: 8px; }
-        .loading-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); animation: bounce-dot 1.4s infinite ease-in-out; }
+        .loading-dots { display: flex; gap: 6px; }
+        .loading-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); animation: bounce-dot 1.4s infinite ease-in-out; }
         .loading-dot:nth-child(1) { animation-delay: -0.32s; }
         .loading-dot:nth-child(2) { animation-delay: -0.16s; }
         @keyframes bounce-dot { 0%, 80%, 100% { transform: scale(0); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
-        .status-filter-btn { padding: 8px 20px; border-radius: 20px; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: 2px solid transparent; display: inline-flex; align-items: center; gap: 8px; }
+        .status-filter-btn { padding: 6px 14px; border-radius: 16px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: 2px solid transparent; display: inline-flex; align-items: center; gap: 6px; }
         .status-filter-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
         .status-filter-btn.active { transform: translateY(0); box-shadow: 0 2px 12px rgba(16, 185, 129, 0.2); }
         .status-all { background-color: #f3f4f6; color: #374151; }
@@ -103,158 +82,210 @@
         .status-planned { background-color: #fcb83f; color: #ffff; }
         .status-planned:hover { background-color: #fdc870; }
         .status-planned.active { background-color: #fcb83f; color: white; border-color: #e0a020; }
-        .status-badge { background-color: white; color: #6b7280; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+        .status-badge { background-color: white; color: #6b7280; font-size: 0.7rem; padding: 2px 6px; border-radius: 8px; font-weight: 600; }
+        
+        /* Search Box Styling */
+        .search-container { position: relative; }
+        .search-input { width: 100%; padding: 0.625rem 2.5rem 0.625rem 2.75rem; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 12px; font-size: 0.875rem; transition: all 0.2s ease; background-color: rgba(255, 255, 255, 0.95); }
+        .search-input:focus { outline: none; border-color: white; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3); background-color: white; }
+        .search-input::placeholder { color: #9ca3af; }
+        .search-icon { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; transition: color 0.2s ease; }
+        .search-input:focus + .search-icon { color: #10b981; }
+        .search-clear { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); color: #9ca3af; cursor: pointer; padding: 0.25rem; border-radius: 50%; transition: all 0.2s ease; display: none; align-items: center; justify-content: center; }
+        .search-clear:hover { color: #ef4444; background-color: #fef2f2; }
+        .search-clear.show { display: flex; }
+        .search-results-info { font-size: 0.8rem; color: #374151; display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.5rem 1rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .search-results-info .keyword { color: #059669; font-weight: 600; }
+        .search-active-tag { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; }
+        
+        /* COMPACT TABLE STYLING */
+        .compact-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.75rem; }
+        .compact-table th { padding: 0.65rem 0.5rem; text-align: left; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: #6b7280; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+        .compact-table td { padding: 0.5rem 0.5rem; white-space: nowrap; border-bottom: 1px solid #f3f4f6; color: #374151; }
+        .compact-table tbody tr:hover { background-color: rgba(16, 185, 129, 0.03); }
+        .compact-table .col-booking { min-width: 130px; }
+        .compact-table .col-date { min-width: 85px; }
+        .compact-table .col-number { min-width: 80px; }
+        .compact-table .col-supplier { min-width: 130px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+        .compact-table .col-ocean-line { min-width: 100px; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+        .compact-table .col-lot { min-width: 70px; }
+        .compact-table .col-grade { min-width: 60px; }
+        .compact-table .col-desc { min-width: 120px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+        .compact-table .col-quantity { min-width: 70px; }
+        .compact-table .col-site { min-width: 60px; }
+        .compact-table .col-eta { min-width: 85px; }
+        .compact-table .col-etd { min-width: 85px; }
+        .compact-table .col-for { min-width: 70px; }
+        .compact-table .col-atd { min-width: 85px; }
+        .compact-table .col-ata { min-width: 85px; }
+        .compact-table .col-actions { min-width: 80px; }
+        
+        /* Pagination Styling */
+        .pagination { display: flex; list-style: none; padding: 0; margin: 0; gap: 0.25rem; }
+        .pagination li { display: flex; }
+        .pagination li a, .pagination li span { display: flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.5rem; border-radius: 0.5rem; font-weight: 500; font-size: 0.8rem; transition: all 0.2s; }
+        .pagination li a { color: #4b5563; background-color: #f9fafb; border: 1px solid #e5e7eb; }
+        .pagination li a:hover { color: #10b981; background-color: #f0fdfa; border-color: #d1fae5; z-index: 1; }
+        .pagination li.active span { color: white; background-color: #10b981; border: 1px solid #10b981; z-index: 2; }
+        .pagination li.disabled span { color: #9ca3af; background-color: #f3f4f6; border: 1px solid #e5e7eb; cursor: not-allowed; }
     </style>
 </head>
 
 <body class="h-full bg-pattern font-sans">
     @include('components.sidebar')
     <div class="lg:pl-64 min-h-screen">
-        <div class="h-20"></div>
-        <header class="pt-8 pb-8">
+        <div class="h-8"></div>
+        
+        <header class="pt-4 pb-4">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center space-y-6">
-                    <div class="inline-flex items-center space-x-3 bg-white/90 backdrop-blur-sm rounded-full px-6 py-3 border border-gray-200 shadow-lg">
-                        <div class="w-8 h-8 bg-gradient-to-r from-emerald-600 to-green-600 rounded-full flex items-center justify-center">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                            </svg>
+                <div class="text-center space-y-4">
+                    <div class="inline-flex items-center space-x-2 bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 border border-gray-200 shadow-lg">
+                        <div class="w-7 h-7 bg-gradient-to-r from-emerald-600 to-green-600 rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                         </div>
-                        <span class="text-gray-700 font-semibold">Ocean Shipments</span>
+                        <span class="text-gray-700 font-semibold text-sm">Ocean Shipments</span>
                     </div>
-                    <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight">Ocean Shipments Management</h1>
-                    <p class="max-w-2xl mx-auto text-lg text-gray-600">View and manage all your ocean shipments and containers in one place</p>
+                    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">Ocean Shipments Management</h1>
+                    <p class="max-w-2xl mx-auto text-base text-gray-600">View and manage all your ocean shipments and containers in one place</p>
                 </div>
             </div>
         </header>
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-            <div id="loading" class="hidden mb-8 animate-fade-in">
-                <div class="bg-white rounded-3xl border border-gray-200 p-12 text-center shadow-xl">
-                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full mb-6 animate-bounce-gentle">
-                        <svg class="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Loading Shipments...</h3>
-                    <p class="text-gray-600">Please wait while we fetch your shipment data</p>
-                </div>
-            </div>
+        
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
             <div class="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
-                <div class="px-8 py-6 border-b border-gray-200 bg-gradient-to-r from-emerald-600 to-green-600">
-                    <h3 class="text-2xl font-bold text-white flex items-center space-x-3">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                        </svg>
-                        <span>Ocean Shipments & Containers</span>
-                    </h3>
-                </div>
-                <div class="px-8 py-4 border-b border-gray-200 bg-gray-50">
-                    <div class="flex items-center flex-wrap gap-3">
-                        <button onclick="filterByStatus('ALL')" class="status-filter-btn status-all {{ !request('status') || request('status') == 'ALL' ? 'active' : '' }}" id="filter-ALL">
-                            <span>All</span>
-                            <span class="status-badge">{{ $statusCounts['ALL'] ?? 0 }}</span>
-                        </button>
-                        <button onclick="filterByStatus('IN_TRANSIT')" class="status-filter-btn status-in_transit {{ request('status') == 'IN_TRANSIT' ? 'active' : '' }}" id="filter-IN_TRANSIT">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                            <span>Active</span>
-                            <span class="status-badge">{{ $statusCounts['IN_TRANSIT'] ?? 0 }}</span>
-                        </button>
-                        <button onclick="filterByStatus('DELIVERED')" class="status-filter-btn status-delivered {{ request('status') == 'DELIVERED' ? 'active' : '' }}" id="filter-DELIVERED">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span>Completed</span>
-                            <span class="status-badge">{{ $statusCounts['DELIVERED'] ?? 0 }}</span>
-                        </button>
-                        <button onclick="filterByStatus('PLANNED')" class="status-filter-btn status-planned {{ request('status') == 'PLANNED' ? 'active' : '' }}" id="filter-PLANNED">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            <span>Pending</span>
-                            <span class="status-badge">{{ $statusCounts['PLANNED'] ?? 0 }}</span>
-                        </button>
+                <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-emerald-600 to-green-600">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                            <span>Ocean Shipments & Containers</span>
+                        </h3>
+                        
+                        <!-- Search Form - Server Side -->
+                        <form action="{{ route('ocean-shipments') }}" method="GET" class="flex items-center gap-2 w-full sm:w-auto" id="searchForm">
+                            @if(request('status'))
+                            <input type="hidden" name="status" value="{{ request('status') }}">
+                            @endif
+                            <div class="search-container flex-1 sm:w-72">
+                                <input 
+                                    type="text" 
+                                    name="search" 
+                                    id="globalSearch" 
+                                    class="search-input" 
+                                    placeholder="Search all columns..."
+                                    value="{{ request('search') }}"
+                                    autocomplete="off"
+                                >
+                                <svg class="search-icon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                                <button type="button" class="search-clear {{ request('search') ? 'show' : '' }}" id="searchClear" title="Clear search">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                </button>
+                            </div>
+                            <button type="submit" class="inline-flex items-center px-4 py-2.5 bg-white hover:bg-gray-50 text-emerald-700 font-semibold text-sm rounded-xl transition-all duration-200 shadow-sm hover:shadow-md flex-shrink-0">
+                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                                Search
+                            </button>
+                        </form>
                     </div>
                 </div>
+                
+                <div class="px-6 py-3 border-b border-gray-200 bg-gray-50">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="flex items-center flex-wrap gap-2">
+                            <button onclick="filterByStatus('ALL')" class="status-filter-btn status-all {{ !request('status') || request('status') == 'ALL' ? 'active' : '' }}" id="filter-ALL"><span>All</span><span class="status-badge">{{ $statusCounts['ALL'] ?? 0 }}</span></button>
+                            <button onclick="filterByStatus('IN_TRANSIT')" class="status-filter-btn status-in_transit {{ request('status') == 'IN_TRANSIT' ? 'active' : '' }}" id="filter-IN_TRANSIT"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg><span>Active</span><span class="status-badge">{{ $statusCounts['IN_TRANSIT'] ?? 0 }}</span></button>
+                            <button onclick="filterByStatus('DELIVERED')" class="status-filter-btn status-delivered {{ request('status') == 'DELIVERED' ? 'active' : '' }}" id="filter-DELIVERED"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span>Completed</span><span class="status-badge">{{ $statusCounts['DELIVERED'] ?? 0 }}</span></button>
+                            <button onclick="filterByStatus('PLANNED')" class="status-filter-btn status-planned {{ request('status') == 'PLANNED' ? 'active' : '' }}" id="filter-PLANNED"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg><span>Pending</span><span class="status-badge">{{ $statusCounts['PLANNED'] ?? 0 }}</span></button>
+                        </div>
+                        
+                        @if(request('search'))
+                        <div class="search-results-info">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                            <span>Searching for: <span class="keyword">"{{ request('search') }}"</span></span>
+                            <span class="search-active-tag">
+                                {{ $oceanShipments->total() }} results
+                                <a href="{{ route('ocean-shipments', request()->except('search', 'page')) }}" class="ml-1 hover:text-red-200">×</a>
+                            </span>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+                
                 <div class="table-container" id="tableContainer">
                     <div class="table-loading-overlay" id="tableLoadingOverlay">
                         <div class="text-center">
-                            <div class="loading-dots mb-4"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>
-                            <p class="text-emerald-600 font-semibold text-lg">Loading shipments...</p>
-                            <p class="text-gray-500 text-sm mt-1">Please wait</p>
+                            <div class="loading-dots mb-3"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>
+                            <p class="text-emerald-600 font-semibold text-base">Loading shipments...</p>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full">
-                            <thead class="bg-gray-50 border-b border-gray-200">
+                        <table class="compact-table" id="shipmentsTable">
+                            <thead>
                                 <tr>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Booking Number</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">PO Date</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">PO Number</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Supplier Name</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Ocean Line</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Lot Month</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Lot Intake</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Grade</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Product Description</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Product Quantity</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Site</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Promised ETD</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Promised ETA</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">For</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ATD</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ATA</th>
-                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider bg-gray-100">Actions</th>
+                                    <th class="col-booking">Booking Number</th>
+                                    <th class="col-date">PO Date</th>
+                                    <th class="col-number">PO Number</th>
+                                    <th class="col-supplier">Supplier Name</th>
+                                    <th class="col-ocean-line">Ocean Line</th>
+                                    <th class="col-lot">Lot Month</th>
+                                    <th class="col-lot">Lot Intake</th>
+                                    <th class="col-grade">Grade</th>
+                                    <th class="col-desc">Product Desc</th>
+                                    <th class="col-quantity">Quantity</th>
+                                    <th class="col-site">Site</th>
+                                    <th class="col-etd">Promised ETD</th>
+                                    <th class="col-eta">Promised ETA</th>
+                                    <th class="col-for">For</th>
+                                    <th class="col-atd">ATD</th>
+                                    <th class="col-ata">ATA</th>
+                                    <th class="col-actions bg-gray-100">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody id="shipmentsTableBody" class="bg-white divide-y divide-gray-200">
+                            <tbody id="shipmentsTableBody">
                                 @if(isset($oceanShipments) && $oceanShipments->count() > 0)
                                     @foreach($oceanShipments as $shipment)
                                     <tr class="table-row">
-                                        <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="flex items-center space-x-3">
-                                                <div class="booking-link font-bold text-lg" onclick="goToTracking('{{ $shipment->booking_number }}')">
-                                                    <span>{{ $shipment->booking_number ?? 'N/A' }}</span>
-                                                </div>
-                                                <div class="flex items-center space-x-2">
-                                                    <svg class="w-4 h-4 dropdown-toggle text-emerald-600 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24" onclick="toggleContainerSection('{{ $shipment->booking_number }}')">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                                    </svg>
+                                        <td class="col-booking">
+                                            <div class="flex items-center space-x-2">
+                                                <div class="booking-link font-semibold" onclick="goToTracking('{{ $shipment->booking_number }}')"><span>{{ $shipment->booking_number ?? 'N/A' }}</span></div>
+                                                <div class="flex items-center space-x-1">
+                                                    <svg class="w-3.5 h-3.5 dropdown-toggle text-emerald-600 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24" onclick="toggleContainerSection('{{ $shipment->booking_number }}')"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                                                     <span id="container-count-{{ $shipment->booking_number }}" class="container-count hidden">0</span>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-900">{{ $shipment->po_date ? \Carbon\Carbon::parse($shipment->po_date)->format('d M Y') : '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-900">{{ $shipment->po_number ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->supplier_name ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->ocean_line ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->lot_month ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->lot_intake ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->grade ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->product_description ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->product_quantity ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->site ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-900">{{ $shipment->promised_etd ? \Carbon\Carbon::parse($shipment->promised_etd)->format('d M Y') : '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-900">{{ $shipment->promised_eta ? \Carbon\Carbon::parse($shipment->promised_eta)->format('d M Y') : '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">{{ $shipment->for ?? '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-900">{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-900">{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</div></td>
-                                        <td class="px-6 py-4 whitespace-nowrap" onclick="event.stopPropagation()">
+                                        <td class="col-date">{{ $shipment->po_date ? \Carbon\Carbon::parse($shipment->po_date)->format('d M Y') : '-' }}</td>
+                                        <td class="col-number">{{ $shipment->po_number ?? '-' }}</td>
+                                        <td class="col-supplier" title="{{ $shipment->supplier_name ?? '-' }}">{{ $shipment->supplier_name ?? '-' }}</td>
+                                        <td class="col-ocean-line" title="{{ $shipment->ocean_line ?? '-' }}">{{ $shipment->ocean_line ?? '-' }}</td>
+                                        <td class="col-lot">{{ $shipment->lot_month ?? '-' }}</td>
+                                        <td class="col-lot">{{ $shipment->lot_intake ?? '-' }}</td>
+                                        <td class="col-grade">{{ $shipment->grade ?? '-' }}</td>
+                                        <td class="col-desc" title="{{ $shipment->product_description ?? '-' }}">{{ $shipment->product_description ?? '-' }}</td>
+                                        <td class="col-quantity">{{ $shipment->product_quantity ?? '-' }}</td>
+                                        <td class="col-site">{{ $shipment->site ?? '-' }}</td>
+                                        <td class="col-etd">{{ $shipment->promised_etd ? \Carbon\Carbon::parse($shipment->promised_etd)->format('d M Y') : '-' }}</td>
+                                        <td class="col-eta">{{ $shipment->promised_eta ? \Carbon\Carbon::parse($shipment->promised_eta)->format('d M Y') : '-' }}</td>
+                                        <td class="col-for">{{ $shipment->for ?? '-' }}</td>
+                                        <td class="col-atd">{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
+                                        <td class="col-ata">{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
+                                        <td class="col-actions" onclick="event.stopPropagation()">
                                             @if(session('is_admin') || session('is_contributor'))
-                                            <button onclick="deleteShipment('{{ $shipment->booking_number }}')" class="inline-flex items-center px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md">
-                                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                                                Delete
+                                            <button onclick="deleteShipment('{{ $shipment->booking_number }}')" class="inline-flex items-center px-2 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-md transition-all duration-200 shadow-sm hover:shadow-md">
+                                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>Delete
                                             </button>
                                             @else
-                                            <button disabled class="inline-flex items-center px-3 py-2 bg-gray-400 text-gray-600 text-sm font-medium rounded-lg cursor-not-allowed opacity-50" title="You do not have permission to delete shipments">
-                                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                                                Delete
+                                            <button disabled class="inline-flex items-center px-2 py-1.5 bg-gray-400 text-gray-600 text-xs font-medium rounded-md cursor-not-allowed opacity-50" title="No permission">
+                                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>Delete
                                             </button>
                                             @endif
                                         </td>
                                     </tr>
                                     <tr id="container-section-{{ $shipment->booking_number }}" class="container-section hidden">
                                         <td colspan="17" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
-                                            <div class="px-6 py-4">
-                                                <div class="flex items-center space-x-2 mb-3">
-                                                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                                    <h4 class="text-sm font-semibold text-emerald-800">Containers</h4>
+                                            <div class="px-4 py-3">
+                                                <div class="flex items-center space-x-2 mb-2">
+                                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                                    <h4 class="text-xs font-semibold text-emerald-800">Containers</h4>
                                                 </div>
                                                 <div id="container-content-{{ $shipment->booking_number }}" class="container-content"></div>
                                             </div>
@@ -262,53 +293,116 @@
                                     </tr>
                                     @endforeach
                                 @else
-                                    <tr>
-                                        <td colspan="17" class="px-6 py-12 text-center">
-                                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                                                <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                            </div>
-                                            <h3 class="text-xl font-semibold text-gray-900 mb-2">No Ocean Shipments Found</h3>
-                                            <p class="text-gray-500">No shipments are available at the moment.</p>
-                                        </td>
-                                    </tr>
+                                    <tr><td colspan="17" class="px-6 py-10 text-center">
+                                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
+                                        @if(request('search'))
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-1">No Results Found</h3>
+                                        <p class="text-gray-500 text-sm mb-4">No shipments match "{{ request('search') }}"</p>
+                                        <a href="{{ route('ocean-shipments', request()->except('search', 'page')) }}" class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-colors">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            Clear Search
+                                        </a>
+                                        @else
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-1">No Ocean Shipments Found</h3>
+                                        <p class="text-gray-500 text-sm">No shipments are available at the moment.</p>
+                                        @endif
+                                    </td></tr>
                                 @endif
                             </tbody>
                         </table>
                     </div>
                 </div>
-            </div>
-            <div id="noResults" class="hidden bg-white rounded-2xl border border-gray-200 shadow-lg p-12 text-center">
-                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                
+                @if(isset($oceanShipments) && $oceanShipments->hasPages())
+                <div class="p-4 border-t border-gray-200 bg-gray-50" id="paginationSection">
+                    <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0">
+                        <div class="text-sm text-gray-700">
+                            Showing <span class="font-medium text-emerald-600">{{ $oceanShipments->firstItem() ?? 0 }}</span> 
+                            to <span class="font-medium text-emerald-600">{{ $oceanShipments->lastItem() ?? 0 }}</span> 
+                            of <span class="font-medium text-emerald-600">{{ $oceanShipments->total() }}</span> entries
+                            @if(request('search'))
+                            <span class="text-gray-500">(filtered)</span>
+                            @endif
+                        </div>
+                        <div class="pagination-container">{{ $oceanShipments->appends(request()->query())->links() }}</div>
+                    </div>
                 </div>
-                <h3 class="text-xl font-semibold text-gray-900 mb-2">No Results Found</h3>
-                <p class="text-gray-500">No shipments match your search criteria.</p>
+                @endif
             </div>
         </main>
     </div>
 
     <script>
-        let allShipments = @json($oceanShipments ?? []);
+        let allShipments = @json($oceanShipments->items() ?? []);
         let containerCache = {};
         let openDropdowns = new Set();
 
-        function formatDate(dateString) {
-            if (!dateString) return 'N/A';
-            try {
-                const date = new Date(dateString);
-                return date.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
-            } catch (error) { return 'N/A'; }
-        }
+        // Search functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('globalSearch');
+            const searchClear = document.getElementById('searchClear');
+            const searchForm = document.getElementById('searchForm');
+            
+            if (searchInput) {
+                // Show/hide clear button
+                searchInput.addEventListener('input', function() {
+                    if (this.value.length > 0) {
+                        searchClear.classList.add('show');
+                    } else {
+                        searchClear.classList.remove('show');
+                    }
+                });
+                
+                // Clear search
+                searchClear.addEventListener('click', function() {
+                    searchInput.value = '';
+                    searchClear.classList.remove('show');
+                    // Redirect without search param
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('search');
+                    url.searchParams.delete('page');
+                    window.location.href = url.toString();
+                });
+                
+                // Keyboard shortcuts
+                document.addEventListener('keydown', function(e) {
+                    // Ctrl+K or Cmd+K to focus search
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                        e.preventDefault();
+                        searchInput.focus();
+                        searchInput.select();
+                    }
+                    // Escape to clear
+                    if (e.key === 'Escape' && document.activeElement === searchInput) {
+                        searchInput.value = '';
+                        searchClear.classList.remove('show');
+                        searchInput.blur();
+                    }
+                });
+            }
+            
+            // Load container counts
+            if (allShipments && allShipments.length > 0) {
+                allShipments.forEach(function(shipment) { 
+                    if (shipment.booking_number) { 
+                        loadContainerCount(shipment.booking_number); 
+                    } 
+                });
+            }
+            
+            // Success notification
+            setTimeout(function() { showNotification('Ocean Shipments loaded successfully', 'success'); }, 500);
+        });
 
         function goToTracking(bookingNumber) {
             if (!bookingNumber) return;
-            showNotification(`Redirecting to tracking for ${bookingNumber}...`, 'info');
-            window.location.href = `{{ route('dashboard-db') }}?bl_number=${encodeURIComponent(bookingNumber)}`;
+            showNotification('Redirecting to tracking for ' + bookingNumber + '...', 'info');
+            window.location.href = '{{ route("dashboard-db") }}?bl_number=' + encodeURIComponent(bookingNumber);
         }
 
         function toggleContainerSection(bookingNumber) {
-            const containerSection = document.getElementById(`container-section-${bookingNumber}`);
-            const toggle = document.querySelector(`[onclick="toggleContainerSection('${bookingNumber}')"]`);
+            const containerSection = document.getElementById('container-section-' + bookingNumber);
+            const toggle = document.querySelector('[onclick="toggleContainerSection(\'' + bookingNumber + '\')"]');
             if (containerSection.classList.contains('hidden')) {
                 closeAllContainerSections();
                 containerSection.classList.remove('hidden');
@@ -327,8 +421,8 @@
         function filterByStatus(status) {
             showTableLoading();
             const url = new URL(window.location.href);
-            if (status === 'ALL') { url.searchParams.delete('status'); } 
-            else { url.searchParams.set('status', status); }
+            if (status === 'ALL') { url.searchParams.delete('status'); } else { url.searchParams.set('status', status); }
+            url.searchParams.delete('page');
             window.location.href = url.toString();
         }
 
@@ -340,8 +434,8 @@
 
         function closeAllContainerSections() {
             openDropdowns.forEach(bookingNumber => {
-                const containerSection = document.getElementById(`container-section-${bookingNumber}`);
-                const toggle = document.querySelector(`[onclick="toggleContainerSection('${bookingNumber}')"]`);
+                const containerSection = document.getElementById('container-section-' + bookingNumber);
+                const toggle = document.querySelector('[onclick="toggleContainerSection(\'' + bookingNumber + '\')"]');
                 if (containerSection) { containerSection.classList.add('hidden'); containerSection.classList.remove('show'); }
                 if (toggle) { toggle.classList.remove('active'); }
             });
@@ -349,11 +443,11 @@
         }
 
         async function loadContainerDataInline(bookingNumber) {
-            const containerContent = document.getElementById(`container-content-${bookingNumber}`);
-            const countBadge = document.getElementById(`container-count-${bookingNumber}`);
-            containerContent.innerHTML = `<div class="container-loading"><div class="loading-spinner"></div><span class="ml-2 text-gray-600">Loading containers...</span></div>`;
+            const containerContent = document.getElementById('container-content-' + bookingNumber);
+            const countBadge = document.getElementById('container-count-' + bookingNumber);
+            containerContent.innerHTML = '<div class="container-loading"><div class="loading-spinner"></div><span class="ml-2 text-gray-600 text-sm">Loading containers...</span></div>';
             try {
-                const response = await fetch(`/api/containers/${encodeURIComponent(bookingNumber)}`, {
+                const response = await fetch('/api/containers/' + encodeURIComponent(bookingNumber), {
                     method: 'GET',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') }
                 });
@@ -365,20 +459,20 @@
                 renderContainerGrid(bookingNumber, containerCache[bookingNumber]);
             } catch (error) {
                 console.error('Error loading container data:', error);
-                containerContent.innerHTML = `<div class="text-center py-8"><svg class="w-8 h-8 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><p class="text-gray-500">Failed to load container data</p></div>`;
+                containerContent.innerHTML = '<div class="text-center py-6"><svg class="w-6 h-6 mx-auto mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><p class="text-gray-500 text-sm">Failed to load container data</p></div>';
             }
         }
 
         function renderContainerGrid(bookingNumber, containers) {
-            const containerContent = document.getElementById(`container-content-${bookingNumber}`);
+            const containerContent = document.getElementById('container-content-' + bookingNumber);
             if (!containers || containers.length === 0) {
-                containerContent.innerHTML = `<div class="text-center py-8"><svg class="w-8 h-8 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><p class="text-gray-500 text-sm">No containers found for this booking</p></div>`;
+                containerContent.innerHTML = '<div class="text-center py-6"><svg class="w-6 h-6 mx-auto mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><p class="text-gray-500 text-xs">No containers found</p></div>';
                 return;
             }
             let html = '<div class="container-grid">';
             containers.forEach(container => {
                 const statusClass = getContainerStatusClass(container.status);
-                html += `<div class="container-card"><div class="flex items-center justify-between mb-3"><div class="flex items-center space-x-2"><svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><span class="font-bold text-gray-900">${container.number || 'N/A'}</span></div><span class="container-status ${statusClass}">${container.status || 'Unknown'}</span></div><div class="space-y-2 text-sm text-gray-600"><div class="flex justify-between"><span>Type:</span><span class="font-medium">${container.size_type || 'N/A'}</span></div><div class="flex justify-between"><span>ISO Code:</span><span class="font-medium">${container.iso_code || 'N/A'}</span></div></div></div>`;
+                html += '<div class="container-card"><div class="flex items-center justify-between mb-2"><div class="flex items-center space-x-2"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><span class="font-bold text-gray-900 text-sm">' + (container.number || 'N/A') + '</span></div><span class="container-status ' + statusClass + '">' + (container.status || 'Unknown') + '</span></div><div class="space-y-1 text-xs text-gray-600"><div class="flex justify-between"><span>Type:</span><span class="font-medium">' + (container.size_type || 'N/A') + '</span></div><div class="flex justify-between"><span>ISO Code:</span><span class="font-medium">' + (container.iso_code || 'N/A') + '</span></div></div></div>';
             });
             html += '</div>';
             containerContent.innerHTML = html;
@@ -392,61 +486,50 @@
             return 'status-active';
         }
 
-        document.addEventListener('click', function(event) {
-            if (!event.target.closest('.container-section') && !event.target.closest('[onclick*="toggleContainerSection"]')) {
-                closeAllContainerSections();
-            }
-        });
-
-        function showNotification(message, type = 'info') {
+        function showNotification(message, type) {
+            type = type || 'info';
             const colors = { success: 'from-emerald-500 to-green-600', error: 'from-red-500 to-red-600', info: 'from-gray-500 to-gray-600', warning: 'from-yellow-500 to-orange-600' };
             const notification = document.createElement('div');
-            notification.className = `fixed top-6 right-6 z-50 p-4 rounded-xl text-white font-medium shadow-lg transform translate-x-full transition-transform duration-300 bg-gradient-to-r ${colors[type]}`;
-            notification.innerHTML = `<div class="flex items-center space-x-3"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>${message}</span></div>`;
+            notification.className = 'fixed top-6 right-6 z-50 p-3 rounded-xl text-white font-medium shadow-lg transform translate-x-full transition-transform duration-300 bg-gradient-to-r ' + colors[type];
+            notification.innerHTML = '<div class="flex items-center space-x-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span class="text-sm">' + message + '</span></div>';
             document.body.appendChild(notification);
-            setTimeout(() => { notification.classList.remove('translate-x-full'); }, 100);
-            setTimeout(() => { notification.classList.add('translate-x-full'); setTimeout(() => { if (document.body.contains(notification)) { document.body.removeChild(notification); } }, 300); }, 3000);
+            setTimeout(function() { notification.classList.remove('translate-x-full'); }, 100);
+            setTimeout(function() { notification.classList.add('translate-x-full'); setTimeout(function() { if (document.body.contains(notification)) { document.body.removeChild(notification); } }, 300); }, 3000);
         }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            setTimeout(() => { showNotification('Ocean Shipments loaded successfully', 'success'); }, 500);
-            if (allShipments && allShipments.length > 0) {
-                allShipments.forEach(shipment => { if (shipment.booking_number) { loadContainerCount(shipment.booking_number); } });
-            }
-        });
 
         async function loadContainerCount(bookingNumber) {
             try {
-                const response = await fetch(`/api/containers/${encodeURIComponent(bookingNumber)}/count`, {
+                const response = await fetch('/api/containers/' + encodeURIComponent(bookingNumber) + '/count', {
                     method: 'GET', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') }
                 });
                 if (response.ok) {
                     const data = await response.json();
-                    const countBadge = document.getElementById(`container-count-${bookingNumber}`);
+                    const countBadge = document.getElementById('container-count-' + bookingNumber);
                     if (countBadge && data.count > 0) { countBadge.textContent = data.count; countBadge.classList.remove('hidden'); }
                 }
             } catch (error) { console.error('Error loading container count:', error); }
         }
 
         document.addEventListener('keydown', function(event) { if (event.key === 'Escape') { closeAllContainerSections(); } });
+        document.addEventListener('click', function(event) { if (!event.target.closest('.container-section') && !event.target.closest('[onclick*="toggleContainerSection"]')) { closeAllContainerSections(); } });
 
         function deleteShipment(bookingNumber) {
             Swal.fire({
                 title: 'Delete Shipment?',
-                html: `<div class="text-left"><p class="mb-2">Are you sure you want to delete shipment:</p><p class="font-bold text-emerald-600 mb-3">${bookingNumber}</p><div class="bg-red-50 border-l-4 border-red-500 p-3 rounded"><p class="text-sm text-red-700"><strong>Warning:</strong> This will permanently delete:</p><ul class="text-sm text-red-600 mt-2 ml-4 list-disc"><li>Shipment data from database</li><li>All tracking data</li><li>All container data</li><li>All events and routes</li></ul><p class="text-sm text-red-700 mt-2 font-semibold">This action cannot be undone!</p></div></div>`,
+                html: '<div class="text-left"><p class="mb-2">Are you sure you want to delete shipment:</p><p class="font-bold text-emerald-600 mb-3">' + bookingNumber + '</p><div class="bg-red-50 border-l-4 border-red-500 p-3 rounded"><p class="text-sm text-red-700"><strong>Warning:</strong> This will permanently delete:</p><ul class="text-sm text-red-600 mt-2 ml-4 list-disc"><li>Shipment data from database</li><li>All tracking data</li><li>All container data</li><li>All events and routes</li></ul><p class="text-sm text-red-700 mt-2 font-semibold">This action cannot be undone!</p></div></div>',
                 icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', cancelButtonColor: '#6b7280', confirmButtonText: 'Yes, Delete It', cancelButtonText: 'Cancel', reverseButtons: true, focusCancel: true
-            }).then((result) => {
+            }).then(function(result) {
                 if (result.isConfirmed) {
-                    Swal.fire({ title: 'Deleting...', html: 'Please wait while we delete the shipment data.', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { Swal.showLoading(); } });
+                    Swal.fire({ title: 'Deleting...', html: 'Please wait while we delete the shipment data.', allowOutsideClick: false, allowEscapeKey: false, didOpen: function() { Swal.showLoading(); } });
                     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                    fetch(`/ocean-shipments/${bookingNumber}`, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json', 'Content-Type': 'application/json' } })
-                    .then(response => response.json())
-                    .then(data => {
+                    fetch('/ocean-shipments/' + bookingNumber, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json', 'Content-Type': 'application/json' } })
+                    .then(function(response) { return response.json(); })
+                    .then(function(data) {
                         if (data.status === 'success') {
-                            Swal.fire({ icon: 'success', title: 'Deleted!', text: data.message || 'Shipment has been deleted successfully.', confirmButtonColor: '#059669', timer: 3000, timerProgressBar: true }).then(() => { window.location.reload(); });
+                            Swal.fire({ icon: 'success', title: 'Deleted!', text: data.message || 'Shipment has been deleted successfully.', confirmButtonColor: '#059669', timer: 3000, timerProgressBar: true }).then(function() { window.location.reload(); });
                         } else { throw new Error(data.message || 'Failed to delete shipment'); }
                     })
-                    .catch(error => { console.error('Delete error:', error); Swal.fire({ icon: 'error', title: 'Delete Failed', text: error.message || 'An error occurred while deleting the shipment.', confirmButtonColor: '#059669' }); });
+                    .catch(function(error) { console.error('Delete error:', error); Swal.fire({ icon: 'error', title: 'Delete Failed', text: error.message || 'An error occurred while deleting the shipment.', confirmButtonColor: '#059669' }); });
                 }
             });
         }
