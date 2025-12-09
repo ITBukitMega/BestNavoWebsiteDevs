@@ -74,8 +74,8 @@ class FirstSheetImport implements ToCollection, WithHeadingRow
                     'product_description' => $this->convertToString($row['product_description'] ?? null),
                     'product_quantity' => $this->convertToString($row['product_quantity'] ?? null),
                     'site' => $this->convertToString($row['site'] ?? null),
-                    'promised_eta' => $this->parseDate($row['promised_eta'] ?? null),
                     'promised_etd' => $this->parseDate($row['promised_etd'] ?? null),
+                    'promised_eta' => $this->parseDate($row['promised_eta'] ?? null),
                     'for' => $this->convertToString($row['for'] ?? null),
                 ];
 
