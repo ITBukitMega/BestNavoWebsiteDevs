@@ -1,5 +1,7 @@
 <!-- resources/views/components/sidebar.blade.php -->
 <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white/95 backdrop-blur-xl border-r border-white/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out shadow-2xl">
+    <!-- Snow Effect Container -->
+    <div id="sidebar-snow-container"></div>
     <!-- Sidebar Header -->
     <div class="flex items-center justify-between h-20 px-6 border-b border-gray-200 bg-gradient-to-r from-emerald-700 to-emerald-500">
         <div class="flex items-center space-x-3">
@@ -380,6 +382,38 @@
     .nav-link.bg-gradient-to-r {
         box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
     }
+    /* Snow Effect - Sidebar Only */
+#sidebar-snow-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+    overflow: hidden;
+}
+
+.sidebar-snowflake {
+    position: absolute;
+    top: -10px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.8em;
+    user-select: none;
+    pointer-events: none;
+    animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+    0% {
+        transform: translateY(0vh) translateX(0) rotate(0deg);
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(100vh) translateX(var(--drift)) rotate(360deg);
+        opacity: 0.2;
+    }
+}
 </style>
 
 <!-- SweetAlert2 for Logout Confirmation -->
@@ -529,4 +563,43 @@
             closeSidebar();
         }
     });
+    // ========== SNOW EFFECT - SIDEBAR ONLY ==========
+    (function() {
+        const snowContainer = document.getElementById('sidebar-snow-container');
+        if (!snowContainer) return;
+        
+        function createSidebarSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('sidebar-snowflake');
+            snowflake.innerHTML = '❄';
+            
+            // Random horizontal position within sidebar width (288px = 72 * 4)
+            const startPos = Math.random() * 288;
+            snowflake.style.left = startPos + 'px';
+            
+            // Random size
+            const size = Math.random() * 0.4 + 0.6;
+            snowflake.style.fontSize = size + 'em';
+            
+            // Random animation duration
+            const duration = Math.random() * 8 + 8;
+            snowflake.style.animationDuration = duration + 's';
+            
+            // Random horizontal drift
+            const drift = (Math.random() - 0.5) * 50;
+            snowflake.style.setProperty('--drift', drift + 'px');
+            
+            snowContainer.appendChild(snowflake);
+            
+            // Remove after animation
+            setTimeout(() => {
+                if (snowflake.parentNode) {
+                    snowflake.remove();
+                }
+            }, duration * 1000);
+        }
+        
+        // Create snowflakes continuously
+        setInterval(createSidebarSnowflake, 400);
+    })();
 </script>
