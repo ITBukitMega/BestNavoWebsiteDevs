@@ -642,162 +642,204 @@
             });
         });
         
-        // Export to Excel function with styling
-        function exportToExcel() {
-            // Show a loading notification
-            const loadingToast = Swal.fire({
-                title: 'Exporting data...',
-                html: 'Please wait while your Excel file is being generated',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                },
+        // Export to Excel function with proper date formatting for IODP
+function exportToExcel() {
+    const loadingToast = Swal.fire({
+        title: 'Exporting data...',
+        html: 'Please wait while your Excel file is being generated',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+        showConfirmButton: false,
+        background: 'rgba(255, 255, 255, 0.98)',
+    });
+    
+    setTimeout(() => {
+        try {
+            const headers = [
+                'Booking Number', 'PO Date', 'PO Number', 'Supplier Name', 
+                'Ocean Line', 'Lot Month', 'Lot Intake', 'Grade',
+                'Product Description', 'Product Quantity', 'Site',
+                'Promised ETD', 'Promised ETA', 'For', 'ATD', 'ATA'
+            ];
+            
+            // Helper function to parse date from "28 Dec 2025" format to Excel date
+            function parseDate(dateStr) {
+                if (!dateStr || dateStr === '-') return null;
+                try {
+                    const months = {
+                        'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
+                        'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
+                    };
+                    const parts = dateStr.trim().split(' ');
+                    if (parts.length === 3) {
+                        const day = parseInt(parts[0]);
+                        const month = months[parts[1]];
+                        const year = parseInt(parts[2]);
+                        const date = new Date(year, month, day);
+                        // Convert to Excel serial date (days since 1899-12-30)
+                        return (date - new Date(1899, 11, 30)) / (24 * 60 * 60 * 1000);
+                    }
+                } catch (e) {
+                    console.error('Error parsing date:', dateStr, e);
+                }
+                return null;
+            }
+            
+            const table = document.getElementById('exportTable');
+            const rows = table.querySelectorAll('tbody tr');
+            const data = [];
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const rowData = [];
+                cells.forEach((cell, index) => {
+                    const text = cell.textContent.trim();
+                    // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), ATA(15)
+                    if ([1, 11, 12, 14, 15].includes(index)) {
+                        const excelDate = parseDate(text);
+                        rowData.push(excelDate !== null ? excelDate : text);
+                    } else {
+                        rowData.push(text);
+                    }
+                });
+                if (rowData.length > 0) {
+                    data.push(rowData);
+                }
+            });
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+            
+            const colWidths = [
+                { wch: 18 },  // Booking Number
+                { wch: 12 },  // PO Date
+                { wch: 14 },  // PO Number
+                { wch: 25 },  // Supplier Name
+                { wch: 18 },  // Ocean Line
+                { wch: 12 },  // Lot Month
+                { wch: 12 },  // Lot Intake
+                { wch: 10 },  // Grade
+                { wch: 30 },  // Product Description
+                { wch: 16 },  // Product Quantity
+                { wch: 10 },  // Site
+                { wch: 14 },  // Promised ETD
+                { wch: 14 },  // Promised ETA
+                { wch: 12 },  // For
+                { wch: 12 },  // ATD
+                { wch: 12 },  // ATA
+            ];
+            ws['!cols'] = colWidths;
+            
+            // Style for header row
+            const headerStyle = {
+                font: { bold: true, color: { rgb: "FFFFFF" }, sz: 11 },
+                fill: { fgColor: { rgb: "059669" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border: {
+                    top: { style: "thin", color: { rgb: "000000" } },
+                    bottom: { style: "thin", color: { rgb: "000000" } },
+                    left: { style: "thin", color: { rgb: "000000" } },
+                    right: { style: "thin", color: { rgb: "000000" } }
+                }
+            };
+            
+            // Style for data cells
+            const cellStyle = {
+                font: { sz: 10 },
+                alignment: { vertical: "center", wrapText: true },
+                border: {
+                    top: { style: "thin", color: { rgb: "D1D5DB" } },
+                    bottom: { style: "thin", color: { rgb: "D1D5DB" } },
+                    left: { style: "thin", color: { rgb: "D1D5DB" } },
+                    right: { style: "thin", color: { rgb: "D1D5DB" } }
+                }
+            };
+            
+            // Style for date cells - format "28 Dec 2025"
+            const dateStyle = {
+                ...cellStyle,
+                numFmt: 'dd mmm yyyy'
+            };
+            
+            // Style for alternating rows
+            const cellStyleAlt = {
+                ...cellStyle,
+                fill: { fgColor: { rgb: "F9FAFB" } }
+            };
+            
+            const dateStyleAlt = {
+                ...dateStyle,
+                fill: { fgColor: { rgb: "F9FAFB" } }
+            };
+            
+            // Apply styles to cells
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            
+            for (let R = range.s.r; R <= range.e.r; R++) {
+                for (let C = range.s.c; C <= range.e.c; C++) {
+                    const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                    if (!ws[cellAddress]) continue;
+                    
+                    if (R === 0) {
+                        // Header row
+                        ws[cellAddress].s = headerStyle;
+                    } else {
+                        // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), ATA(15)
+                        const isDateColumn = [1, 11, 12, 14, 15].includes(C);
+                        const isAltRow = R % 2 === 0;
+                        
+                        if (isDateColumn) {
+                            ws[cellAddress].s = isAltRow ? dateStyleAlt : dateStyle;
+                            // Ensure cell type is number for dates
+                            if (typeof ws[cellAddress].v === 'number') {
+                                ws[cellAddress].t = 'n';
+                            }
+                        } else {
+                            ws[cellAddress].s = isAltRow ? cellStyleAlt : cellStyle;
+                        }
+                    }
+                }
+            }
+            
+            ws['!rows'] = [{ hpt: 30 }];
+            
+            XLSX.utils.book_append_sheet(wb, ws, "IODP Report");
+            
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const fileName = `IODP_Report_${dateStr}.xlsx`;
+            
+            XLSX.writeFile(wb, fileName);
+            
+            loadingToast.close();
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Export Successful',
+                text: 'Your Excel file has been generated successfully.',
+                timer: 3000,
+                timerProgressBar: true,
                 showConfirmButton: false,
                 background: 'rgba(255, 255, 255, 0.98)',
             });
+        } catch (error) {
+            loadingToast.close();
             
-            setTimeout(() => {
-                try {
-                    // Define headers
-                    const headers = [
-                        'Booking Number', 'PO Date', 'PO Number', 'Supplier Name', 
-                        'Ocean Line', 'Lot Month', 'Lot Intake', 'Grade',
-                        'Product Description', 'Product Quantity', 'Site',
-                        'Promised ETD', 'Promised ETA', 'For', 'ATD', 'ATA'
-                    ];
-                    
-                    // Get data from hidden table
-                    const table = document.getElementById('exportTable');
-                    const rows = table.querySelectorAll('tbody tr');
-                    const data = [];
-                    
-                    rows.forEach(row => {
-                        const cells = row.querySelectorAll('td');
-                        const rowData = [];
-                        cells.forEach(cell => {
-                            rowData.push(cell.textContent.trim());
-                        });
-                        if (rowData.length > 0) {
-                            data.push(rowData);
-                        }
-                    });
-                    
-                    // Create workbook and worksheet
-                    const wb = XLSX.utils.book_new();
-                    const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
-                    
-                    // Define column widths
-                    const colWidths = [
-                        { wch: 18 },  // Booking Number
-                        { wch: 12 },  // PO Date
-                        { wch: 14 },  // PO Number
-                        { wch: 25 },  // Supplier Name
-                        { wch: 18 },  // Ocean Line
-                        { wch: 12 },  // Lot Month
-                        { wch: 12 },  // Lot Intake
-                        { wch: 10 },  // Grade
-                        { wch: 30 },  // Product Description
-                        { wch: 16 },  // Product Quantity
-                        { wch: 10 },  // Site
-                        { wch: 14 },  // Promised ETD
-                        { wch: 14 },  // Promised ETA
-                        { wch: 12 },  // For
-                        { wch: 12 },  // ATD
-                        { wch: 12 },  // ATA
-                    ];
-                    ws['!cols'] = colWidths;
-                    
-                    // Style for header row
-                    const headerStyle = {
-                        font: { bold: true, color: { rgb: "FFFFFF" }, sz: 11 },
-                        fill: { fgColor: { rgb: "059669" } },
-                        alignment: { horizontal: "center", vertical: "center", wrapText: true },
-                        border: {
-                            top: { style: "thin", color: { rgb: "000000" } },
-                            bottom: { style: "thin", color: { rgb: "000000" } },
-                            left: { style: "thin", color: { rgb: "000000" } },
-                            right: { style: "thin", color: { rgb: "000000" } }
-                        }
-                    };
-                    
-                    // Style for data cells
-                    const cellStyle = {
-                        font: { sz: 10 },
-                        alignment: { vertical: "center", wrapText: true },
-                        border: {
-                            top: { style: "thin", color: { rgb: "D1D5DB" } },
-                            bottom: { style: "thin", color: { rgb: "D1D5DB" } },
-                            left: { style: "thin", color: { rgb: "D1D5DB" } },
-                            right: { style: "thin", color: { rgb: "D1D5DB" } }
-                        }
-                    };
-                    
-                    // Style for alternating rows
-                    const cellStyleAlt = {
-                        ...cellStyle,
-                        fill: { fgColor: { rgb: "F9FAFB" } }
-                    };
-                    
-                    // Apply styles to cells
-                    const range = XLSX.utils.decode_range(ws['!ref']);
-                    
-                    for (let R = range.s.r; R <= range.e.r; R++) {
-                        for (let C = range.s.c; C <= range.e.c; C++) {
-                            const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-                            if (!ws[cellAddress]) continue;
-                            
-                            if (R === 0) {
-                                // Header row
-                                ws[cellAddress].s = headerStyle;
-                            } else {
-                                // Data rows with alternating colors
-                                ws[cellAddress].s = R % 2 === 0 ? cellStyleAlt : cellStyle;
-                            }
-                        }
-                    }
-                    
-                    // Set row height for header
-                    ws['!rows'] = [{ hpt: 30 }];
-                    
-                    // Add worksheet to workbook
-                    XLSX.utils.book_append_sheet(wb, ws, "IODP Report");
-                    
-                    // Generate filename with current date
-                    const now = new Date();
-                    const dateStr = now.toISOString().split('T')[0];
-                    const fileName = `IODP_Report_${dateStr}.xlsx`;
-                    
-                    XLSX.writeFile(wb, fileName);
-                    
-                    loadingToast.close();
-                    
-                    // Show success message
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Export Successful',
-                        text: 'Your Excel file has been generated successfully.',
-                        timer: 3000,
-                        timerProgressBar: true,
-                        showConfirmButton: false,
-                        background: 'rgba(255, 255, 255, 0.98)',
-                    });
-                } catch (error) {
-                    loadingToast.close();
-                    
-                    // Show error message
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Export Failed',
-                        text: 'There was a problem generating your Excel file. Please try again.',
-                        confirmButtonColor: '#10b981',
-                        background: 'rgba(255, 255, 255, 0.98)',
-                    });
-                    
-                    console.error('Export error:', error);
-                }
-            }, 300);
+            Swal.fire({
+                icon: 'error',
+                title: 'Export Failed',
+                text: 'There was a problem generating your Excel file. Please try again.',
+                confirmButtonColor: '#10b981',
+                background: 'rgba(255, 255, 255, 0.98)',
+            });
+            
+            console.error('Export error:', error);
         }
+    }, 300);
+}
     </script>
 </body>
 

@@ -39,7 +39,9 @@ class ReportsController extends Controller
             )
             ->selectRaw('
                 MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
-                MAX(CASE WHEN pod.route_type = ? THEN pod.date END) as pod_date
+                MAX(CASE WHEN pod.route_type = ? THEN 
+                    COALESCE(pod.date, pod.predictive_eta) 
+                END) as pod_date
             ', ['pol', 'pod'])
             ->leftJoin('API_Route as pol', function($join) use ($tableName) {
                 $join->on("{$tableName}.booking_number", '=', 'pol.blnumber')
@@ -122,7 +124,9 @@ class ReportsController extends Controller
             )
             ->selectRaw('
                 MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
-                MAX(CASE WHEN pod.route_type = ? THEN pod.date END) as pod_date
+                MAX(CASE WHEN pod.route_type = ? THEN 
+                    COALESCE(pod.date, pod.predictive_eta) 
+                END) as pod_date
             ', ['pol', 'pod'])
             ->leftJoin('API_Route as pol', function($join) use ($tableName) {
                 $join->on("{$tableName}.booking_number", '=', 'pol.blnumber')
