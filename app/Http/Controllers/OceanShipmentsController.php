@@ -41,7 +41,8 @@ class OceanShipmentsController extends Controller
                     "{$tableName}.ata",
                     "{$tableName}.atd",
                     "{$tableName}.created_at",
-                    'MstTracking.status as tracking_status'
+                    'MstTracking.status as tracking_status',
+                    "{$tableName}.status_BM as status_bm"
                 )
                 ->selectRaw('
                     MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
@@ -102,7 +103,8 @@ class OceanShipmentsController extends Controller
                 "{$tableName}.ata",
                 "{$tableName}.atd",
                 "{$tableName}.created_at",
-                'MstTracking.status'
+                'MstTracking.status',
+                "{$tableName}.status_BM"
             );
 
             // Pagination 50 per page
@@ -414,6 +416,76 @@ class OceanShipmentsController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Mark selected shipments as completed (Delivered)
+     * Updates status_BM field in Xls_OceanShipment table
+     */
+    public function markAsCompleted(Request $request)
+{
+    // Tambahkan header JSON di awal
+    header('Content-Type: application/json');
+    
+    try {
+        $request->validate([
+            'booking_numbers' => 'required|array|min:1',
+            'booking_numbers.*' => 'required|string'
+        ]);
+
+        DB::beginTransaction();
+
+        $bookingNumbers = $request->booking_numbers;
+        $updatedCount = 0;
+        $failedBookings = [];
+
+        foreach ($bookingNumbers as $bookingNumber) {
+            $updated = Xls_OceanShipmentFix::where('booking_number', $bookingNumber)
+                ->update([
+                    'status_BM' => 'Delivered',
+                    'updated_at' => Carbon::now('Asia/Jakarta')
+                ]);
+
+            if ($updated) {
+                $updatedCount++;
+                
+                LogModel::create([
+                    'EmpID' => session('EmpID'),
+                    'EmpName' => session('EmpName'),
+                    'Action' => 'Mark as Completed',
+                    'BookingNumber' => $bookingNumber,
+                    'CreatedAt' => Carbon::now('Asia/Jakarta')
+                ]);
+            } else {
+                $failedBookings[] = $bookingNumber;
+            }
+        }
+
+        DB::commit();
+
+        // Return JSON response
+        return response()->json([
+            'status' => 'success',
+            'message' => $updatedCount . ' shipment(s) marked as completed successfully',
+            'updated_count' => $updatedCount
+        ], 200);
+
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        DB::rollBack();
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Validation failed',
+            'errors' => $e->errors()
+        ], 422);
+        
+    } catch (\Exception $e) {
+        DB::rollBack();
+        LogFacade::error("Error marking shipments as completed: " . $e->getMessage());
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Failed to mark shipments as completed: ' . $e->getMessage()
+        ], 500);
+    }
+}
 
     /**
      * Delete a shipment and all its related data

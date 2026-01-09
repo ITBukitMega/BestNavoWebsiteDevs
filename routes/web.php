@@ -76,6 +76,8 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
 
     // Ocean Shipments Routes
     Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
+    Route::post('/ocean-shipments/mark-completed', [OceanShipmentsController::class, 'markAsCompleted'])
+    ->name('ocean-shipments.mark-completed');
     Route::post('/ocean-shipments/search', [OceanShipmentsController::class, 'search'])->name('ocean-shipments.search');
     Route::delete('/ocean-shipments/{bookingNumber}', [OceanShipmentsController::class, 'delete'])->name('ocean-shipments.delete');
 

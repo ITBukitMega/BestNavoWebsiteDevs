@@ -23,6 +23,7 @@
                         'bounce-gentle': 'bounceGentle 2s infinite',
                         'slide-down': 'slideDown 0.3s ease-out',
                         'scale-up': 'scaleUp 0.2s ease-out',
+                        'pulse-scale': 'pulseScale 2s ease-in-out infinite',
                     }
                 }
             }
@@ -34,11 +35,13 @@
         @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes scaleUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
         @keyframes bounceGentle { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } 60% { transform: translateY(-2px); } }
+        @keyframes pulseScale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
         .glass-effect { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
         .card-shadow { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
         .bg-pattern { background-image: radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.02) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(5, 150, 105, 0.02) 0%, transparent 50%), radial-gradient(circle at 50% 50%, rgba(4, 120, 87, 0.02) 0%, transparent 50%); }
         .table-row { transition: all 0.2s ease; }
         .table-row:hover { background-color: rgba(16, 185, 129, 0.04); }
+        .table-row.selected { background-color: rgba(16, 185, 129, 0.08); }
         .booking-link { cursor: pointer; transition: all 0.2s ease; color: #059669; display: flex; align-items: center; gap: 6px; }
         .booking-link:hover { color: #047857; font-weight: 600; text-decoration: underline; text-decoration-color: #047857; }
         .dropdown-toggle { transition: all 0.2s ease; cursor: pointer; }
@@ -104,6 +107,7 @@
         .compact-table th { padding: 0.65rem 0.5rem; text-align: left; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: #6b7280; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
         .compact-table td { padding: 0.5rem 0.5rem; white-space: nowrap; border-bottom: 1px solid #f3f4f6; color: #374151; }
         .compact-table tbody tr:hover { background-color: rgba(16, 185, 129, 0.03); }
+        .compact-table .col-checkbox { width: 40px; padding-right: 0; }
         .compact-table .col-booking { min-width: 130px; }
         .compact-table .col-date { min-width: 85px; }
         .compact-table .col-number { min-width: 80px; }
@@ -120,6 +124,36 @@
         .compact-table .col-atd { min-width: 85px; }
         .compact-table .col-ata { min-width: 85px; }
         .compact-table .col-actions { min-width: 80px; }
+        
+        /* Checkbox Styling */
+        .custom-checkbox { width: 18px; height: 18px; cursor: pointer; border: 2px solid #d1d5db; border-radius: 4px; transition: all 0.2s ease; appearance: none; -webkit-appearance: none; -moz-appearance: none; background-color: white; position: relative; }
+        .custom-checkbox:hover { border-color: #10b981; transform: scale(1.1); }
+        .custom-checkbox:checked { background-color: #10b981; border-color: #10b981; }
+        .custom-checkbox:checked::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 12px; font-weight: bold; }
+        .custom-checkbox:focus { outline: none; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        
+        /* Mark as Completed Button */
+        .mark-completed-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3); }
+        .mark-completed-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); background: linear-gradient(135deg, #059669, #047857); }
+        .mark-completed-btn:active { transform: translateY(0); }
+        .mark-completed-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .mark-completed-btn .badge { background-color: rgba(255, 255, 255, 0.3); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; min-width: 20px; text-align: center; }
+        
+        /* Selection Info Bar */
+        .selection-info-bar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 16px 24px; border-radius: 16px; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 16px; z-index: 100; transition: all 0.3s ease; }
+        .selection-info-bar.show { transform: translateX(-50%) translateY(0); }
+        .selection-info-bar .count { font-size: 1.5rem; font-weight: 800; }
+        .selection-info-bar .actions { display: flex; gap: 12px; }
+        .selection-info-bar button { padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; transition: all 0.2s ease; border: none; cursor: pointer; }
+        .selection-info-bar .btn-complete { background-color: white; color: #059669; }
+        .selection-info-bar .btn-complete:hover { background-color: #f0fdfa; transform: scale(1.05); }
+        .selection-info-bar .btn-cancel { background-color: rgba(255, 255, 255, 0.2); color: white; }
+        .selection-info-bar .btn-cancel:hover { background-color: rgba(255, 255, 255, 0.3); }
+        
+        /* Status BM Badge */
+        .status-bm-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; margin-left: 6px; }
+        .status-bm-delivered { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .status-bm-delivered svg { width: 12px; height: 12px; }
         
         /* Pagination Styling */
         .pagination { display: flex; list-style: none; padding: 0; margin: 0; gap: 0.25rem; }
@@ -192,6 +226,17 @@
                 <div class="px-6 py-3 border-b border-gray-200 bg-gray-50">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div class="flex items-center flex-wrap gap-2">
+                            <!-- Mark as Completed Button -->
+                            <button onclick="showMarkCompletedConfirmation()" class="mark-completed-btn" id="markCompletedBtn" disabled>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Mark as Completed</span>
+                                <span class="badge" id="selectedCountBadge">0</span>
+                            </button>
+                            
+                            <!-- Status Filters -->
+                            <div class="w-px h-8 bg-gray-300 mx-2"></div>
                             <button onclick="filterByStatus('ALL')" class="status-filter-btn status-all {{ !request('status') || request('status') == 'ALL' ? 'active' : '' }}" id="filter-ALL"><span>All</span><span class="status-badge">{{ $statusCounts['ALL'] ?? 0 }}</span></button>
                             <button onclick="filterByStatus('IN_TRANSIT')" class="status-filter-btn status-in_transit {{ request('status') == 'IN_TRANSIT' ? 'active' : '' }}" id="filter-IN_TRANSIT"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg><span>Active</span><span class="status-badge">{{ $statusCounts['IN_TRANSIT'] ?? 0 }}</span></button>
                             <button onclick="filterByStatus('DELIVERED')" class="status-filter-btn status-delivered {{ request('status') == 'DELIVERED' ? 'active' : '' }}" id="filter-DELIVERED"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span>Completed</span><span class="status-badge">{{ $statusCounts['DELIVERED'] ?? 0 }}</span></button>
@@ -222,6 +267,9 @@
                         <table class="compact-table" id="shipmentsTable">
                             <thead>
                                 <tr>
+                                    <th class="col-checkbox">
+                                        <input type="checkbox" class="custom-checkbox" id="selectAll" onchange="toggleSelectAll()" title="Select All">
+                                    </th>
                                     <th class="col-booking">Booking Number</th>
                                     <th class="col-date">PO Date</th>
                                     <th class="col-number">PO Number</th>
@@ -244,10 +292,27 @@
                             <tbody id="shipmentsTableBody">
                                 @if(isset($oceanShipments) && $oceanShipments->count() > 0)
                                     @foreach($oceanShipments as $shipment)
-                                    <tr class="table-row">
+                                    <tr class="table-row" data-booking="{{ $shipment->booking_number }}">
+                                        <td class="col-checkbox">
+                                            <input type="checkbox" 
+                                                class="custom-checkbox shipment-checkbox" 
+                                                value="{{ $shipment->booking_number }}" 
+                                                onchange="updateSelection()"
+                                                {{ $shipment->status_bm === 'Delivered' ? 'disabled' : '' }}>
+                                        </td>
                                         <td class="col-booking">
                                             <div class="flex items-center space-x-2">
-                                                <div class="booking-link font-semibold" onclick="goToTracking('{{ $shipment->booking_number }}')"><span>{{ $shipment->booking_number ?? 'N/A' }}</span></div>
+                                                <div class="booking-link font-semibold" onclick="goToTracking('{{ $shipment->booking_number }}')">
+                                                    <span>{{ $shipment->booking_number ?? 'N/A' }}</span>
+                                                </div>
+                                                @if($shipment->status_bm === 'Delivered')
+                                                <span class="status-bm-badge status-bm-delivered">
+                                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                    Completed
+                                                </span>
+                                                @endif
                                                 <div class="flex items-center space-x-1">
                                                     <svg class="w-3.5 h-3.5 dropdown-toggle text-emerald-600 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24" onclick="toggleContainerSection('{{ $shipment->booking_number }}')"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                                                     <span id="container-count-{{ $shipment->booking_number }}" class="container-count hidden">0</span>
@@ -282,7 +347,7 @@
                                         </td>
                                     </tr>
                                     <tr id="container-section-{{ $shipment->booking_number }}" class="container-section hidden">
-                                        <td colspan="17" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
+                                        <td colspan="18" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
                                             <div class="px-4 py-3">
                                                 <div class="flex items-center space-x-2 mb-2">
                                                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -294,7 +359,7 @@
                                     </tr>
                                     @endforeach
                                 @else
-                                    <tr><td colspan="17" class="px-6 py-10 text-center">
+                                    <tr><td colspan="18" class="px-6 py-10 text-center">
                                         <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
                                         @if(request('search'))
                                         <h3 class="text-lg font-semibold text-gray-900 mb-1">No Results Found</h3>
@@ -333,10 +398,31 @@
         </main>
     </div>
 
+    <!-- Selection Info Bar (Floating) -->
+    <div class="selection-info-bar" id="selectionInfoBar">
+        <div class="count" id="selectionCount">0</div>
+        <div class="text-sm">
+            <div class="font-bold">Shipments Selected</div>
+            <div class="opacity-90">Ready to mark as completed</div>
+        </div>
+        <div class="actions">
+            <button class="btn-complete" onclick="showMarkCompletedConfirmation()">
+                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                Mark Completed
+            </button>
+            <button class="btn-cancel" onclick="clearSelection()">
+                Cancel
+            </button>
+        </div>
+    </div>
+
     <script>
         let allShipments = @json($oceanShipments->items() ?? []);
         let containerCache = {};
         let openDropdowns = new Set();
+        let selectedBookings = new Set();
 
         // Search functionality
         document.addEventListener('DOMContentLoaded', function() {
@@ -358,7 +444,6 @@
                 searchClear.addEventListener('click', function() {
                     searchInput.value = '';
                     searchClear.classList.remove('show');
-                    // Redirect without search param
                     const url = new URL(window.location.href);
                     url.searchParams.delete('search');
                     url.searchParams.delete('page');
@@ -367,13 +452,11 @@
                 
                 // Keyboard shortcuts
                 document.addEventListener('keydown', function(e) {
-                    // Ctrl+K or Cmd+K to focus search
                     if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
                         e.preventDefault();
                         searchInput.focus();
                         searchInput.select();
                     }
-                    // Escape to clear
                     if (e.key === 'Escape' && document.activeElement === searchInput) {
                         searchInput.value = '';
                         searchClear.classList.remove('show');
@@ -394,6 +477,184 @@
             // Success notification
             setTimeout(function() { showNotification('Ocean Shipments loaded successfully', 'success'); }, 500);
         });
+
+        // Selection Management
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.shipment-checkbox:not(:disabled)');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll.checked;
+                const bookingNumber = checkbox.value;
+                const row = checkbox.closest('tr');
+                
+                if (selectAll.checked) {
+                    selectedBookings.add(bookingNumber);
+                    row.classList.add('selected');
+                } else {
+                    selectedBookings.delete(bookingNumber);
+                    row.classList.remove('selected');
+                }
+            });
+            
+            updateSelection();
+        }
+
+        function updateSelection() {
+            const checkboxes = document.querySelectorAll('.shipment-checkbox:checked:not(:disabled)');
+            const selectAll = document.getElementById('selectAll');
+            const allCheckboxes = document.querySelectorAll('.shipment-checkbox:not(:disabled)');
+            
+            // Update selectedBookings Set
+            selectedBookings.clear();
+            checkboxes.forEach(checkbox => {
+                selectedBookings.add(checkbox.value);
+                checkbox.closest('tr').classList.add('selected');
+            });
+            
+            // Remove selected class from unchecked rows
+            document.querySelectorAll('.shipment-checkbox:not(:checked)').forEach(checkbox => {
+                checkbox.closest('tr').classList.remove('selected');
+            });
+            
+            // Update select all checkbox
+            selectAll.checked = allCheckboxes.length > 0 && checkboxes.length === allCheckboxes.length;
+            selectAll.indeterminate = checkboxes.length > 0 && checkboxes.length < allCheckboxes.length;
+            
+            // Update UI
+            const count = selectedBookings.size;
+            const markCompletedBtn = document.getElementById('markCompletedBtn');
+            const selectedCountBadge = document.getElementById('selectedCountBadge');
+            const selectionInfoBar = document.getElementById('selectionInfoBar');
+            const selectionCount = document.getElementById('selectionCount');
+            
+            selectedCountBadge.textContent = count;
+            selectionCount.textContent = count;
+            
+            if (count > 0) {
+                markCompletedBtn.disabled = false;
+                selectionInfoBar.classList.add('show');
+            } else {
+                markCompletedBtn.disabled = true;
+                selectionInfoBar.classList.remove('show');
+            }
+        }
+
+        function clearSelection() {
+            const checkboxes = document.querySelectorAll('.shipment-checkbox');
+            const selectAll = document.getElementById('selectAll');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+                checkbox.closest('tr').classList.remove('selected');
+            });
+            
+            selectAll.checked = false;
+            selectAll.indeterminate = false;
+            selectedBookings.clear();
+            updateSelection();
+        }
+
+        function showMarkCompletedConfirmation() {
+            if (selectedBookings.size === 0) {
+                showNotification('Please select at least one shipment', 'warning');
+                return;
+            }
+            
+            const bookingList = Array.from(selectedBookings).join(', ');
+            
+            Swal.fire({
+                title: 'Mark as Completed?',
+                html: `
+                    <div class="text-left">
+                        <p class="mb-3 text-gray-700">You are about to mark <strong class="text-emerald-600">${selectedBookings.size} shipment(s)</strong> as completed:</p>
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4 max-h-40 overflow-y-auto">
+                            <p class="text-sm font-mono text-gray-600">${bookingList}</p>
+                        </div>
+                        <div class="bg-emerald-50 border-l-4 border-emerald-500 p-3 rounded">
+                            <p class="text-sm text-emerald-700 mb-2"><strong>This action will:</strong></p>
+                            <ul class="text-sm text-emerald-600 ml-4 list-disc space-y-1">
+                                <li>Update status_BM to "Delivered" in Ocean Shipments table</li>
+                                <li>Mark shipments as completed in the system</li>
+                                <li>Log this action for audit purposes</li>
+                                <li>Can be reset by setting status_BM to NULL</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: '<svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Yes, Mark as Completed',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+                focusCancel: true,
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl',
+                    confirmButton: 'rounded-xl font-bold px-6 py-3',
+                    cancelButton: 'rounded-xl font-bold px-6 py-3'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    markAsCompleted();
+                }
+            });
+        }
+
+        async function markAsCompleted() {
+            Swal.fire({
+                title: 'Processing...',
+                html: 'Marking shipments as completed, please wait...',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const bookingNumbers = Array.from(selectedBookings);
+            
+            try {
+                const response = await fetch('/ocean-shipments/mark-completed', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        booking_numbers: bookingNumbers
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success' || data.status === 'partial') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        html: `<p class="text-gray-700">${data.message}</p>`,
+                        confirmButtonColor: '#10b981',
+                        timer: 3000,
+                        timerProgressBar: true
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    throw new Error(data.message || 'Failed to mark shipments as completed');
+                }
+            } catch (error) {
+                console.error('Mark completed error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: error.message || 'An error occurred while marking shipments as completed',
+                    confirmButtonColor: '#10b981'
+                });
+            }
+        }
 
         function goToTracking(bookingNumber) {
             if (!bookingNumber) return;
@@ -511,8 +772,20 @@
             } catch (error) { console.error('Error loading container count:', error); }
         }
 
-        document.addEventListener('keydown', function(event) { if (event.key === 'Escape') { closeAllContainerSections(); } });
-        document.addEventListener('click', function(event) { if (!event.target.closest('.container-section') && !event.target.closest('[onclick*="toggleContainerSection"]')) { closeAllContainerSections(); } });
+        document.addEventListener('keydown', function(event) { 
+            if (event.key === 'Escape') { 
+                closeAllContainerSections();
+                if (selectedBookings.size > 0) {
+                    clearSelection();
+                }
+            } 
+        });
+        
+        document.addEventListener('click', function(event) { 
+            if (!event.target.closest('.container-section') && !event.target.closest('[onclick*="toggleContainerSection"]')) { 
+                closeAllContainerSections(); 
+            } 
+        });
 
         function deleteShipment(bookingNumber) {
             Swal.fire({

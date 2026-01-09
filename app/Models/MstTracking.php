@@ -9,5 +9,5 @@ class MstTracking extends Model
     public $table = "MstTracking";
     protected $primaryKey = 'id';
     public $timestamps = false;
-    protected $fillable = ['blnumber', 'type', 'sealine', 'sealine_name', 'status', 'syncTime'];
+    protected $fillable = ['blnumber', 'type', 'sealine', 'sealine_name', 'status', 'status_BM', 'syncTime'];
 }

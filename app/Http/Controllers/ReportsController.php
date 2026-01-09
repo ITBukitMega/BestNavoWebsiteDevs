@@ -12,7 +12,6 @@ class ReportsController extends Controller
 {
     /**
      * Display the IODP report page
-     * Shows shipments where sppbdate is NULL and tracking status != DELIVERED
      */
     public function iodp(Request $request)
     {
@@ -51,9 +50,18 @@ class ReportsController extends Controller
                 $join->on("{$tableName}.booking_number", '=', 'pod.blnumber')
                      ->where('pod.route_type', '=', 'pod');
             })
-            ->join('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber')
+            ->leftJoin('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber')
+            // PRIORITY 1: status_BM must be NULL
+            ->whereNull("{$tableName}.status_BM")
+            // PRIORITY 2: sppbdate must be NULL
             ->whereNull("{$tableName}.sppbdate")
-            ->where('MstTracking.status', '!=', 'DELIVERED')
+            // PRIORITY 3: MR_Date must be NULL
+            ->whereNull("{$tableName}.MR_Date")
+            // PRIORITY 4: MstTracking status check
+            ->where(function($q) {
+                $q->where('MstTracking.status', '!=', 'DELIVERED')
+                  ->orWhereNull('MstTracking.status');
+            })
             ->groupBy(
                 "{$tableName}.id",
                 "{$tableName}.booking_number",
@@ -72,7 +80,8 @@ class ReportsController extends Controller
                 "{$tableName}.for",
                 "{$tableName}.ata",
                 "{$tableName}.atd"
-            );
+            )
+            ->orderBy("{$tableName}.po_date", 'desc');
         
         // Get all data for export
         $allShipments = $query->get();

@@ -30,6 +30,8 @@ class Xls_OceanShipmentFix extends Model
         'ata',
         'atd',
         'sppbdate',
+        'MR_Date',
+        'status_BM',
         'team_names',
         'created_at',
         'updated_at'

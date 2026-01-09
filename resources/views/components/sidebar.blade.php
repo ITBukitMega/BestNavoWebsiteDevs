@@ -143,8 +143,8 @@
                            : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
                             <div class="w-4 h-4 {{ request()->routeIs('ocean-shipments') ? 'text-emerald-600' : 'text-gray-400' }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                            </svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                </svg>
                             </div>
                             <span>Ocean Shipments</span>
                         </a>
@@ -259,8 +259,8 @@
                     ? 'text-white' 
                     : 'text-gray-400 group-hover:text-emerald-600' }}">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                     </div>
                     <span>Settings</span>
@@ -284,6 +284,17 @@
             </svg>
             <span>Logout</span>
         </button>
+        <!-- Version Info -->
+        <div class="mt-6 text-center text-xs text-gray-400 select-none">
+            <div class="flex items-center justify-center space-x-2">
+                <span class="font-semibold tracking-wide text-gray-500">BEST</span>
+                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">
+                    v1.1
+                </span>
+            </div>
+            <p class="mt-1 text-[10px]">© {{ date('Y') }} BukitMega</p>
+        </div>
+
     </div>
 
 </div>
@@ -341,9 +352,12 @@
     }
 
     @keyframes pulse-glow {
-        0%, 100% {
+
+        0%,
+        100% {
             box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
         }
+
         50% {
             box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
         }
@@ -357,6 +371,7 @@
         from {
             transform: translateX(-100%);
         }
+
         to {
             transform: translateX(0);
         }
@@ -366,6 +381,7 @@
         from {
             opacity: 0;
         }
+
         to {
             opacity: 1;
         }
@@ -382,38 +398,40 @@
     .nav-link.bg-gradient-to-r {
         box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
     }
+
     /* Snow Effect - Sidebar Only */
-#sidebar-snow-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 10;
-    overflow: hidden;
-}
-
-.sidebar-snowflake {
-    position: absolute;
-    top: -10px;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.8em;
-    user-select: none;
-    pointer-events: none;
-    animation: snowfall linear infinite;
-}
-
-@keyframes snowfall {
-    0% {
-        transform: translateY(0vh) translateX(0) rotate(0deg);
-        opacity: 0.8;
+    #sidebar-snow-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 10;
+        overflow: hidden;
     }
-    100% {
-        transform: translateY(100vh) translateX(var(--drift)) rotate(360deg);
-        opacity: 0.2;
+
+    .sidebar-snowflake {
+        position: absolute;
+        top: -10px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.8em;
+        user-select: none;
+        pointer-events: none;
+        animation: snowfall linear infinite;
     }
-}
+
+    @keyframes snowfall {
+        0% {
+            transform: translateY(0vh) translateX(0) rotate(0deg);
+            opacity: 0.8;
+        }
+
+        100% {
+            transform: translateY(100vh) translateX(var(--drift)) rotate(360deg);
+            opacity: 0.2;
+        }
+    }
 </style>
 
 <!-- SweetAlert2 for Logout Confirmation -->
@@ -475,7 +493,7 @@
     // Auto-expand submenu based on current route
     document.addEventListener('DOMContentLoaded', function() {
         const currentRoute = window.location.href;
-        
+
         // Auto-expand and set arrow for Add Shipments
         if (currentRoute.includes('ocean-shipments/combined')) {
             const arrow = document.getElementById('add-shipments-arrow');
@@ -483,12 +501,12 @@
                 arrow.style.transform = 'rotate(90deg)';
             }
         }
-        
+
         // Auto-expand and set arrow for Shipments
         if (currentRoute.includes('ocean-shipments') && !currentRoute.includes('combined')) {
             const submenu = document.getElementById('shipments-submenu');
             const arrow = document.getElementById('shipments-arrow');
-            
+
             if (submenu && submenu.classList.contains('hidden')) {
                 submenu.classList.remove('hidden');
             }
@@ -567,30 +585,30 @@
     (function() {
         const snowContainer = document.getElementById('sidebar-snow-container');
         if (!snowContainer) return;
-        
+
         function createSidebarSnowflake() {
             const snowflake = document.createElement('div');
             snowflake.classList.add('sidebar-snowflake');
             snowflake.innerHTML = '❄';
-            
+
             // Random horizontal position within sidebar width (288px = 72 * 4)
             const startPos = Math.random() * 288;
             snowflake.style.left = startPos + 'px';
-            
+
             // Random size
             const size = Math.random() * 0.4 + 0.6;
             snowflake.style.fontSize = size + 'em';
-            
+
             // Random animation duration
             const duration = Math.random() * 8 + 8;
             snowflake.style.animationDuration = duration + 's';
-            
+
             // Random horizontal drift
             const drift = (Math.random() - 0.5) * 50;
             snowflake.style.setProperty('--drift', drift + 'px');
-            
+
             snowContainer.appendChild(snowflake);
-            
+
             // Remove after animation
             setTimeout(() => {
                 if (snowflake.parentNode) {
@@ -598,7 +616,7 @@
                 }
             }, duration * 1000);
         }
-        
+
         // Create snowflakes continuously
         setInterval(createSidebarSnowflake, 400);
     })();
