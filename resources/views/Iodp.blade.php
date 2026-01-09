@@ -701,6 +701,9 @@ function exportToExcel() {
                     if ([1, 11, 12, 14, 15].includes(index)) {
                         const excelDate = parseDate(text);
                         rowData.push(excelDate !== null ? excelDate : text);
+                    }else if ( index == [9]) {
+                            const qty = parseDecimal(text);
+                            rowData.push( qty != null ? qty : text);
                     } else {
                         rowData.push(text);
                     }
@@ -840,6 +843,18 @@ function exportToExcel() {
         }
     }, 300);
 }
+
+//parsing untuk product quantity dari database ke excel export
+function parseDecimal(value) {
+    if (!value || value === '-') return null;
+
+    return Number(
+        value
+            .replace(/,/g, '')
+            .trim()
+    );
+}
+
     </script>
 </body>
 
