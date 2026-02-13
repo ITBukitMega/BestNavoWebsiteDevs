@@ -1,7 +1,7 @@
 <!-- resources/views/components/sidebar.blade.php -->
 <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white/95 backdrop-blur-xl border-r border-white/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out shadow-2xl">
     <div id="barongsai-container">
-    <img src="{{ asset('chineseNYFIx.gif') }}" class="barongsai" alt="Barongsai">
+    <img src="{{ asset('chineseNYFix.gif') }}" class="barongsai" alt="Barongsai">
 </div>
     
     <!-- Sidebar Header -->
