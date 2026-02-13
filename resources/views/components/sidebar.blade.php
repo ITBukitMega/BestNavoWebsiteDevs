@@ -1,7 +1,9 @@
 <!-- resources/views/components/sidebar.blade.php -->
 <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white/95 backdrop-blur-xl border-r border-white/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out shadow-2xl">
-    <!-- Snow Effect Container -->
-    <div id="sidebar-snow-container"></div>
+    <div id="barongsai-container">
+    <img src="{{ asset('chineseNYFIx.gif') }}" class="barongsai" alt="Barongsai">
+</div>
+    
     <!-- Sidebar Header -->
     <div class="flex items-center justify-between h-20 px-6 border-b border-gray-200 bg-gradient-to-r from-emerald-700 to-emerald-500">
         <div class="flex items-center space-x-3">
@@ -134,7 +136,7 @@
 
                 <!-- Submenu -->
                 <ul id="shipments-submenu" class="ml-6 mt-2 space-y-1 
-                    {{ request()->routeIs('ocean-shipments') ? '' : 'hidden' }}">
+                    {{ request()->routeIs('shipmentsMenu.*') ? '' : 'hidden' }}">
                     <li>
                         <a href="{{ route('ocean-shipments') }}"
                             class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
@@ -150,16 +152,19 @@
                         </a>
                     </li>
                     <li>
-                        <div class="flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm border-l-2 border-gray-200 opacity-60">
-                            <div class="w-4 h-4 text-gray-400 flex-shrink-0">
+                        <a href="{{ route('road-shipments') }}"
+                            class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
+                       {{ request()->routeIs('road-shipments') 
+                           ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
+                           : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
+                            <div class="w-4 h-4 {{ request()->routeIs('road-shipments') ? 'text-emerald-600' : 'text-gray-400' }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
                                 </svg>
                             </div>
-                            <span class="text-gray-500">Road Shipments</span>
-                            <span class="ml-auto text-xs px-2 py-1 bg-gray-200 text-gray-500 rounded-full">Soon</span>
-                        </div>
+                            <span>Road Shipments</span>
+                        </a>
                     </li>
                 </ul>
             </li>
@@ -331,6 +336,36 @@
 </div>
 
 <style>
+
+    /* ========== BARONGSAI SIDEBAR EFFECT ========== */
+
+#barongsai-container {
+    position: absolute;
+    bottom: 40px;
+    left: 0;
+    width: 120px;
+    height: 120px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 20;
+}
+
+.barongsai {
+    position: absolute;
+    left: -150px;
+    width: 120px;
+    animation: peekBarongsai 8s ease-in-out infinite;
+}
+
+@keyframes peekBarongsai {
+    0% { left: -150px; }
+    20% { left: 0px; }
+    30% { left: -10px; }
+    40% { left: 0px; }
+    60% { left: -150px; }
+    100% { left: -150px; }
+}
+
     .nav-link {
         position: relative;
         overflow: hidden;
