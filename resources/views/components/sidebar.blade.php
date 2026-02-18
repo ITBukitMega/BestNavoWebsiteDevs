@@ -340,7 +340,7 @@
     position: absolute;
     left: -150px;
     width: 120px;
-    animation: peekBarongsai 8s ease-in-out infinite;
+    animation: peekBarongsai 15s ease-in-out infinite;
 }
 
 @keyframes peekBarongsai {

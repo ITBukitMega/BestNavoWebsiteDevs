@@ -12,7 +12,6 @@ use App\Models\API_Locations;
 use App\Models\API_Route;
 use App\Models\API_Vessel;
 use App\Models\MstTracking;
-use App\Models\Xls_OceanShipment;
 use App\Models\Xls_OceanShipmentFix;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +34,7 @@ class ExcelImportController extends Controller
            return redirect()->back()->with('error', 'You do not have permission to import files. Viewers have read-only access.');
        }
 
-       // ⚠️ CRITICAL: Set unlimited timeout for production
+       // set timeout for timeout
        set_time_limit(0);
        ini_set('max_execution_time', 0);
        ini_set('memory_limit', '512M');
@@ -52,6 +51,8 @@ class ExcelImportController extends Controller
            $file = $request->file('file');
            
            DB::beginTransaction();
+
+           $deletedNull = Xls_OceanShipmentFix::whereNull('status_BM')->delete();
 
            // STEP 1: Import Excel ke temporary collection
            $import = new Xls_OceanImport();
