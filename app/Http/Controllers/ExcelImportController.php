@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Imports\UsersImport;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Http\Requests\UpdateUserTestingRequest;
 use App\Imports\Xls_OceanImport;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Models\API_Container;
 use App\Models\API_Events;
 use App\Models\API_Locations;
@@ -21,432 +19,479 @@ use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
 class ExcelImportController extends Controller
-{ 
-   public function index()
-   {
-       $isViewer = session('is_viewer') && !session('is_admin') && !session('is_contributor');
-       return view('ocean-shipments-combined', compact('isViewer'));
-   }
+{
+    // SeaRates API credentials
+    private string $apiKey  = 'K-829DE0E6-4A19-4555-B774-7E88FCA5C640';
+    private string $baseUrl = 'https://tracking.searates.com/tracking';
 
-   public function store(HttpRequest $request)
-   {
-       if (session('is_viewer') && !session('is_admin') && !session('is_contributor')) {
-           return redirect()->back()->with('error', 'You do not have permission to import files. Viewers have read-only access.');
-       }
+    // rate limit Searates : 100 req per 20 detik
+    // pakai 1 req per detik (no limit docs)
+    // tunggu 65 detik kalau ratelimit - coba lagi no skip
+    private int $requestDelaySec   = 1;   // jeda antar request (detik)
+    private int $rateLimitDelaySec = 65;  // tunggu kalau kena rate limit
+    private int $maxRetries        = 3;   // maksimal retry per booking
 
-       // set timeout for timeout
-       set_time_limit(0);
-       ini_set('max_execution_time', 0);
-       ini_set('memory_limit', '512M');
-       
-       $request->validate([
-           'file' => 'required|file|mimes:xls,xlsx,csv|max:10240'
-       ], [
-           'file.required' => "File harus dipilih",
-           'file.mimes' => 'File harus berformat Excel (.xls, .xlsx) atau CSV.',
-           'file.max' => 'Ukuran file maksimal 10MB.'
-       ]);
 
-       try {
-           $file = $request->file('file');
-           
-           DB::beginTransaction();
+    public function index()
+    {
+        $isViewer = session('is_viewer') && !session('is_admin') && !session('is_contributor');
+        return view('ocean-shipments-combined', compact('isViewer'));
+    }
 
-           $deletedNull = Xls_OceanShipmentFix::whereNull('status_BM')->delete();
 
-           // STEP 1: Import Excel ke temporary collection
-           $import = new Xls_OceanImport();
-           Excel::import($import, $file);
-           
-           $importedData = $import->getImportedData();
-           
-           if (empty($importedData)) {
-               DB::rollBack();
-               return back()->withErrors(['file' => 'Tidak ada data yang berhasil di-import dari file Excel.']);
-           }
+    // store data excel
+    public function store(HttpRequest $request)
+    {
+        // Viewer tidak boleh import
+        if (session('is_viewer') && !session('is_admin') && !session('is_contributor')) {
+            return redirect()->back()->with('error', 'You do not have permission to import files.');
+        }
 
-           // STEP 2: Group by booking_number
-           $groupedByBooking = collect($importedData)->groupBy('booking_number');
-           
-           $bookingKeys = $groupedByBooking->keys()->map(function($key) {
-               return is_array($key) ? implode('_', $key) : (string)$key;
-           })->filter()->toArray();
-           
-           Log::info("Total booking numbers from Excel: " . count($bookingKeys));
+        // Naikkin limit PHP biar proses panjang tidak di-cut server
+        set_time_limit(0);
+        ini_set('max_execution_time', 0);
+        ini_set('memory_limit', '512M');
 
-           $totalInserted = 0;
-           $totalUpdated = 0;
-           $totalRows = count($importedData);
+        $request->validate([
+            'file' => 'required|file|mimes:xls,xlsx,csv|max:10240',
+        ], [
+            'file.required' => 'File harus dipilih',
+            'file.mimes'    => 'File harus berformat Excel (.xls, .xlsx) atau CSV.',
+            'file.max'      => 'Ukuran file maksimal 10MB.',
+        ]);
 
-           // STEP 3: Process each booking number with error handling
-           foreach ($groupedByBooking as $bookingNumber => $rows) {
-               if (empty($bookingNumber)) {
-                   Log::warning("Skipping empty booking number");
-                   continue;
-               }
+        try {
+            $file = $request->file('file');
+            Log::info('===== IMPORT EXCEL DIMULAI =====');
+            Log::info('File: ' . $file->getClientOriginalName() . ' (' . round($file->getSize() / 1024) . ' KB)');
+            Log::info('User: admin=' . (session('is_admin') ? 'yes' : 'no') . ', contributor=' . (session('is_contributor') ? 'yes' : 'no'));
 
-               try {
-                   $bookingNumberString = (string) $bookingNumber;
-                   $existingRecords = Xls_OceanShipmentFix::where('booking_number', $bookingNumberString)->get();
-                   
-                   if ($existingRecords->count() > 0) {
-                       Log::info("Deleting {$existingRecords->count()} existing records for booking: {$bookingNumberString}");
-                       Xls_OceanShipmentFix::where('booking_number', $bookingNumberString)->delete();
-                       $totalUpdated += $existingRecords->count();
-                   }
+            DB::beginTransaction();
 
-                   // INSERT with batch to improve performance
-                   $batchData = [];
-                   foreach ($rows as $rowData) {
-                       $sanitizedData = [];
-                       foreach ($rowData as $key => $value) {
-                           if (is_array($value)) {
-                               $sanitizedData[$key] = implode(', ', array_filter($value));
-                           } else {
-                               $sanitizedData[$key] = $value;
-                           }
-                       }
-                       
-                       $sanitizedData['created_at'] = now();
-                       $sanitizedData['updated_at'] = now();
-                       $batchData[] = $sanitizedData;
-                   }
-                   
-                   // Batch insert for better performance
-                   if (!empty($batchData)) {
-                       Xls_OceanShipmentFix::insert($batchData);
-                       $totalInserted += count($batchData);
-                       Log::info("Inserted " . count($batchData) . " records for booking: {$bookingNumber}");
-                   }
-                   
-               } catch (\Exception $e) {
-                   Log::error("Failed to process booking {$bookingNumber}: " . $e->getMessage());
-                   // Continue with next booking instead of failing entire import
-                   continue;
-               }
-           }
+            // step 1 : hapus data lama sebelum proses data baru
+            // Hapus yang null
+            $deletedNull = Xls_OceanShipmentFix::whereNull('status_BM')->delete();
+            Log::info("STEP 1 - Hapus data lama: {$deletedNull} baris dihapus (status_BM = NULL)");
 
-           // ✅ COMMIT TRANSACTION BEFORE API CALLS
-           DB::commit();
-           Log::info("✅ Database transaction committed successfully");
+            // step 2 : baca file excel dan masukkan semua data ke DB
+            $import = new Xls_OceanImport();
+            Excel::import($import, $file);
+            $importedData = $import->getImportedData();
 
-           // STEP 4: Get unique booking numbers for API processing
-           $allBookingNumbers = array_unique($bookingKeys);
-           
-           $existingInMstTracking = MstTracking::whereIn('blnumber', $allBookingNumbers)
-                                              ->pluck('blnumber')
-                                              ->toArray();
-           
-           $newBookingNumbersForApi = array_diff($allBookingNumbers, $existingInMstTracking);
+            if (empty($importedData)) {
+                DB::rollBack();
+                Log::warning('STEP 2 - Tidak ada data yang terbaca dari Excel');
+                return back()->withErrors(['file' => 'Tidak ada data yang berhasil di-import dari file Excel.']);
+            }
 
-           // Build success message
-           $successMessage = "✅ Data Excel berhasil di-import!<br>";
-           $successMessage .= "📊 Total {$totalRows} baris dari Excel.<br>";
-           
-           if ($totalInserted > 0) {
-               $successMessage .= "✅ {$totalInserted} record baru berhasil ditambahkan.<br>";
-           }
-           
-           if ($totalUpdated > 0) {
-               $successMessage .= "🔄 {$totalUpdated} record lama diganti dengan data baru.<br>";
-           }
-           
-           $successMessage .= "📦 Total " . count($allBookingNumbers) . " unique booking numbers diproses.<br>";
+            Log::info('STEP 2 - Excel terbaca: ' . count($importedData) . ' baris');
 
-           // STEP 5: Process API data AFTER commit (in separate try-catch)
-           if (!empty($newBookingNumbersForApi)) {
-               try {
-                   $countNew = count($newBookingNumbersForApi);
-                   Log::info("🔍 Starting API processing for {$countNew} new booking numbers");
-                   
-                   // Call API processing (this now happens AFTER DB commit)
-                   $apiResults = $this->processApiDataForAdditionalTables(array_values($newBookingNumbersForApi));
-                   
-                   $successMessage .= "<br>🔍 " . $countNew . " booking number baru diproses untuk tracking API:<br>";
-                   
-                   if (!empty($apiResults['processed'])) {
-                       $successMessage .= "✅ " . count($apiResults['processed']) . " berhasil diproses dari API<br>";
-                   }
-                   
-                   if (!empty($apiResults['failed'])) {
-                       $successMessage .= "⚠️ " . count($apiResults['failed']) . " gagal diproses dari API (akan dicoba lagi nanti)";
-                       $failedList = array_map(function($item) {
-                           return is_array($item) ? json_encode($item) : (string)$item;
-                       }, $apiResults['failed']);
-                       Log::warning("Failed API processing: " . implode(', ', $failedList));
-                   }
-                   
-               } catch (\Exception $e) {
-                   Log::error("⚠️ API processing error (Excel data already saved): " . $e->getMessage());
-                   $successMessage .= "<br>⚠️ Data Excel tersimpan, tetapi API tracking gagal. Silakan gunakan fitur Update Tracking nanti.";
-               }
-           } else {
-               $successMessage .= "<br>✓ Semua booking number sudah memiliki data tracking.";
-           }
+            $groupedByBooking = collect($importedData)->groupBy('booking_number');
+            $totalInserted    = 0;
+            $totalRows        = count($importedData);
+            $insertFailedList = [];
 
-           return back()->with('success', $successMessage);
-           
-       } catch (ValidationException $e) {
-           DB::rollBack();
-           return back()->withErrors($e->errors())->withInput();
-           
-       } catch (\PhpOffice\PhpSpreadsheet\Reader\Exception $e) {
-           DB::rollBack();
-           Log::error("Excel read error: " . $e->getMessage());
-           return back()->withErrors(['file' => 'File Excel tidak dapat dibaca. Pastikan file tidak corrupt.']);
-           
-       } catch (\Exception $e) {
-           DB::rollBack();
-           Log::error("Import error: " . $e->getMessage());
-           Log::error("Stack trace: " . $e->getTraceAsString());
-           return back()->withErrors(['file' => 'Error: ' . $e->getMessage()]);
-       }
-   }
+            foreach ($groupedByBooking as $bookingNumber => $rows) {
+                if (empty($bookingNumber)) {
+                    Log::warning('Ada baris tanpa booking_number, dilewati');
+                    continue;
+                }
 
-   private function processApiDataForAdditionalTables(array $bookingNumbers)
-   {
-       $results = [
-           'processed' => [],
-           'failed' => []
-       ];
+                try {
+                    $bookingNumberStr = (string) $bookingNumber;
 
-       $apiKey = 'K-829DE0E6-4A19-4555-B774-7E88FCA5C640';
-       $baseUrl = 'https://tracking.searates.com/tracking';
+                    // Kalau booking ini sudah ada di DB tapi status_BM masih NULL, hapus dulu
+                    Xls_OceanShipmentFix::where('booking_number', $bookingNumberStr)
+                        ->whereNull('status_BM')
+                        ->delete();
 
-       // More conservative rate limiting for production
-       $chunkSize = 50; // Reduced from 90
-       $delayBetweenChunks = 25; // Increased from 20
-       $delayBetweenRequests = 0.3; // Increased from 0.2
-       
-       $chunks = array_chunk($bookingNumbers, $chunkSize);
-       $totalChunks = count($chunks);
-       $totalBookings = count($bookingNumbers);
-       
-       Log::info("🔄 Processing {$totalBookings} booking numbers in {$totalChunks} chunks");
+                    $batchData = [];
+                    foreach ($rows as $rowData) {
+                        $sanitized = [];
+                        foreach ($rowData as $key => $value) {
+                            $sanitized[$key] = is_array($value)
+                                ? implode(', ', array_filter($value))
+                                : $value;
+                        }
+                        $sanitized['created_at'] = now();
+                        $sanitized['updated_at'] = now();
+                        $batchData[]             = $sanitized;
+                    }
 
-       foreach ($chunks as $chunkIndex => $chunk) {
-           $currentChunk = $chunkIndex + 1;
-           Log::info("Processing chunk {$currentChunk}/{$totalChunks} (" . count($chunk) . " bookings)");
-           
-           foreach ($chunk as $bookingNumber) {
-               try {
-                   // Skip if already exists (double check)
-                   if (MstTracking::where('blnumber', $bookingNumber)->exists()) {
-                       Log::info("⏭️ Skipping {$bookingNumber} - already exists");
-                       continue;
-                   }
+                    if (!empty($batchData)) {
+                        Xls_OceanShipmentFix::insert($batchData);
+                        $totalInserted += count($batchData);
+                    }
 
-                   Log::info("📡 Calling API for BL: {$bookingNumber}");
+                } catch (\Exception $e) {
+                    // Satu booking gagal insert (format data user salah)
+                    // Catat ke log tapi jangan batalin semua proses
+                    $insertFailedList[] = $bookingNumber;
+                    Log::error("STEP 2 - Insert gagal untuk booking [{$bookingNumber}]: " . $e->getMessage());
+                    continue;
+                }
+            }
 
-                   // Longer timeout for production
-                   $response = Http::timeout(120)->retry(2, 100)->get($baseUrl, [
-                       'api_key' => $apiKey,
-                       'number' => $bookingNumber
-                   ]);
+            // Data Excel aman di DB, commit sekarang sebelum proses API
+            DB::commit();
+            Log::info("STEP 2 selesai - {$totalInserted} baris masuk ke Xls_OceanShipmentFix");
 
-                   if ($response->successful()) {
-                       $data = $response->json();
-                       
-                       if ($this->insertApiDataToAdditionalTables($bookingNumber, $data)) {
-                           $results['processed'][] = $bookingNumber;
-                           Log::info("✅ API Success: {$bookingNumber}");
-                       } else {
-                           $results['failed'][] = $bookingNumber;
-                           Log::warning("⚠️ Insert failed for: {$bookingNumber}");
-                       }
-                   } else {
-                       $results['failed'][] = $bookingNumber;
-                       Log::warning("❌ API failed for: {$bookingNumber} (Status: {$response->status()})");
-                   }
+            if (!empty($insertFailedList)) {
+                Log::warning('Booking gagal insert (format data salah?): ' . implode(', ', $insertFailedList));
+            }
 
-                   // Longer delay between requests
-                   usleep(300000); // 0.5 seconds
+            // step 3 : decide booking yang perlu di cek api
+            // -belum ada di MstTracking - hit api (data baru)
+            // -udah ada, status DELIVERED - skip
+            // -udah ada , status ga DELIVERED - hit api (update data baru)
+            $allBookingNumbers = $groupedByBooking->keys()
+                ->map(fn($k) => (string) $k)
+                ->filter()
+                ->unique()
+                ->values()
+                ->toArray();
 
-               } catch (\Exception $e) {
-                   $results['failed'][] = $bookingNumber;
-                   Log::error("❌ Exception for {$bookingNumber}: " . $e->getMessage());
-               }
-           }
-           
-           // Longer wait between chunks
-           if ($currentChunk < $totalChunks) {
-               Log::info("⏸️ Waiting {$delayBetweenChunks}s before next chunk");
-               sleep($delayBetweenChunks);
-           }
-       }
-       
-       Log::info("✅ API processing completed. Success: " . count($results['processed']) . ", Failed: " . count($results['failed']));
+            $deliveredBookings = MstTracking::whereIn('blnumber', $allBookingNumbers)
+                ->where('status', 'DELIVERED')
+                ->pluck('blnumber')
+                ->toArray();
 
-       return $results;
-   }
+            $bookingsToProcess = array_values(array_diff($allBookingNumbers, $deliveredBookings));
 
-   private function insertApiDataToAdditionalTables(string $bookingNumber, array $apiData)
-   {
-       try {
-           $data = $apiData['data'] ?? null;
+            Log::info('STEP 3 - Seleksi booking:');
+            Log::info('  Total unique di Excel    : ' . count($allBookingNumbers));
+            Log::info('  Di-skip (DELIVERED)      : ' . count($deliveredBookings));
+            Log::info('  Akan di-proses ke API    : ' . count($bookingsToProcess));
+            if (!empty($deliveredBookings)) {
+                Log::info('  Daftar skip: ' . implode(', ', $deliveredBookings));
+            }
 
-           if (!$data || !isset($data['metadata'])) {
-               Log::warning("Invalid API response for BL: {$bookingNumber}");
-               return false;
-           }
+            // step 4 : hit api satu2 , 1 detik delay per req
+            // semua ke proses , gada ketinggalan lagi
+            $successMessage  = "Import berhasil!<br>";
+            $successMessage .= "{$totalInserted} dari {$totalRows} baris masuk ke database.<br>";
 
-           $blNumber = $bookingNumber;
+            if (!empty($insertFailedList)) {
+                $successMessage .= count($insertFailedList) . " booking gagal masuk ke DB (kemungkinan format data tidak sesuai template).<br>";
+            }
+            if (count($deliveredBookings) > 0) {
+                $successMessage .= count($deliveredBookings) . " booking di-skip karena sudah DELIVERED.<br>";
+            }
 
-           // Double check before inserting
-           if (MstTracking::where('blnumber', $blNumber)->exists()) {
-               Log::info("Booking {$blNumber} already exists in MstTracking");
-               return true;
-           }
+            if (!empty($bookingsToProcess)) {
+                Log::info('STEP 4 - Mulai hit API untuk ' . count($bookingsToProcess) . ' booking...');
+                $apiResults = $this->processApiDataForAllBookings($bookingsToProcess);
 
-           // Use separate transaction for API data
-           DB::transaction(function () use ($data, $blNumber) {
+                $processed = count($apiResults['processed']);
+                $notFound  = count($apiResults['not_found']);
+                $failed    = count($apiResults['failed']);
 
-               // Insert MstTracking
-               MstTracking::create([
-                   'blnumber' => $blNumber,
-                   'type' => $data['metadata']['type'] ?? null,
-                   'sealine' => $data['metadata']['sealine'] ?? null,
-                   'sealine_name' => $data['metadata']['sealine_name'] ?? null,
-                   'status' => $data['metadata']['status'] ?? null,
-                   'syncTime' => Carbon::now('Asia/Jakarta'),
-               ]);
+                $successMessage .= "<br>Hasil tracking API:<br>";
+                $successMessage .= "✅ {$processed} booking berhasil dapat data tracking.<br>";
 
-               // Insert Locations
-               if (isset($data['locations']) && is_array($data['locations'])) {
-                   foreach ($data['locations'] as $location) {
-                       API_Locations::create([
-                           'api_id' => $location['id'],
-                           'blnumber' => $blNumber,
-                           'locode' => $location['locode'] ?? null,
-                           'name' => $location['name'] ?? null,
-                           'state' => $location['state'] ?? null,
-                           'country' => $location['country'] ?? null,
-                           'country_code' => $location['country_code'] ?? null,
-                           'lat' => $location['lat'] ?? null,
-                           'lng' => $location['lng'] ?? null,
-                           'timezone' => $location['timezone'] ?? null,
-                           'syncTime' => Carbon::now('Asia/Jakarta'),
-                       ]);
-                   }
-               }
+                if ($notFound > 0) {
+                    $successMessage .= "🔎 {$notFound} booking tidak ditemukan di SeaRates (belum terdaftar atau nomor salah).<br>";
+                }
+                if ($failed > 0) {
+                    $successMessage .= "⚠️ {$failed} booking gagal setelah 3x retry. Coba lagi via menu Update Tracking.<br>";
+                    Log::error('Booking gagal total: ' . implode(', ', $apiResults['failed']));
+                }
 
-               // Insert Vessels
-               if (isset($data['vessels']) && is_array($data['vessels'])) {
-                   foreach ($data['vessels'] as $vessel) {
-                       API_Vessel::create([
-                           'blnumber' => $blNumber,
-                           'api_id' => $vessel['id'] ?? null,
-                           'name' => $vessel['name'] ?? null,
-                           'imo' => $vessel['imo'] ?? null,
-                           'call_sign' => $vessel['call_sign'] ?? null,
-                           'mmsi' => $vessel['mmsi'] ?? null,
-                           'flag' => $vessel['flag'] ?? null,
-                           'syncTime' => Carbon::now('Asia/Jakarta'),
-                       ]);
-                   }
-               }
+                Log::info('STEP 4 selesai — Berhasil: ' . $processed . ', Tidak ditemukan: ' . $notFound . ', Gagal: ' . $failed);
+            } else {
+                $successMessage .= "<br>Semua booking sudah DELIVERED, tidak perlu hit API.";
+                Log::info('STEP 4 - Dilewati, semua sudah DELIVERED');
+            }
 
-               // Insert Containers & Events
-               if (isset($data['containers']) && is_array($data['containers'])) {
-                   foreach ($data['containers'] as $container) {
-                       API_Container::create([
-                           'blnumber' => $blNumber,
-                           'number' => $container['number'],
-                           'iso_code' => $container['iso_code'],
-                           'size_type' => $container['size_type'],
-                           'status' => $container['status'],
-                           'syncTime' => Carbon::now('Asia/Jakarta'),
-                       ]);
+            Log::info('===== IMPORT EXCEL SELESAI =====');
+            return back()->with('success', $successMessage);
 
-                       foreach ($container['events'] ?? [] as $event) {
-                           API_Events::create([
-                               'blnumber' => $blNumber,
-                               'no_container' => $container['number'],
-                               'order_id' => $event['order_id'],
-                               'location' => $event['location'],
-                               'facility' => $event['facility'],
-                               'description' => $event['description'],
-                               'event_type' => $event['event_type'],
-                               'event_code' => $event['event_code'],
-                               'status' => $event['status'],
-                               'date' => $event['date'],
-                               'actual' => $event['actual'] ? '1' : '0',
-                               'is_date_from_sealine' => $event['is_date_from_sealine'] ? '1' : '0',
-                               'is_additional_event' => $event['is_additional_event'] ? '1' : '0',
-                               'type' => $event['type'],
-                               'transport_type' => $event['transport_type'],
-                               'vessel' => $event['vessel'],
-                               'voyage' => $event['voyage'],
-                           ]);
-                       }
-                   }
-               }
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            return back()->withErrors($e->errors())->withInput();
 
-               // Insert Routes
-               if (isset($data['route']) && is_array($data['route'])) {
-                   $routeTypes = [
-                       'prepol' => 'prepol',
-                       'pol' => 'pol',
-                       'pod' => 'pod',
-                       'postpod' => 'postpod',
-                   ];
+        } catch (\PhpOffice\PhpSpreadsheet\Reader\Exception $e) {
+            DB::rollBack();
+            Log::error('File Excel tidak bisa dibaca: ' . $e->getMessage());
+            return back()->withErrors(['file' => 'File Excel tidak dapat dibaca. Pastikan file tidak corrupt.']);
 
-                   foreach ($routeTypes as $type => $key) {
-                       if (isset($data['route'][$key])) {
-                           API_Route::create([
-                               'blnumber' => $blNumber,
-                               'route_type' => $type,
-                               'location' => $data['route'][$key]['location'],
-                               'date' => $data['route'][$key]['date'],
-                               'actual' => $data['route'][$key]['actual'] ? '1' : '0',
-                               'predictive_eta' => $data['route'][$key]['predictive_eta'] ?? null,
-                           ]);
-                       }
-                   }
-               }
-           });
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Import gagal — error tidak terduga: ' . $e->getMessage());
+            Log::error('Stack trace: ' . $e->getTraceAsString());
+            return back()->withErrors(['file' => 'Terjadi error: ' . $e->getMessage()]);
+        }
+    }
 
-           Log::info("✅ Successfully inserted all API data for: {$blNumber}");
-           return true;
+    // hit api semua booking 1 req/sec
+    // no chunks lagi
+    // kena rate limit , wait dulu no skip
+    private function processApiDataForAllBookings(array $bookingNumbers): array
+    {
+        $results = [
+            'processed' => [],
+            'not_found' => [],
+            'failed'    => [],
+        ];
 
-       } catch (\Exception $e) {
-           Log::error("❌ Error inserting API data for {$bookingNumber}: " . $e->getMessage());
-           Log::error("Stack trace: " . $e->getTraceAsString());
-           return false;
-       }
-   }
+        $total   = count($bookingNumbers);
+        $current = 0;
 
-   public function updateTrackingData($bookingNumbers = null)
-   {
-       if ($bookingNumbers === null) {
-           $bookingNumbers = Xls_OceanShipmentFix::pluck('booking_number')->toArray();
-       }
+        foreach ($bookingNumbers as $bookingNumber) {
+            $current++;
+            Log::info("API [{$current}/{$total}] → {$bookingNumber}");
 
-       if (!is_array($bookingNumbers)) {
-           $bookingNumbers = [$bookingNumbers];
-       }
+            $this->processSingleBooking($bookingNumber, $results);
 
-       $results = $this->processApiDataForAdditionalTables($bookingNumbers);
+            // Delay 1 detik sebelum request berikutnya (skip kalau terakhir)
+            if ($current < $total) {
+                sleep($this->requestDelaySec);
+            }
+        }
 
-       return response()->json([
-           'success' => true,
-           'message' => 'API data processing completed',
-           'processed' => $results['processed'],
-           'failed' => $results['failed'],
-           'total_processed' => count($bookingNumbers),
-       ]);
-   }
+        Log::info("API selesai — Berhasil: " . count($results['processed']) .
+                  ", Tidak ditemukan: "       . count($results['not_found']) .
+                  ", Gagal: "                 . count($results['failed']));
 
-   public function downloadTemplate()
-   {
-       $filePath = public_path('BEST_TemplateFix.xlsx');
-       
-       if (!file_exists($filePath)) {
-           return back()->withErrors(['error' => 'Template file not found.']);
-       }
-       
-       return response()->download($filePath, 'Shipment_Import_Template.xlsx', [
-           'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-       ]);
-   }
+        return $results;
+    }
+
+    // hit api 1 booking - with retry , kalau rate limit wait 65 detik ulang
+    // error lain - retry sampe maxRetries baru gagal
+    private function processSingleBooking(string $bookingNumber, array &$results): void
+    {
+        $attempt = 0;
+
+        while ($attempt < $this->maxRetries) {
+            $attempt++;
+
+            try {
+                $response = Http::timeout(60)->get($this->baseUrl, [
+                    'api_key' => $this->apiKey,
+                    'number'  => $bookingNumber,
+                ]);
+
+                // Kena rate limit — tunggu lalu ulangi request ini
+                if ($response->status() === 429 || str_contains($response->body(), 'API_KEY_RATE_LIMIT')) {
+                    Log::warning("Rate limit untuk [{$bookingNumber}] percobaan ke-{$attempt}. Tunggu {$this->rateLimitDelaySec}s...");
+                    sleep($this->rateLimitDelaySec);
+                    continue;
+                }
+
+                // Error dari server (5xx dll) — retry kalau masih ada kesempatan
+                if (!$response->successful()) {
+                    Log::warning("HTTP {$response->status()} untuk [{$bookingNumber}] percobaan ke-{$attempt}");
+                    if ($attempt < $this->maxRetries) {
+                        sleep(2);
+                        continue;
+                    }
+                    Log::error("Gagal setelah {$this->maxRetries}x: {$bookingNumber} (HTTP {$response->status()})");
+                    $results['failed'][] = $bookingNumber;
+                    return;
+                }
+
+                // Response OK — cek apakah booking ditemukan di SeaRates
+                $data     = $response->json();
+                $metadata = $data['data']['metadata'] ?? null;
+
+                if (!$metadata) {
+                    Log::info("Tidak ditemukan di SeaRates: {$bookingNumber}");
+                    $results['not_found'][] = $bookingNumber;
+                    return;
+                }
+
+                // Data ditemukan — simpan ke semua tabel API
+                if ($this->upsertApiData($bookingNumber, $data['data'])) {
+                    Log::info("OK: {$bookingNumber} (status: " . ($metadata['status'] ?? '-') . ")");
+                    $results['processed'][] = $bookingNumber;
+                } else {
+                    Log::error("Gagal simpan ke DB: {$bookingNumber}");
+                    $results['failed'][] = $bookingNumber;
+                }
+
+                return;
+
+            } catch (\Exception $e) {
+                Log::error("Exception percobaan ke-{$attempt} [{$bookingNumber}]: " . $e->getMessage());
+                if ($attempt < $this->maxRetries) {
+                    sleep(2);
+                    continue;
+                }
+                Log::error("Menyerah setelah {$this->maxRetries}x: {$bookingNumber}");
+                $results['failed'][] = $bookingNumber;
+                return;
+            }
+        }
+    }
+
+
+    // update data ke api database
+    private function upsertApiData(string $blNumber, array $data): bool
+    {
+        try {
+            DB::transaction(function () use ($blNumber, $data) {
+
+                // delte all data
+                $this->deleteExistingApiData($blNumber);
+
+                // MstTracking
+                MstTracking::create([
+                    'blnumber'     => $blNumber,
+                    'type'         => $data['metadata']['type']         ?? null,
+                    'sealine'      => $data['metadata']['sealine']      ?? null,
+                    'sealine_name' => $data['metadata']['sealine_name'] ?? null,
+                    'status'       => $data['metadata']['status']       ?? null,
+                    'syncTime'     => Carbon::now('Asia/Jakarta'),
+                ]);
+
+                // Location
+                foreach ($data['locations'] ?? [] as $location) {
+                    API_Locations::create([
+                        'api_id'       => $location['id'],
+                        'blnumber'     => $blNumber,
+                        'locode'       => $location['locode']       ?? null,
+                        'name'         => $location['name']         ?? null,
+                        'state'        => $location['state']        ?? null,
+                        'country'      => $location['country']      ?? null,
+                        'country_code' => $location['country_code'] ?? null,
+                        'lat'          => $location['lat']          ?? null,
+                        'lng'          => $location['lng']          ?? null,
+                        'timezone'     => $location['timezone']     ?? null,
+                        'syncTime'     => Carbon::now('Asia/Jakarta'),
+                    ]);
+                }
+
+                // VEssel
+                foreach ($data['vessels'] ?? [] as $vessel) {
+                    API_Vessel::create([
+                        'blnumber'  => $blNumber,
+                        'api_id'    => $vessel['id']        ?? null,
+                        'name'      => $vessel['name']      ?? null,
+                        'imo'       => $vessel['imo']       ?? null,
+                        'call_sign' => $vessel['call_sign'] ?? null,
+                        'mmsi'      => $vessel['mmsi']      ?? null,
+                        'flag'      => $vessel['flag']      ?? null,
+                        'syncTime'  => Carbon::now('Asia/Jakarta'),
+                    ]);
+                }
+
+                // Container dan seluruh history event-nya
+                foreach ($data['containers'] ?? [] as $container) {
+                    API_Container::create([
+                        'blnumber'  => $blNumber,
+                        'number'    => $container['number'],
+                        'iso_code'  => $container['iso_code'],
+                        'size_type' => $container['size_type'],
+                        'status'    => $container['status'],
+                        'syncTime'  => Carbon::now('Asia/Jakarta'),
+                    ]);
+
+                    foreach ($container['events'] ?? [] as $event) {
+                        API_Events::create([
+                            'blnumber'             => $blNumber,
+                            'no_container'         => $container['number'],
+                            'order_id'             => $event['order_id'],
+                            'location'             => $event['location'],
+                            'facility'             => $event['facility'],
+                            'description'          => $event['description'],
+                            'event_type'           => $event['event_type'],
+                            'event_code'           => $event['event_code'],
+                            'status'               => $event['status'],
+                            'date'                 => $event['date'],
+                            'actual'               => $event['actual']               ? '1' : '0',
+                            'is_date_from_sealine' => $event['is_date_from_sealine'] ? '1' : '0',
+                            'is_additional_event'  => $event['is_additional_event']  ? '1' : '0',
+                            'type'                 => $event['type'],
+                            'transport_type'       => $event['transport_type'],
+                            'vessel'               => $event['vessel'],
+                            'voyage'               => $event['voyage'],
+                        ]);
+                    }
+                }
+
+                // Route: prepol - pol - pod - postpod
+                foreach (['prepol', 'pol', 'pod', 'postpod'] as $type) {
+                    if (isset($data['route'][$type])) {
+                        API_Route::create([
+                            'blnumber'       => $blNumber,
+                            'route_type'     => $type,
+                            'location'       => $data['route'][$type]['location'],
+                            'date'           => $data['route'][$type]['date'],
+                            'actual'         => $data['route'][$type]['actual']         ? '1' : '0',
+                            'predictive_eta' => $data['route'][$type]['predictive_eta'] ?? null,
+                        ]);
+                    }
+                }
+            });
+
+            return true;
+
+        } catch (\Exception $e) {
+            Log::error("Gagal simpan data API ke DB [{$blNumber}]: " . $e->getMessage());
+            Log::error($e->getTraceAsString());
+            return false;
+        }
+    }
+
+    // hapus data lama semua table API,  dipanggil biar ga duplikat
+    private function deleteExistingApiData(string $blNumber): void
+    {
+        MstTracking::where('blnumber', $blNumber)->delete();
+        API_Locations::where('blnumber', $blNumber)->delete();
+        API_Vessel::where('blnumber', $blNumber)->delete();
+        API_Container::where('blnumber', $blNumber)->delete();
+        API_Events::where('blnumber', $blNumber)->delete();
+        API_Route::where('blnumber', $blNumber)->delete();
+
+        Log::info("Data lama dihapus: {$blNumber}");
+    }
+
+    // dipanggil dari Settings / cron job, skip DELIVERED , refresh sisanya
+    public function updateTrackingData($bookingNumbers = null)
+    {
+        if ($bookingNumbers === null) {
+            $bookingNumbers = MstTracking::where('status', '!=', 'DELIVERED')
+                ->pluck('blnumber')
+                ->toArray();
+        }
+
+        if (!is_array($bookingNumbers)) {
+            $bookingNumbers = [$bookingNumbers];
+        }
+
+        $toProcess     = MstTracking::whereIn('blnumber', $bookingNumbers)
+            ->where('status', '!=', 'DELIVERED')
+            ->pluck('blnumber')
+            ->toArray();
+        $existingBl    = MstTracking::whereIn('blnumber', $bookingNumbers)->pluck('blnumber')->toArray();
+        $notInTracking = array_diff($bookingNumbers, $existingBl);
+        $toProcess     = array_unique(array_merge($toProcess, $notInTracking));
+
+        Log::info('Update Tracking dimulai untuk ' . count($toProcess) . ' booking');
+        $results = $this->processApiDataForAllBookings(array_values($toProcess));
+
+        return response()->json([
+            'success'         => true,
+            'message'         => 'Proses selesai',
+            'processed'       => $results['processed'],
+            'not_found'       => $results['not_found'],
+            'failed'          => $results['failed'],
+            'total_processed' => count($toProcess),
+        ]);
+    }
+
+
+    // Download Template Excel
+    public function downloadTemplate()
+    {
+        $filePath = public_path('BEST_TemplateFix.xlsx');
+
+        if (!file_exists($filePath)) {
+            return back()->withErrors(['error' => 'Template file tidak ditemukan di server.']);
+        }
+
+        return response()->download($filePath, 'Shipment_Import_Template.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
 }

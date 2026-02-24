@@ -14,6 +14,7 @@ use App\Http\Controllers\TestingBryanController;
 use App\Http\Controllers\OceanShipmentsController;
 use App\Http\Controllers\ImportManualOceanShipments;
 use App\Http\Controllers\OceanShipmentsManualController;
+use App\Http\Controllers\RoadShipmentsController;
 use App\Http\Middleware\ForcePasswordChange;
 
 // Public routes (accessible without authentication)
@@ -73,6 +74,19 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
 
     Route::get('/import-manual', [ImportManualOceanShipments::class, 'index'])->name('import-manual');
     Route::post('import-manual-store', [ImportManualOceanShipments::class, 'store'])->name('import-manual.store');
+
+    // Ocean Shipments Routes
+    Route::get('/road-shipments', [RoadShipmentsController::class, 'index'])->name('road-shipments');
+    Route::post('/road-shipments/mark-completed', [RoadShipmentsController::class, 'markAsCompleted'])
+    ->name('road-shipments.mark-completed');
+    Route::post('/road-shipments/search', [RoadShipmentsController::class, 'search'])->name('road-shipments.search');
+    Route::delete('/road-shipments/{bookingNumber}', [RoadShipmentsController::class, 'delete'])->name('road-shipments.delete');
+
+    Route::get('/api/containers/{bookingNumber}', [RoadShipmentsController::class, 'getContainers'])->name('api.containers.by-booking');
+    Route::get('/api/containers/{bookingNumber}/count', [RoadShipmentsController::class, 'getContainerCount'])->name('api.containers.count');
+    Route::get('/api/container/{containerNumber}', [RoadShipmentsController::class, 'getContainerDetails'])->name('api.container.details');
+    Route::get('/api/shipment/{bookingNumber}/with-containers', [RoadShipmentsController::class, 'getShipmentWithContainers'])->name('api.shipment.with-containers');
+
 
     // Ocean Shipments Routes
     Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
