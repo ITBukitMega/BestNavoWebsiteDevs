@@ -66,7 +66,7 @@ class ExcelImportController extends Controller
             Log::info('File: ' . $file->getClientOriginalName() . ' (' . round($file->getSize() / 1024) . ' KB)');
             Log::info('User: admin=' . (session('is_admin') ? 'yes' : 'no') . ', contributor=' . (session('is_contributor') ? 'yes' : 'no'));
 
-            DB::beginTransaction();
+            
 
             // step 1 : hapus data lama sebelum proses data baru
             // Hapus yang null
@@ -79,7 +79,7 @@ class ExcelImportController extends Controller
             $importedData = $import->getImportedData();
 
             if (empty($importedData)) {
-                DB::rollBack();
+                
                 Log::warning('STEP 2 - Tidak ada data yang terbaca dari Excel');
                 return back()->withErrors(['file' => 'Tidak ada data yang berhasil di-import dari file Excel.']);
             }
@@ -119,7 +119,7 @@ class ExcelImportController extends Controller
                     }
 
                     if (!empty($batchData)) {
-                    foreach (array_chunk($batchData, 140) as $chunk) {
+                    foreach (array_chunk($batchData, 100) as $chunk) {
                     Xls_OceanShipmentFix::insert($chunk);
                     }
                         $totalInserted += count($batchData);
@@ -135,7 +135,7 @@ class ExcelImportController extends Controller
             }
 
             // Data Excel aman di DB, commit sekarang sebelum proses API
-            DB::commit();
+            
             Log::info("STEP 2 selesai - {$totalInserted} baris masuk ke Xls_OceanShipmentFix");
 
             if (!empty($insertFailedList)) {
@@ -212,16 +212,16 @@ class ExcelImportController extends Controller
             return back()->with('success', $successMessage);
 
         } catch (ValidationException $e) {
-            DB::rollBack();
+            
             return back()->withErrors($e->errors())->withInput();
 
         } catch (\PhpOffice\PhpSpreadsheet\Reader\Exception $e) {
-            DB::rollBack();
+            
             Log::error('File Excel tidak bisa dibaca: ' . $e->getMessage());
             return back()->withErrors(['file' => 'File Excel tidak dapat dibaca. Pastikan file tidak corrupt.']);
 
         } catch (\Exception $e) {
-            DB::rollBack();
+            
             Log::error('Import gagal — error tidak terduga: ' . $e->getMessage());
             Log::error('Stack trace: ' . $e->getTraceAsString());
             return back()->withErrors(['file' => 'Terjadi error: ' . $e->getMessage()]);
