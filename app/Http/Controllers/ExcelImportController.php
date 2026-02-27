@@ -119,9 +119,11 @@ class ExcelImportController extends Controller
                     }
 
                     if (!empty($batchData)) {
-                        Xls_OceanShipmentFix::insert($batchData);
-                        $totalInserted += count($batchData);
+                    foreach (array_chunk($batchData, 140) as $chunk) {
+                    Xls_OceanShipmentFix::insert($chunk);
                     }
+                        $totalInserted += count($batchData);
+                 }
 
                 } catch (\Exception $e) {
                     // Satu booking gagal insert (format data user salah)
