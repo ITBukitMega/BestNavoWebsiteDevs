@@ -192,7 +192,10 @@ class ExcelImportController extends Controller
                 $successMessage .= "✅ {$processed} booking berhasil dapat data tracking.<br>";
 
                 if ($notFound > 0) {
-                    $successMessage .= "🔎 {$notFound} booking tidak ditemukan di SeaRates (belum terdaftar atau nomor salah).<br>";
+                    $successMessage .= "🔎 {$notFound} booking tidak ditemukan di SeaRates (belum terdaftar atau nomor salah):<br>";
+                    foreach ($apiResults['not_found'] as $notFoundBooking) {
+                        $successMessage .= "&nbsp;&nbsp;• {$notFoundBooking}<br>";
+                    }
                 }
                 if ($failed > 0) {
                     $successMessage .= "⚠️ {$failed} booking gagal setelah 3x retry. Coba lagi via menu Update Tracking.<br>";
