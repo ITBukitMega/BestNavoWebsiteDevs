@@ -87,7 +87,7 @@
         .status-planned:hover { background-color: #fdc870; }
         .status-planned.active { background-color: #fcb83f; color: white; border-color: #e0a020; }
         .status-badge { background-color: white; color: #6b7280; font-size: 0.7rem; padding: 2px 6px; border-radius: 8px; font-weight: 600; }
-        
+
         /* Search Box Styling */
         .search-container { position: relative; }
         .search-input { width: 100%; padding: 0.625rem 2.5rem 0.625rem 2.75rem; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 12px; font-size: 0.875rem; transition: all 0.2s ease; background-color: rgba(255, 255, 255, 0.95); }
@@ -101,7 +101,7 @@
         .search-results-info { font-size: 0.8rem; color: #374151; display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.5rem 1rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
         .search-results-info .keyword { color: #059669; font-weight: 600; }
         .search-active-tag { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; }
-        
+
         /* COMPACT TABLE STYLING */
         .compact-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.75rem; }
         .compact-table th { padding: 0.65rem 0.5rem; text-align: left; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: #6b7280; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
@@ -123,22 +123,22 @@
         .compact-table .col-for { min-width: 70px; }
         .compact-table .col-atd { min-width: 85px; }
         .compact-table .col-ata { min-width: 85px; }
-        .compact-table .col-actions { min-width: 80px; }
-        
+        .compact-table .col-actions { min-width: 110px; }
+
         /* Checkbox Styling */
         .custom-checkbox { width: 18px; height: 18px; cursor: pointer; border: 2px solid #d1d5db; border-radius: 4px; transition: all 0.2s ease; appearance: none; -webkit-appearance: none; -moz-appearance: none; background-color: white; position: relative; }
         .custom-checkbox:hover { border-color: #10b981; transform: scale(1.1); }
         .custom-checkbox:checked { background-color: #10b981; border-color: #10b981; }
         .custom-checkbox:checked::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 12px; font-weight: bold; }
         .custom-checkbox:focus { outline: none; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
-        
+
         /* Mark as Completed Button */
         .mark-completed-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3); }
         .mark-completed-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); background: linear-gradient(135deg, #059669, #047857); }
         .mark-completed-btn:active { transform: translateY(0); }
         .mark-completed-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
         .mark-completed-btn .badge { background-color: rgba(255, 255, 255, 0.3); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; min-width: 20px; text-align: center; }
-        
+
         /* Selection Info Bar */
         .selection-info-bar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 16px 24px; border-radius: 16px; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 16px; z-index: 100; transition: all 0.3s ease; }
         .selection-info-bar.show { transform: translateX(-50%) translateY(0); }
@@ -149,12 +149,12 @@
         .selection-info-bar .btn-complete:hover { background-color: #f0fdfa; transform: scale(1.05); }
         .selection-info-bar .btn-cancel { background-color: rgba(255, 255, 255, 0.2); color: white; }
         .selection-info-bar .btn-cancel:hover { background-color: rgba(255, 255, 255, 0.3); }
-        
+
         /* Status BM Badge */
         .status-bm-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; margin-left: 6px; }
         .status-bm-delivered { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
         .status-bm-delivered svg { width: 12px; height: 12px; }
-        
+
         /* Pagination Styling */
         .pagination { display: flex; list-style: none; padding: 0; margin: 0; gap: 0.25rem; }
         .pagination li { display: flex; }
@@ -163,6 +163,11 @@
         .pagination li a:hover { color: #10b981; background-color: #f0fdfa; border-color: #d1fae5; z-index: 1; }
         .pagination li.active span { color: white; background-color: #10b981; border: 1px solid #10b981; z-index: 2; }
         .pagination li.disabled span { color: #9ca3af; background-color: #f3f4f6; border: 1px solid #e5e7eb; cursor: not-allowed; }
+
+        /* Edit Modal Input Styling */
+        .edit-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 0.875rem; border: 1.5px solid #d1d5db; border-radius: 0.5rem; transition: all 0.2s ease; color: #374151; background-color: #fff; }
+        .edit-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+        .edit-label { display: block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin-bottom: 0.3rem; }
     </style>
 </head>
 
@@ -336,13 +341,31 @@
                                         <td class="col-ata">{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                                         <td class="col-actions" onclick="event.stopPropagation()">
                                             @if(session('is_admin') || session('is_contributor'))
-                                            <button onclick="deleteShipment('{{ $shipment->booking_number }}')" class="inline-flex items-center px-2 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-md transition-all duration-200 shadow-sm hover:shadow-md">
-                                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>Delete
-                                            </button>
+                                            {{-- Admin/Contributor: Edit + Delete --}}
+                                            <div class="flex items-center gap-1">
+                                                <button onclick="editShipment('{{ $shipment->booking_number }}')" 
+                                                        class="inline-flex items-center px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-md transition-all duration-200 shadow-sm hover:shadow-md">
+                                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                    </svg>Edit
+                                                </button>
+                                                <button onclick="deleteShipment('{{ $shipment->booking_number }}')" 
+                                                        class="inline-flex items-center px-2 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-md transition-all duration-200 shadow-sm hover:shadow-md">
+                                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                    </svg>Delete
+                                                </button>
+                                            </div>
                                             @else
-                                            <button disabled class="inline-flex items-center px-2 py-1.5 bg-gray-400 text-gray-600 text-xs font-medium rounded-md cursor-not-allowed opacity-50" title="No permission">
-                                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>Delete
-                                            </button>
+                                            {{-- Viewer: disabled buttons --}}
+                                            <div class="flex items-center gap-1">
+                                                <button disabled class="inline-flex items-center px-2 py-1.5 bg-gray-300 text-gray-500 text-xs font-medium rounded-md cursor-not-allowed opacity-50" title="No permission">
+                                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Edit
+                                                </button>
+                                                <button disabled class="inline-flex items-center px-2 py-1.5 bg-gray-400 text-gray-600 text-xs font-medium rounded-md cursor-not-allowed opacity-50" title="No permission">
+                                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>Delete
+                                                </button>
+                                            </div>
                                             @endif
                                         </td>
                                     </tr>
@@ -398,6 +421,124 @@
         </main>
     </div>
 
+    <!-- ========================================== -->
+    <!-- EDIT SHIPMENT MODAL                        -->
+    <!-- ========================================== -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" style="animation: scaleUp 0.2s ease-out;">
+
+            {{-- Header --}}
+            <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-700 rounded-t-2xl flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Edit Shipment</h3>
+                        <p class="text-blue-100 text-xs font-mono" id="editModalBookingLabel">—</p>
+                    </div>
+                </div>
+                <button onclick="closeEditModal()" class="text-white/70 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-white/10">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            {{-- Form Body --}}
+            <div class="px-6 py-5 space-y-4">
+                <input type="hidden" id="editBookingNumber">
+
+                {{-- Row 1: PO Date & PO Number --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="edit-label">PO Date</label>
+                        <input type="date" id="edit_po_date" class="edit-input">
+                    </div>
+                    <div>
+                        <label class="edit-label">PO Number</label>
+                        <input type="text" id="edit_po_number" class="edit-input" placeholder="e.g. PO-2025-001">
+                    </div>
+                </div>
+
+                {{-- Row 2: Supplier --}}
+                <div>
+                    <label class="edit-label">Supplier Name</label>
+                    <input type="text" id="edit_supplier_name" class="edit-input" placeholder="Supplier Name">
+                </div>
+
+                {{-- Row 3: Lot Month, Lot Intake, Grade --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="edit-label">Lot Month</label>
+                        <input type="text" id="edit_lot_month" class="edit-input" placeholder="e.g. JAN 2025">
+                    </div>
+                    <div>
+                        <label class="edit-label">Lot Intake</label>
+                        <input type="text" id="edit_lot_intake" class="edit-input" placeholder="Lot Intake">
+                    </div>
+                    <div>
+                        <label class="edit-label">Grade</label>
+                        <input type="text" id="edit_grade" class="edit-input" placeholder="Grade">
+                    </div>
+                </div>
+
+                {{-- Row 4: Product Desc & Quantity --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="edit-label">Product Description</label>
+                        <input type="text" id="edit_product_description" class="edit-input" placeholder="Product Description">
+                    </div>
+                    <div>
+                        <label class="edit-label">Product Quantity</label>
+                        <input type="text" id="edit_product_quantity" class="edit-input" placeholder="e.g. 500 MT">
+                    </div>
+                </div>
+
+                {{-- Row 5: Site & For --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="edit-label">Site</label>
+                        <input type="text" id="edit_site" class="edit-input" placeholder="Site">
+                    </div>
+                    <div>
+                        <label class="edit-label">For</label>
+                        <input type="text" id="edit_for" class="edit-input" placeholder="For">
+                    </div>
+                </div>
+
+                {{-- Row 6: Promised ETD & ETA --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="edit-label">Promised ETD</label>
+                        <input type="date" id="edit_promised_etd" class="edit-input">
+                    </div>
+                    <div>
+                        <label class="edit-label">Promised ETA</label>
+                        <input type="date" id="edit_promised_eta" class="edit-input">
+                    </div>
+                </div>
+            </div>
+
+            {{-- Footer --}}
+            <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl flex items-center justify-end gap-3">
+                <button onclick="closeEditModal()" 
+                        class="px-5 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-all">
+                    Cancel
+                </button>
+                <button onclick="saveEdit()" 
+                        class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white text-sm font-semibold rounded-xl transition-all shadow-sm hover:shadow-md">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Selection Info Bar (Floating) -->
     <div class="selection-info-bar" id="selectionInfoBar">
         <div class="count" id="selectionCount">0</div>
@@ -424,23 +565,18 @@
         let openDropdowns = new Set();
         let selectedBookings = new Set();
 
-        // Search functionality
+        // ============================================
+        // INIT
+        // ============================================
         document.addEventListener('DOMContentLoaded', function() {
             const searchInput = document.getElementById('globalSearch');
             const searchClear = document.getElementById('searchClear');
-            const searchForm = document.getElementById('searchForm');
-            
+
             if (searchInput) {
-                // Show/hide clear button
                 searchInput.addEventListener('input', function() {
-                    if (this.value.length > 0) {
-                        searchClear.classList.add('show');
-                    } else {
-                        searchClear.classList.remove('show');
-                    }
+                    searchClear.classList.toggle('show', this.value.length > 0);
                 });
-                
-                // Clear search
+
                 searchClear.addEventListener('click', function() {
                     searchInput.value = '';
                     searchClear.classList.remove('show');
@@ -449,8 +585,7 @@
                     url.searchParams.delete('page');
                     window.location.href = url.toString();
                 });
-                
-                // Keyboard shortcuts
+
                 document.addEventListener('keydown', function(e) {
                     if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
                         e.preventDefault();
@@ -464,39 +599,155 @@
                     }
                 });
             }
-            
+
             // Load container counts
             if (allShipments && allShipments.length > 0) {
-                allShipments.forEach(function(shipment) { 
-                    if (shipment.booking_number) { 
-                        loadContainerCount(shipment.booking_number); 
-                    } 
+                allShipments.forEach(function(shipment) {
+                    if (shipment.booking_number) {
+                        loadContainerCount(shipment.booking_number);
+                    }
                 });
             }
-            
-            // Success notification
+
+            // Close edit modal on backdrop click
+            document.getElementById('editModal').addEventListener('click', function(e) {
+                if (e.target === this) closeEditModal();
+            });
+
             setTimeout(function() { showNotification('Ocean Shipments loaded successfully', 'success'); }, 500);
         });
 
-        // Selection Management
+        // ============================================
+        // EDIT SHIPMENT
+        // ============================================
+        function editShipment(bookingNumber) {
+            const shipment = allShipments.find(s => String(s.booking_number) === String(bookingNumber));
+
+            document.getElementById('editBookingNumber').value = bookingNumber;
+            document.getElementById('editModalBookingLabel').textContent = bookingNumber;
+
+            // Helper: format any date string/value to YYYY-MM-DD for input[type=date]
+            function toInputDate(val) {
+                if (!val) return '';
+                try {
+                    return new Date(val).toISOString().substring(0, 10);
+                } catch(e) {
+                    return String(val).substring(0, 10);
+                }
+            }
+
+            if (shipment) {
+                document.getElementById('edit_po_date').value             = toInputDate(shipment.po_date);
+                document.getElementById('edit_po_number').value           = shipment.po_number || '';
+                document.getElementById('edit_supplier_name').value       = shipment.supplier_name || '';
+                document.getElementById('edit_lot_month').value           = shipment.lot_month || '';
+                document.getElementById('edit_lot_intake').value          = shipment.lot_intake || '';
+                document.getElementById('edit_grade').value               = shipment.grade || '';
+                document.getElementById('edit_product_description').value = shipment.product_description || '';
+                document.getElementById('edit_product_quantity').value    = shipment.product_quantity || '';
+                document.getElementById('edit_site').value                = shipment.site || '';
+                document.getElementById('edit_for').value                 = shipment.for || '';
+                document.getElementById('edit_promised_etd').value        = toInputDate(shipment.promised_etd);
+                document.getElementById('edit_promised_eta').value        = toInputDate(shipment.promised_eta);
+            } else {
+                // Clear form if shipment not found in current page data
+                ['edit_po_date','edit_po_number','edit_supplier_name','edit_lot_month',
+                 'edit_lot_intake','edit_grade','edit_product_description','edit_product_quantity',
+                 'edit_site','edit_for','edit_promised_etd','edit_promised_eta'].forEach(id => {
+                    document.getElementById(id).value = '';
+                });
+            }
+
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveEdit() {
+            const bookingNumber = document.getElementById('editBookingNumber').value;
+            if (!bookingNumber) return;
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            const payload = {
+                po_date:             document.getElementById('edit_po_date').value             || null,
+                po_number:           document.getElementById('edit_po_number').value           || null,
+                supplier_name:       document.getElementById('edit_supplier_name').value       || null,
+                lot_month:           document.getElementById('edit_lot_month').value           || null,
+                lot_intake:          document.getElementById('edit_lot_intake').value          || null,
+                grade:               document.getElementById('edit_grade').value               || null,
+                product_description: document.getElementById('edit_product_description').value || null,
+                product_quantity:    document.getElementById('edit_product_quantity').value    || null,
+                site:                document.getElementById('edit_site').value                || null,
+                for:                 document.getElementById('edit_for').value                 || null,
+                promised_etd:        document.getElementById('edit_promised_etd').value        || null,
+                promised_eta:        document.getElementById('edit_promised_eta').value        || null,
+            };
+
+            // Show loading
+            Swal.fire({
+                title: 'Saving...',
+                html: 'Updating shipment data, please wait...',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            try {
+                const response = await fetch('/ocean-shipments/' + encodeURIComponent(bookingNumber), {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    closeEditModal();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Updated!',
+                        html: `<p class="text-gray-700">${data.message}</p>`,
+                        confirmButtonColor: '#2563eb',
+                        timer: 2500,
+                        timerProgressBar: true
+                    }).then(() => window.location.reload());
+                } else {
+                    throw new Error(data.message || 'Failed to update shipment');
+                }
+            } catch (error) {
+                console.error('Edit error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Update Failed',
+                    text: error.message || 'An error occurred while updating the shipment.',
+                    confirmButtonColor: '#2563eb'
+                });
+            }
+        }
+
+        // ============================================
+        // SELECTION MANAGEMENT
+        // ============================================
         function toggleSelectAll() {
             const selectAll = document.getElementById('selectAll');
             const checkboxes = document.querySelectorAll('.shipment-checkbox:not(:disabled)');
-            
             checkboxes.forEach(checkbox => {
                 checkbox.checked = selectAll.checked;
-                const bookingNumber = checkbox.value;
                 const row = checkbox.closest('tr');
-                
-                if (selectAll.checked) {
-                    selectedBookings.add(bookingNumber);
-                    row.classList.add('selected');
-                } else {
-                    selectedBookings.delete(bookingNumber);
-                    row.classList.remove('selected');
-                }
+                if (selectAll.checked) { selectedBookings.add(checkbox.value); row.classList.add('selected'); }
+                else { selectedBookings.delete(checkbox.value); row.classList.remove('selected'); }
             });
-            
             updateSelection();
         }
 
@@ -504,51 +755,29 @@
             const checkboxes = document.querySelectorAll('.shipment-checkbox:checked:not(:disabled)');
             const selectAll = document.getElementById('selectAll');
             const allCheckboxes = document.querySelectorAll('.shipment-checkbox:not(:disabled)');
-            
-            // Update selectedBookings Set
             selectedBookings.clear();
             checkboxes.forEach(checkbox => {
                 selectedBookings.add(checkbox.value);
                 checkbox.closest('tr').classList.add('selected');
             });
-            
-            // Remove selected class from unchecked rows
             document.querySelectorAll('.shipment-checkbox:not(:checked)').forEach(checkbox => {
                 checkbox.closest('tr').classList.remove('selected');
             });
-            
-            // Update select all checkbox
             selectAll.checked = allCheckboxes.length > 0 && checkboxes.length === allCheckboxes.length;
             selectAll.indeterminate = checkboxes.length > 0 && checkboxes.length < allCheckboxes.length;
-            
-            // Update UI
             const count = selectedBookings.size;
-            const markCompletedBtn = document.getElementById('markCompletedBtn');
-            const selectedCountBadge = document.getElementById('selectedCountBadge');
-            const selectionInfoBar = document.getElementById('selectionInfoBar');
-            const selectionCount = document.getElementById('selectionCount');
-            
-            selectedCountBadge.textContent = count;
-            selectionCount.textContent = count;
-            
-            if (count > 0) {
-                markCompletedBtn.disabled = false;
-                selectionInfoBar.classList.add('show');
-            } else {
-                markCompletedBtn.disabled = true;
-                selectionInfoBar.classList.remove('show');
-            }
+            document.getElementById('selectedCountBadge').textContent = count;
+            document.getElementById('selectionCount').textContent = count;
+            document.getElementById('markCompletedBtn').disabled = count === 0;
+            document.getElementById('selectionInfoBar').classList.toggle('show', count > 0);
         }
 
         function clearSelection() {
-            const checkboxes = document.querySelectorAll('.shipment-checkbox');
-            const selectAll = document.getElementById('selectAll');
-            
-            checkboxes.forEach(checkbox => {
+            document.querySelectorAll('.shipment-checkbox').forEach(checkbox => {
                 checkbox.checked = false;
                 checkbox.closest('tr').classList.remove('selected');
             });
-            
+            const selectAll = document.getElementById('selectAll');
             selectAll.checked = false;
             selectAll.indeterminate = false;
             selectedBookings.clear();
@@ -556,106 +785,39 @@
         }
 
         function showMarkCompletedConfirmation() {
-            if (selectedBookings.size === 0) {
-                showNotification('Please select at least one shipment', 'warning');
-                return;
-            }
-            
+            if (selectedBookings.size === 0) { showNotification('Please select at least one shipment', 'warning'); return; }
             const bookingList = Array.from(selectedBookings).join(', ');
-            
             Swal.fire({
                 title: 'Mark as Completed?',
-                html: `
-                    <div class="text-left">
-                        <p class="mb-3 text-gray-700">You are about to mark <strong class="text-emerald-600">${selectedBookings.size} shipment(s)</strong> as completed:</p>
-                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4 max-h-40 overflow-y-auto">
-                            <p class="text-sm font-mono text-gray-600">${bookingList}</p>
-                        </div>
-                        <div class="bg-emerald-50 border-l-4 border-emerald-500 p-3 rounded">
-                            <p class="text-sm text-emerald-700 mb-2"><strong>This action will:</strong></p>
-                            <ul class="text-sm text-emerald-600 ml-4 list-disc space-y-1">
-                                <li>Update status_BM to "Delivered" in Ocean Shipments table</li>
-                                <li>Mark shipments as completed in the system</li>
-                                <li>Log this action for audit purposes</li>
-                                <li>Can be reset by setting status_BM to NULL</li>
-                            </ul>
-                        </div>
-                    </div>
-                `,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#10b981',
-                cancelButtonColor: '#6b7280',
+                html: `<div class="text-left"><p class="mb-3 text-gray-700">You are about to mark <strong class="text-emerald-600">${selectedBookings.size} shipment(s)</strong> as completed:</p><div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4 max-h-40 overflow-y-auto"><p class="text-sm font-mono text-gray-600">${bookingList}</p></div><div class="bg-emerald-50 border-l-4 border-emerald-500 p-3 rounded"><p class="text-sm text-emerald-700 mb-2"><strong>This action will:</strong></p><ul class="text-sm text-emerald-600 ml-4 list-disc space-y-1"><li>Update status_BM to "Delivered"</li><li>Log this action for audit purposes</li></ul></div></div>`,
+                icon: 'question', showCancelButton: true, confirmButtonColor: '#10b981', cancelButtonColor: '#6b7280',
                 confirmButtonText: '<svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Yes, Mark as Completed',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
-                focusCancel: true,
-                customClass: {
-                    popup: 'rounded-2xl shadow-2xl',
-                    confirmButton: 'rounded-xl font-bold px-6 py-3',
-                    cancelButton: 'rounded-xl font-bold px-6 py-3'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    markAsCompleted();
-                }
-            });
+                cancelButtonText: 'Cancel', reverseButtons: true, focusCancel: true,
+                customClass: { popup: 'rounded-2xl shadow-2xl', confirmButton: 'rounded-xl font-bold px-6 py-3', cancelButton: 'rounded-xl font-bold px-6 py-3' }
+            }).then((result) => { if (result.isConfirmed) { markAsCompleted(); } });
         }
 
         async function markAsCompleted() {
-            Swal.fire({
-                title: 'Processing...',
-                html: 'Marking shipments as completed, please wait...',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
-            });
-            
+            Swal.fire({ title: 'Processing...', html: 'Marking shipments as completed, please wait...', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
             const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            const bookingNumbers = Array.from(selectedBookings);
-            
             try {
                 const response = await fetch('/ocean-shipments/mark-completed', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        booking_numbers: bookingNumbers
-                    })
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
+                    body: JSON.stringify({ booking_numbers: Array.from(selectedBookings) })
                 });
-                
                 const data = await response.json();
-                
                 if (data.status === 'success' || data.status === 'partial') {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Success!',
-                        html: `<p class="text-gray-700">${data.message}</p>`,
-                        confirmButtonColor: '#10b981',
-                        timer: 3000,
-                        timerProgressBar: true
-                    }).then(() => {
-                        window.location.reload();
-                    });
-                } else {
-                    throw new Error(data.message || 'Failed to mark shipments as completed');
-                }
+                    Swal.fire({ icon: 'success', title: 'Success!', html: `<p class="text-gray-700">${data.message}</p>`, confirmButtonColor: '#10b981', timer: 3000, timerProgressBar: true }).then(() => window.location.reload());
+                } else { throw new Error(data.message || 'Failed'); }
             } catch (error) {
-                console.error('Mark completed error:', error);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: error.message || 'An error occurred while marking shipments as completed',
-                    confirmButtonColor: '#10b981'
-                });
+                Swal.fire({ icon: 'error', title: 'Error', text: error.message || 'An error occurred', confirmButtonColor: '#10b981' });
             }
         }
 
+        // ============================================
+        // CONTAINERS
+        // ============================================
         function goToTracking(bookingNumber) {
             if (!bookingNumber) return;
             showNotification('Redirecting to tracking for ' + bookingNumber + '...', 'info');
@@ -716,97 +878,101 @@
                 if (!response.ok) throw new Error('Failed to fetch container data');
                 const data = await response.json();
                 containerCache[bookingNumber] = data.containers || [];
-                const containerCount = containerCache[bookingNumber].length;
-                if (containerCount > 0) { countBadge.textContent = containerCount; countBadge.classList.remove('hidden'); }
+                if (containerCache[bookingNumber].length > 0) { countBadge.textContent = containerCache[bookingNumber].length; countBadge.classList.remove('hidden'); }
                 renderContainerGrid(bookingNumber, containerCache[bookingNumber]);
             } catch (error) {
-                console.error('Error loading container data:', error);
-                containerContent.innerHTML = '<div class="text-center py-6"><svg class="w-6 h-6 mx-auto mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><p class="text-gray-500 text-sm">Failed to load container data</p></div>';
+                containerContent.innerHTML = '<div class="text-center py-6"><p class="text-gray-500 text-sm">Failed to load container data</p></div>';
             }
         }
 
         function renderContainerGrid(bookingNumber, containers) {
             const containerContent = document.getElementById('container-content-' + bookingNumber);
             if (!containers || containers.length === 0) {
-                containerContent.innerHTML = '<div class="text-center py-6"><svg class="w-6 h-6 mx-auto mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><p class="text-gray-500 text-xs">No containers found</p></div>';
+                containerContent.innerHTML = '<div class="text-center py-6"><p class="text-gray-500 text-xs">No containers found</p></div>';
                 return;
             }
             let html = '<div class="container-grid">';
             containers.forEach(container => {
                 const statusClass = getContainerStatusClass(container.status);
-                html += '<div class="container-card"><div class="flex items-center justify-between mb-2"><div class="flex items-center space-x-2"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><span class="font-bold text-gray-900 text-sm">' + (container.number || 'N/A') + '</span></div><span class="container-status ' + statusClass + '">' + (container.status || 'Unknown') + '</span></div><div class="space-y-1 text-xs text-gray-600"><div class="flex justify-between"><span>Type:</span><span class="font-medium">' + (container.size_type || 'N/A') + '</span></div><div class="flex justify-between"><span>ISO Code:</span><span class="font-medium">' + (container.iso_code || 'N/A') + '</span></div></div></div>';
+                html += `<div class="container-card"><div class="flex items-center justify-between mb-2"><span class="font-bold text-gray-900 text-sm">${container.number || 'N/A'}</span><span class="container-status ${statusClass}">${container.status || 'Unknown'}</span></div><div class="space-y-1 text-xs text-gray-600"><div class="flex justify-between"><span>Type:</span><span class="font-medium">${container.size_type || 'N/A'}</span></div><div class="flex justify-between"><span>ISO Code:</span><span class="font-medium">${container.iso_code || 'N/A'}</span></div></div></div>`;
             });
             html += '</div>';
             containerContent.innerHTML = html;
         }
 
         function getContainerStatusClass(status) {
-            const statusLower = (status || '').toLowerCase();
-            if (statusLower.includes('delivered')) return 'status-delivered';
-            if (statusLower.includes('transit') || statusLower.includes('transport')) return 'status-in-transit';
-            if (statusLower.includes('pending') || statusLower.includes('waiting')) return 'status-pending';
+            const s = (status || '').toLowerCase();
+            if (s.includes('delivered')) return 'status-delivered';
+            if (s.includes('transit') || s.includes('transport')) return 'status-in-transit';
+            if (s.includes('pending') || s.includes('waiting')) return 'status-pending';
             return 'status-active';
-        }
-
-        function showNotification(message, type) {
-            type = type || 'info';
-            const colors = { success: 'from-emerald-500 to-green-600', error: 'from-red-500 to-red-600', info: 'from-gray-500 to-gray-600', warning: 'from-yellow-500 to-orange-600' };
-            const notification = document.createElement('div');
-            notification.className = 'fixed top-6 right-6 z-50 p-3 rounded-xl text-white font-medium shadow-lg transform translate-x-full transition-transform duration-300 bg-gradient-to-r ' + colors[type];
-            notification.innerHTML = '<div class="flex items-center space-x-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span class="text-sm">' + message + '</span></div>';
-            document.body.appendChild(notification);
-            setTimeout(function() { notification.classList.remove('translate-x-full'); }, 100);
-            setTimeout(function() { notification.classList.add('translate-x-full'); setTimeout(function() { if (document.body.contains(notification)) { document.body.removeChild(notification); } }, 300); }, 3000);
         }
 
         async function loadContainerCount(bookingNumber) {
             try {
                 const response = await fetch('/api/containers/' + encodeURIComponent(bookingNumber) + '/count', {
-                    method: 'GET', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') }
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') }
                 });
                 if (response.ok) {
                     const data = await response.json();
                     const countBadge = document.getElementById('container-count-' + bookingNumber);
                     if (countBadge && data.count > 0) { countBadge.textContent = data.count; countBadge.classList.remove('hidden'); }
                 }
-            } catch (error) { console.error('Error loading container count:', error); }
+            } catch (error) {}
         }
 
-        document.addEventListener('keydown', function(event) { 
-            if (event.key === 'Escape') { 
-                closeAllContainerSections();
-                if (selectedBookings.size > 0) {
-                    clearSelection();
-                }
-            } 
-        });
-        
-        document.addEventListener('click', function(event) { 
-            if (!event.target.closest('.container-section') && !event.target.closest('[onclick*="toggleContainerSection"]')) { 
-                closeAllContainerSections(); 
-            } 
-        });
-
+        // ============================================
+        // DELETE
+        // ============================================
         function deleteShipment(bookingNumber) {
             Swal.fire({
                 title: 'Delete Shipment?',
-                html: '<div class="text-left"><p class="mb-2">Are you sure you want to delete shipment:</p><p class="font-bold text-emerald-600 mb-3">' + bookingNumber + '</p><div class="bg-red-50 border-l-4 border-red-500 p-3 rounded"><p class="text-sm text-red-700"><strong>Warning:</strong> This will permanently delete:</p><ul class="text-sm text-red-600 mt-2 ml-4 list-disc"><li>Shipment data from database</li><li>All tracking data</li><li>All container data</li><li>All events and routes</li></ul><p class="text-sm text-red-700 mt-2 font-semibold">This action cannot be undone!</p></div></div>',
-                icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', cancelButtonColor: '#6b7280', confirmButtonText: 'Yes, Delete It', cancelButtonText: 'Cancel', reverseButtons: true, focusCancel: true
+                html: `<div class="text-left"><p class="mb-2">Are you sure you want to delete shipment:</p><p class="font-bold text-emerald-600 mb-3">${bookingNumber}</p><div class="bg-red-50 border-l-4 border-red-500 p-3 rounded"><p class="text-sm text-red-700"><strong>Warning:</strong> This will permanently delete all related data.</p><p class="text-sm text-red-700 mt-2 font-semibold">This action cannot be undone!</p></div></div>`,
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, Delete It', cancelButtonText: 'Cancel', reverseButtons: true, focusCancel: true
             }).then(function(result) {
                 if (result.isConfirmed) {
-                    Swal.fire({ title: 'Deleting...', html: 'Please wait while we delete the shipment data.', allowOutsideClick: false, allowEscapeKey: false, didOpen: function() { Swal.showLoading(); } });
+                    Swal.fire({ title: 'Deleting...', html: 'Please wait...', allowOutsideClick: false, allowEscapeKey: false, didOpen: function() { Swal.showLoading(); } });
                     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
                     fetch('/ocean-shipments/' + bookingNumber, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json', 'Content-Type': 'application/json' } })
-                    .then(function(response) { return response.json(); })
+                    .then(r => r.json())
                     .then(function(data) {
                         if (data.status === 'success') {
-                            Swal.fire({ icon: 'success', title: 'Deleted!', text: data.message || 'Shipment has been deleted successfully.', confirmButtonColor: '#059669', timer: 3000, timerProgressBar: true }).then(function() { window.location.reload(); });
-                        } else { throw new Error(data.message || 'Failed to delete shipment'); }
+                            Swal.fire({ icon: 'success', title: 'Deleted!', text: data.message || 'Shipment deleted.', confirmButtonColor: '#059669', timer: 3000, timerProgressBar: true }).then(() => window.location.reload());
+                        } else { throw new Error(data.message || 'Failed'); }
                     })
-                    .catch(function(error) { console.error('Delete error:', error); Swal.fire({ icon: 'error', title: 'Delete Failed', text: error.message || 'An error occurred while deleting the shipment.', confirmButtonColor: '#059669' }); });
+                    .catch(function(error) { Swal.fire({ icon: 'error', title: 'Delete Failed', text: error.message, confirmButtonColor: '#059669' }); });
                 }
             });
         }
+
+        // ============================================
+        // NOTIFICATIONS & KEYBOARD
+        // ============================================
+        function showNotification(message, type) {
+            type = type || 'info';
+            const colors = { success: 'from-emerald-500 to-green-600', error: 'from-red-500 to-red-600', info: 'from-gray-500 to-gray-600', warning: 'from-yellow-500 to-orange-600' };
+            const notification = document.createElement('div');
+            notification.className = `fixed top-6 right-6 z-50 p-3 rounded-xl text-white font-medium shadow-lg transform translate-x-full transition-transform duration-300 bg-gradient-to-r ${colors[type]}`;
+            notification.innerHTML = `<div class="flex items-center space-x-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span class="text-sm">${message}</span></div>`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.classList.remove('translate-x-full'), 100);
+            setTimeout(() => { notification.classList.add('translate-x-full'); setTimeout(() => { if (document.body.contains(notification)) document.body.removeChild(notification); }, 300); }, 3000);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeAllContainerSections();
+                closeEditModal();
+                if (selectedBookings.size > 0) clearSelection();
+            }
+        });
+
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.container-section') && !event.target.closest('[onclick*="toggleContainerSection"]')) {
+                closeAllContainerSections();
+            }
+        });
     </script>
 </body>
 </html>

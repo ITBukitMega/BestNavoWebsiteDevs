@@ -185,52 +185,34 @@ class OceanShipmentsController extends Controller
                 $query->where('MstTracking.status', $request->status);
             }
 
-            // Search by booking number
             if ($request->filled('booking_number')) {
                 $query->where("{$tableName}.booking_number", 'like', '%' . $request->booking_number . '%');
             }
-
-            // Search by po date
             if ($request->filled('po_date')) {
                 $query->where("{$tableName}.po_date", 'like', '%' . $request->po_date . '%');
             }
-
-            // Search by po_number
             if ($request->filled('po_number')) {
                 $query->where("{$tableName}.po_number", 'like', '%' . $request->po_number . '%');
             }
-
-            // Search by supplier_name
             if ($request->filled('supplier_name')) {
                 $query->where("{$tableName}.supplier_name", 'like', '%' . $request->supplier_name . '%');
             }
-
-            // Search by ocean line
             if ($request->filled('ocean_line')) {
                 $query->where('MstTracking.sealine_name', 'like', '%' . $request->ocean_line . '%');
             }
-
-            // Search by lot month
             if ($request->filled('lot_month')) {
                 $query->where("{$tableName}.lot_month", 'like', '%' . $request->lot_month . '%');
             }
-
-            // Search by lot intake
             if ($request->filled('lot_intake')) {
                 $query->where("{$tableName}.lot_intake", 'like', '%' . $request->lot_intake . '%');
             }
-
-            // Search by product description
             if ($request->filled('product_description')) {
                 $query->where("{$tableName}.product_description", 'like', '%' . $request->product_description . '%');
             }
-
-            // Search by site
             if ($request->filled('site')) {
                 $query->where("{$tableName}.site", 'like', '%' . $request->site . '%');
             }
 
-            // Group by
             $query->groupBy(
                 "{$tableName}.id",
                 "{$tableName}.booking_number",
@@ -422,70 +404,143 @@ class OceanShipmentsController extends Controller
      * Updates status_BM field in Xls_OceanShipment table
      */
     public function markAsCompleted(Request $request)
-{
-    // Tambahkan header JSON di awal
-    header('Content-Type: application/json');
-    
-    try {
-        $request->validate([
-            'booking_numbers' => 'required|array|min:1',
-            'booking_numbers.*' => 'required|string'
-        ]);
-
-        DB::beginTransaction();
-
-        $bookingNumbers = $request->booking_numbers;
-        $updatedCount = 0;
-        $failedBookings = [];
-
-        foreach ($bookingNumbers as $bookingNumber) {
-            $updated = Xls_OceanShipmentFix::where('booking_number', $bookingNumber)
-                ->update([
-                    'status_BM' => 'Delivered',
-                    'updated_at' => Carbon::now('Asia/Jakarta')
-                ]);
-
-            if ($updated) {
-                $updatedCount++;
-                
-                LogModel::create([
-                    'EmpID' => session('EmpID'),
-                    'EmpName' => session('EmpName'),
-                    'Action' => 'Mark as Completed',
-                    'BookingNumber' => $bookingNumber,
-                    'CreatedAt' => Carbon::now('Asia/Jakarta')
-                ]);
-            } else {
-                $failedBookings[] = $bookingNumber;
-            }
-        }
-
-        DB::commit();
-
-        // Return JSON response
-        return response()->json([
-            'status' => 'success',
-            'message' => $updatedCount . ' shipment(s) marked as completed successfully',
-            'updated_count' => $updatedCount
-        ], 200);
-
-    } catch (\Illuminate\Validation\ValidationException $e) {
-        DB::rollBack();
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Validation failed',
-            'errors' => $e->errors()
-        ], 422);
+    {
+        header('Content-Type: application/json');
         
-    } catch (\Exception $e) {
-        DB::rollBack();
-        LogFacade::error("Error marking shipments as completed: " . $e->getMessage());
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Failed to mark shipments as completed: ' . $e->getMessage()
-        ], 500);
+        try {
+            $request->validate([
+                'booking_numbers' => 'required|array|min:1',
+                'booking_numbers.*' => 'required|string'
+            ]);
+
+            DB::beginTransaction();
+
+            $bookingNumbers = $request->booking_numbers;
+            $updatedCount = 0;
+            $failedBookings = [];
+
+            foreach ($bookingNumbers as $bookingNumber) {
+                $updated = Xls_OceanShipmentFix::where('booking_number', $bookingNumber)
+                    ->update([
+                        'status_BM' => 'Delivered',
+                        'updated_at' => Carbon::now('Asia/Jakarta')
+                    ]);
+
+                if ($updated) {
+                    $updatedCount++;
+                    
+                    LogModel::create([
+                        'EmpID' => session('EmpID'),
+                        'EmpName' => session('EmpName'),
+                        'Action' => 'Mark as Completed',
+                        'BookingNumber' => $bookingNumber,
+                        'CreatedAt' => Carbon::now('Asia/Jakarta')
+                    ]);
+                } else {
+                    $failedBookings[] = $bookingNumber;
+                }
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $updatedCount . ' shipment(s) marked as completed successfully',
+                'updated_count' => $updatedCount
+            ], 200);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            DB::rollBack();
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            LogFacade::error("Error marking shipments as completed: " . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to mark shipments as completed: ' . $e->getMessage()
+            ], 500);
+        }
     }
-}
+
+    /**
+     * Update a shipment's editable fields
+     * Only accessible by Admin and Contributor roles
+     */
+    public function update(Request $request, $bookingNumber)
+    {
+        try {
+            $request->validate([
+                'po_date'             => 'nullable|date',
+                'po_number'           => 'nullable|string|max:255',
+                'supplier_name'       => 'nullable|string|max:255',
+                'lot_month'           => 'nullable|string|max:50',
+                'lot_intake'          => 'nullable|string|max:50',
+                'grade'               => 'nullable|string|max:50',
+                'product_description' => 'nullable|string|max:500',
+                'product_quantity'    => 'nullable|string|max:100',
+                'site'                => 'nullable|string|max:100',
+                'for'                 => 'nullable|string|max:100',
+                'promised_etd'        => 'nullable|date',
+                'promised_eta'        => 'nullable|date',
+            ]);
+
+            $booking = Xls_OceanShipmentFix::where('booking_number', $bookingNumber)->first();
+
+            if (!$booking) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'Booking number not found'
+                ], 404);
+            }
+
+            $booking->update([
+                'po_date'             => $request->po_date ?: null,
+                'po_number'           => $request->po_number ?: null,
+                'supplier_name'       => $request->supplier_name ?: null,
+                'lot_month'           => $request->lot_month ?: null,
+                'lot_intake'          => $request->lot_intake ?: null,
+                'grade'               => $request->grade ?: null,
+                'product_description' => $request->product_description ?: null,
+                'product_quantity'    => $request->product_quantity ?: null,
+                'site'                => $request->site ?: null,
+                'for'                 => $request->for ?: null,
+                'promised_etd'        => $request->promised_etd ?: null,
+                'promised_eta'        => $request->promised_eta ?: null,
+                'updated_at'          => Carbon::now('Asia/Jakarta'),
+            ]);
+
+            LogModel::create([
+                'EmpID'         => session('EmpID'),
+                'EmpName'       => session('EmpName'),
+                'Action'        => 'Edit',
+                'BookingNumber' => $bookingNumber,
+                'CreatedAt'     => Carbon::now('Asia/Jakarta')
+            ]);
+
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Shipment updated successfully'
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Validation failed',
+                'errors'  => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            LogFacade::error("Error updating shipment {$bookingNumber}: " . $e->getMessage());
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 
     /**
      * Delete a shipment and all its related data
@@ -508,14 +563,9 @@ class OceanShipmentsController extends Controller
             // Delete related data
             API_Container::where('blnumber', $bookingNumber)->delete();
             MstTracking::where('blnumber', $bookingNumber)->delete();
-            
-            // Delete from API_Route as well
             DB::table('API_Route')->where('blnumber', $bookingNumber)->delete();
-            
-            // Delete shipment
             Xls_OceanShipmentFix::where('booking_number', $bookingNumber)->delete();
 
-            // Insert log
             LogModel::create([
                 'EmpID' => session('EmpID'),
                 'EmpName' => session('EmpName'),

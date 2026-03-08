@@ -75,10 +75,9 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
     Route::get('/import-manual', [ImportManualOceanShipments::class, 'index'])->name('import-manual');
     Route::post('import-manual-store', [ImportManualOceanShipments::class, 'store'])->name('import-manual.store');
 
-    // Ocean Shipments Routes
+    // Road Shipments Routes
     Route::get('/road-shipments', [RoadShipmentsController::class, 'index'])->name('road-shipments');
-    Route::post('/road-shipments/mark-completed', [RoadShipmentsController::class, 'markAsCompleted'])
-    ->name('road-shipments.mark-completed');
+    Route::post('/road-shipments/mark-completed', [RoadShipmentsController::class, 'markAsCompleted'])->name('road-shipments.mark-completed');
     Route::post('/road-shipments/search', [RoadShipmentsController::class, 'search'])->name('road-shipments.search');
     Route::delete('/road-shipments/{bookingNumber}', [RoadShipmentsController::class, 'delete'])->name('road-shipments.delete');
 
@@ -87,12 +86,11 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
     Route::get('/api/container/{containerNumber}', [RoadShipmentsController::class, 'getContainerDetails'])->name('api.container.details');
     Route::get('/api/shipment/{bookingNumber}/with-containers', [RoadShipmentsController::class, 'getShipmentWithContainers'])->name('api.shipment.with-containers');
 
-
     // Ocean Shipments Routes
     Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
-    Route::post('/ocean-shipments/mark-completed', [OceanShipmentsController::class, 'markAsCompleted'])
-    ->name('ocean-shipments.mark-completed');
+    Route::post('/ocean-shipments/mark-completed', [OceanShipmentsController::class, 'markAsCompleted'])->name('ocean-shipments.mark-completed');
     Route::post('/ocean-shipments/search', [OceanShipmentsController::class, 'search'])->name('ocean-shipments.search');
+    Route::put('/ocean-shipments/{bookingNumber}', [OceanShipmentsController::class, 'update'])->name('ocean-shipments.update');       // ← NEW
     Route::delete('/ocean-shipments/{bookingNumber}', [OceanShipmentsController::class, 'delete'])->name('ocean-shipments.delete');
 
     Route::get('/api/containers/{bookingNumber}', [OceanShipmentsController::class, 'getContainers'])->name('api.containers.by-booking');

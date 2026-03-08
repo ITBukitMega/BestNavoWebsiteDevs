@@ -1,16 +1,42 @@
 <!-- resources/views/components/sidebar.blade.php -->
 <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white/95 backdrop-blur-xl border-r border-white/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out shadow-2xl">
-    <div id="barongsai-container">
-    <img src="{{ asset('chineseNYFix.gif') }}" class="barongsai" alt="Barongsai">
-</div>
     
+    {{-- ✨ Ketupat container (pengganti barongsai) --}}
+    <div id="ketupat-container">
+        <div class="ketupat-wrap" id="ketupatObj">
+            {{-- Ketupat SVG --}}
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+                {{-- Body ketupat --}}
+                <polygon points="40,4 76,40 40,76 4,40" fill="#c8963e" stroke="#a0722a" stroke-width="2"/>
+                {{-- Inner pattern --}}
+                <polygon points="40,14 66,40 40,66 14,40" fill="#e8b45a" stroke="#c8963e" stroke-width="1.5"/>
+                <polygon points="40,24 56,40 40,56 24,40" fill="#f5d078" stroke="#c8963e" stroke-width="1"/>
+                {{-- Center dot --}}
+                <circle cx="40" cy="40" r="5" fill="#c8963e"/>
+                {{-- Tali/string atas --}}
+                <line x1="40" y1="0" x2="40" y2="10" stroke="#8B6914" stroke-width="3" stroke-linecap="round"/>
+                {{-- Simpul --}}
+                <circle cx="40" cy="2" r="3" fill="#8B6914"/>
+            </svg>
+            {{-- Mata ketupat yang lucu --}}
+            <div class="ketupat-eyes">
+                <span class="eye left-eye">👀</span>
+            </div>
+        </div>
+    </div>
+
+    {{-- ✨ Falling stars container (pengganti salju) --}}
+    <div id="sidebar-stars-container"></div>
+
     <!-- Sidebar Header -->
-    <div class="flex items-center justify-between h-20 px-6 border-b border-gray-200 bg-gradient-to-r from-emerald-700 to-emerald-500">
+    <div class="flex items-center justify-between h-20 px-6 border-b border-amber-200 bg-gradient-to-r from-emerald-700 via-emerald-600 to-amber-600">
         <div class="flex items-center space-x-3">
             <div class="w-10 h-10 bg-gray-50 backdrop-blur-sm rounded-xl flex items-center justify-center">
                 <img src="{{ asset('bukitmega_logo.png') }}" alt="BM Logo">
             </div>
-            <span class="text-white font-black text-xl tracking-tight">BEST</span>
+            <div>
+                <span class="text-white font-black text-xl tracking-tight">BEST</span>
+            </div>
         </div>
         <button onclick="toggleSidebar()" class="lg:hidden text-white hover:bg-white/10 rounded-lg p-2 transition-colors">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,7 +112,6 @@
                         </svg>
                     </div>
                 </button>
-                <!-- Submenu -->
                 <ul id="add-shipments-submenu" class="ml-6 mt-2 space-y-1 
                     {{ request()->routeIs('ocean-shipments.combined') ? '' : 'hidden' }}">
                     <li>
@@ -133,8 +158,6 @@
                         </svg>
                     </div>
                 </button>
-
-                <!-- Submenu -->
                 <ul id="shipments-submenu" class="ml-6 mt-2 space-y-1 
                     {{ request()->routeIs('shipmentsMenu.*') ? '' : 'hidden' }}">
                     <li>
@@ -151,7 +174,6 @@
                             <span>Ocean Shipments</span>
                         </a>
                     </li>
-                    
                 </ul>
             </li>
 
@@ -201,8 +223,6 @@
                         </svg>
                     </div>
                 </button>
-
-                <!-- Submenu -->
                 <ul id="reports-submenu" class="ml-6 mt-2 space-y-1 
                     {{ request()->routeIs('reports.*') ? '' : 'hidden' }}">
                     <li>
@@ -257,7 +277,6 @@
                     <span>Settings</span>
                 </a>
             </li>
-            </li>
         </ul>
     </nav>
 
@@ -275,19 +294,21 @@
             </svg>
             <span>Logout</span>
         </button>
-        <!-- Version Info -->
-        <div class="mt-6 text-center text-xs text-gray-400 select-none">
-            <div class="flex items-center justify-center space-x-2">
-                <span class="font-semibold tracking-wide text-gray-500">BEST</span>
-                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">
-                    v1.1
-                </span>
+
+        <!-- Version Info + Lebaran greeting -->
+        <div class="mt-4 text-center select-none">
+            <div class="flex items-center justify-center space-x-2 mb-1">
+                <span class="font-semibold tracking-wide text-gray-500 text-xs">BEST</span>
+                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">v1.1</span>
             </div>
-            <p class="mt-1 text-[10px]">© {{ date('Y') }} BukitMega</p>
+            {{-- Lebaran greeting --}}
+            <div class="mt-2 px-3 py-2 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-xl">
+                <p class="text-[10px] font-bold text-amber-700 tracking-wide">🌙 Marhaban ya Ramadhan</p>
+                <p class="text-[9px] text-amber-600 mt-0.5">Mohon Maaf Lahir & Batin 🌟</p>
+            </div>
+            <p class="mt-2 text-[10px] text-gray-400">© {{ date('Y') }} BukitMega</p>
         </div>
-
     </div>
-
 </div>
 
 <!-- Mobile Sidebar Backdrop -->
@@ -312,9 +333,7 @@
                 </div>
                 <div>
                     <p class="text-sm font-semibold text-gray-700">Hello,</p>
-                    <p class="text-lg font-bold text-gray-900">
-                        {{ session('EmpName', 'User') }}
-                    </p>
+                    <p class="text-lg font-bold text-gray-900">{{ session('EmpName', 'User') }}</p>
                 </div>
             </div>
         </div>
@@ -322,36 +341,87 @@
 </div>
 
 <style>
+    /* ========== KETUPAT PEEK ANIMATION ========== */
+    #ketupat-container {
+        position: absolute;
+        bottom: 110px;
+        left: 0;
+        width: 100px;
+        height: 100px;
+        pointer-events: none;
+        overflow: visible;
+        z-index: 20;
+    }
 
-    /* ========== BARONGSAI SIDEBAR EFFECT ========== */
+    .ketupat-wrap {
+        position: absolute;
+        left: -110px;
+        bottom: 0;
+        animation: peekKetupat 12s ease-in-out infinite;
+        filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+    }
 
-#barongsai-container {
-    position: absolute;
-    bottom: 40px;
-    left: 0;
-    width: 120px;
-    height: 120px;
-    pointer-events: none;
-    overflow: visible;
-    z-index: 20;
-}
+    /* Mata/emoji overlay */
+    .ketupat-eyes {
+        position: absolute;
+        top: 28px;
+        left: 0;
+        width: 80px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1;
+        pointer-events: none;
+    }
 
-.barongsai {
-    position: absolute;
-    left: -150px;
-    width: 120px;
-    animation: peekBarongsai 15s ease-in-out infinite;
-}
+    @keyframes peekKetupat {
+        /* Diam */
+        0%   { left: -110px; transform: rotate(-5deg); }
+        /* Ngintip pelan-pelan */
+        15%  { left: -20px;  transform: rotate(0deg); }
+        /* Goyang dikit */
+        20%  { left: -15px;  transform: rotate(8deg); }
+        25%  { left: -15px;  transform: rotate(-8deg); }
+        30%  { left: -15px;  transform: rotate(5deg); }
+        /* Nongol lebih */
+        35%  { left: 5px;    transform: rotate(0deg); }
+        /* Goyang lagi */
+        40%  { left: 5px;    transform: rotate(10deg); }
+        45%  { left: 5px;    transform: rotate(-10deg); }
+        50%  { left: 5px;    transform: rotate(0deg); }
+        /* Masuk lagi */
+        65%  { left: -110px; transform: rotate(-5deg); }
+        100% { left: -110px; transform: rotate(-5deg); }
+    }
 
-@keyframes peekBarongsai {
-    0% { left: -150px; }
-    20% { left: 0px; }
-    30% { left: -10px; }
-    40% { left: 0px; }
-    60% { left: -150px; }
-    100% { left: -150px; }
-}
+    /* ========== FALLING STARS ========== */
+    #sidebar-stars-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 10;
+        overflow: hidden;
+    }
 
+    .sidebar-star {
+        position: absolute;
+        top: -20px;
+        user-select: none;
+        pointer-events: none;
+        opacity: 0;
+        animation: fallStar linear forwards;
+    }
+
+    @keyframes fallStar {
+        0%   { transform: translateY(0)      rotate(0deg)   scale(0.6); opacity: 0; }
+        10%  { opacity: 1; }
+        80%  { opacity: 0.8; }
+        100% { transform: translateY(105vh)  rotate(720deg) scale(1);   opacity: 0; }
+    }
+
+    /* ========== NAV LINKS ========== */
     .nav-link {
         position: relative;
         overflow: hidden;
@@ -372,172 +442,91 @@
         left: 100%;
     }
 
-    @keyframes pulse-glow {
-
-        0%,
-        100% {
-            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
-        }
-
-        50% {
-            box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
-        }
-    }
-
-    .pulse-glow {
-        animation: pulse-glow 2s ease-in-out infinite;
-    }
-
-    @keyframes slide-in-left {
-        from {
-            transform: translateX(-100%);
-        }
-
-        to {
-            transform: translateX(0);
-        }
-    }
-
-    @keyframes fade-in {
-        from {
-            opacity: 0;
-        }
-
-        to {
-            opacity: 1;
-        }
-    }
-
-    .animate-slide-in-left {
-        animation: slide-in-left 0.3s ease-out;
-    }
-
-    .animate-fade-in {
-        animation: fade-in 0.3s ease-out;
-    }
-
+    /* Gold shimmer on active nav */
     .nav-link.bg-gradient-to-r {
         box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
     }
 
-    /* Snow Effect - Sidebar Only */
-    #sidebar-snow-container {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 10;
-        overflow: hidden;
+    /* ========== MISC ========== */
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+        50%       { box-shadow: 0 0 30px rgba(16, 185, 129, 0.5); }
     }
 
-    .sidebar-snowflake {
-        position: absolute;
-        top: -10px;
-        color: rgba(255, 255, 255, 0.8);
-        font-size: 0.8em;
-        user-select: none;
-        pointer-events: none;
-        animation: snowfall linear infinite;
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+    @keyframes slide-in-left {
+        from { transform: translateX(-100%); }
+        to   { transform: translateX(0); }
     }
 
-    @keyframes snowfall {
-        0% {
-            transform: translateY(0vh) translateX(0) rotate(0deg);
-            opacity: 0.8;
-        }
-
-        100% {
-            transform: translateY(100vh) translateX(var(--drift)) rotate(360deg);
-            opacity: 0.2;
-        }
+    @keyframes fade-in {
+        from { opacity: 0; }
+        to   { opacity: 1; }
     }
+
+    .animate-slide-in-left { animation: slide-in-left 0.3s ease-out; }
+    .animate-fade-in       { animation: fade-in 0.3s ease-out; }
 </style>
 
-<!-- SweetAlert2 for Logout Confirmation -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script>
-    // Sidebar functions with smooth animations
+    // ========== SIDEBAR TOGGLE ==========
     function openSidebar() {
-        const sidebar = document.getElementById('sidebar');
+        const sidebar  = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
-
         sidebar.classList.remove('-translate-x-full');
         backdrop.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
-
-        // Add animation classes
         backdrop.classList.add('animate-fade-in');
         sidebar.classList.add('animate-slide-in-left');
     }
 
     function closeSidebar() {
-        const sidebar = document.getElementById('sidebar');
+        const sidebar  = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
-
         sidebar.classList.add('-translate-x-full');
         backdrop.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
-
-        // Remove animation classes
         backdrop.classList.remove('animate-fade-in');
         sidebar.classList.remove('animate-slide-in-left');
     }
 
     function toggleSidebar() {
         const sidebar = document.getElementById('sidebar');
-        if (sidebar.classList.contains('-translate-x-full')) {
-            openSidebar();
-        } else {
-            closeSidebar();
-        }
+        if (sidebar.classList.contains('-translate-x-full')) { openSidebar(); }
+        else { closeSidebar(); }
     }
 
-    // Toggle submenu function
+    // ========== SUBMENU ==========
     function toggleSubmenu(menuId) {
         const submenu = document.getElementById(`${menuId}-submenu`);
-        const arrow = document.getElementById(`${menuId}-arrow`);
-
+        const arrow   = document.getElementById(`${menuId}-arrow`);
         if (submenu.classList.contains('hidden')) {
-            // Show submenu
             submenu.classList.remove('hidden');
             arrow.style.transform = 'rotate(90deg)';
         } else {
-            // Hide submenu
             submenu.classList.add('hidden');
             arrow.style.transform = 'rotate(0deg)';
         }
     }
 
-    // Auto-expand submenu based on current route
-    document.addEventListener('DOMContentLoaded', function() {
+    // ========== AUTO EXPAND ==========
+    document.addEventListener('DOMContentLoaded', function () {
         const currentRoute = window.location.href;
-
-        // Auto-expand and set arrow for Add Shipments
         if (currentRoute.includes('ocean-shipments/combined')) {
             const arrow = document.getElementById('add-shipments-arrow');
-            if (arrow) {
-                arrow.style.transform = 'rotate(90deg)';
-            }
+            if (arrow) arrow.style.transform = 'rotate(90deg)';
         }
-
-        // Auto-expand and set arrow for Shipments
         if (currentRoute.includes('ocean-shipments') && !currentRoute.includes('combined')) {
             const submenu = document.getElementById('shipments-submenu');
-            const arrow = document.getElementById('shipments-arrow');
-
-            if (submenu && submenu.classList.contains('hidden')) {
-                submenu.classList.remove('hidden');
-            }
-            if (arrow) {
-                arrow.style.transform = 'rotate(90deg)';
-            }
+            const arrow   = document.getElementById('shipments-arrow');
+            if (submenu && submenu.classList.contains('hidden')) submenu.classList.remove('hidden');
+            if (arrow) arrow.style.transform = 'rotate(90deg)';
         }
     });
 
-    // Enhanced logout confirmation
+    // ========== LOGOUT ==========
     function confirmLogout() {
         Swal.fire({
             title: 'Are you sure?',
@@ -557,7 +546,6 @@
             }
         }).then((result) => {
             if (result.isConfirmed) {
-                // Show loading state
                 Swal.fire({
                     title: 'Logging out...',
                     html: 'Please wait while we securely log you out.',
@@ -565,21 +553,15 @@
                     allowEscapeKey: false,
                     showConfirmButton: false,
                     background: 'rgba(255, 255, 255, 0.98)',
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
+                    didOpen: () => Swal.showLoading()
                 });
-
-                // Submit logout form
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = '{{ route("logout") }}';
-
                 const csrfToken = document.createElement('input');
-                csrfToken.type = 'hidden';
-                csrfToken.name = '_token';
+                csrfToken.type  = 'hidden';
+                csrfToken.name  = '_token';
                 csrfToken.value = '{{ csrf_token() }}';
-
                 form.appendChild(csrfToken);
                 document.body.appendChild(form);
                 form.submit();
@@ -587,58 +569,67 @@
         });
     }
 
-    // Close sidebar when clicking on nav links (mobile)
+    // ========== MOBILE NAV CLOSE ==========
     document.querySelectorAll('.nav-link').forEach(link => {
         link.addEventListener('click', () => {
-            if (window.innerWidth < 1024) {
-                closeSidebar();
-            }
+            if (window.innerWidth < 1024) closeSidebar();
         });
     });
 
-    // Auto-close sidebar on larger screens
     window.addEventListener('resize', () => {
-        if (window.innerWidth >= 1024) {
-            closeSidebar();
-        }
+        if (window.innerWidth >= 1024) closeSidebar();
     });
-    // ========== SNOW EFFECT - SIDEBAR ONLY ==========
-    (function() {
-        const snowContainer = document.getElementById('sidebar-snow-container');
-        if (!snowContainer) return;
 
-        function createSidebarSnowflake() {
-            const snowflake = document.createElement('div');
-            snowflake.classList.add('sidebar-snowflake');
-            snowflake.innerHTML = '❄';
+    // ========== ✨ FALLING STARS EFFECT ==========
+    (function () {
+        const container = document.getElementById('sidebar-stars-container');
+        if (!container) return;
 
-            // Random horizontal position within sidebar width (288px = 72 * 4)
-            const startPos = Math.random() * 288;
-            snowflake.style.left = startPos + 'px';
+        // Star shapes: unicode bintang & bulan sabit kecil
+        const starChars = ['★', '✦', '✧', '⭐', '🌟', '✨', '💫'];
 
-            // Random size
-            const size = Math.random() * 0.4 + 0.6;
-            snowflake.style.fontSize = size + 'em';
+        // Gold/amber color palette
+        const colors = [
+            '#f59e0b', '#fbbf24', '#fcd34d',
+            '#d97706', '#f5d078', '#fff3cd',
+            '#fffbeb'
+        ];
 
-            // Random animation duration
-            const duration = Math.random() * 8 + 8;
-            snowflake.style.animationDuration = duration + 's';
+        function createStar() {
+            const star = document.createElement('span');
+            star.classList.add('sidebar-star');
 
-            // Random horizontal drift
-            const drift = (Math.random() - 0.5) * 50;
-            snowflake.style.setProperty('--drift', drift + 'px');
+            // Random char
+            star.textContent = starChars[Math.floor(Math.random() * starChars.length)];
 
-            snowContainer.appendChild(snowflake);
+            // Position & style
+            const startX   = Math.random() * 288;           // sidebar width ~288px
+            const size      = Math.random() * 0.7 + 0.5;    // 0.5em – 1.2em
+            const duration  = Math.random() * 6 + 5;        // 5s – 11s
+            const delay     = Math.random() * 2;             // 0s – 2s
+            const color     = colors[Math.floor(Math.random() * colors.length)];
 
-            // Remove after animation
+            star.style.left            = startX + 'px';
+            star.style.fontSize        = size + 'em';
+            star.style.color           = color;
+            star.style.textShadow      = `0 0 6px ${color}`;
+            star.style.animationDuration = duration + 's';
+            star.style.animationDelay  = delay + 's';
+
+            container.appendChild(star);
+
+            // Remove setelah animasi selesai
             setTimeout(() => {
-                if (snowflake.parentNode) {
-                    snowflake.remove();
-                }
-            }, duration * 1000);
+                if (star.parentNode) star.remove();
+            }, (duration + delay) * 1000 + 200);
         }
 
-        // Create snowflakes continuously
-        setInterval(createSidebarSnowflake, 400);
+        // Spawn star setiap 600ms
+        setInterval(createStar, 600);
+
+        // Langsung spawn beberapa bintang pertama
+        for (let i = 0; i < 4; i++) {
+            setTimeout(createStar, i * 150);
+        }
     })();
 </script>
