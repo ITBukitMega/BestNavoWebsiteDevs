@@ -299,7 +299,7 @@
         <div class="mt-4 text-center select-none">
             <div class="flex items-center justify-center space-x-2 mb-1">
                 <span class="font-semibold tracking-wide text-gray-500 text-xs">BEST</span>
-                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">v1.1</span>
+                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">v1.2</span>
             </div>
             {{-- Lebaran greeting --}}
             <div class="mt-2 px-3 py-2 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-xl">
