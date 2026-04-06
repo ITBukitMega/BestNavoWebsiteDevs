@@ -12,6 +12,6 @@ class MasterLoginUser extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'EmpID', 'Password', 'Contributor', 'Admin', 'Viewer', 'EmpName'
+        'EmpID', 'Password', 'Contributor', 'Admin', 'Viewer', 'EmpName', 'Driver'
     ];
 }

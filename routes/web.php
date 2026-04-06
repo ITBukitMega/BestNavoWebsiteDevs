@@ -15,9 +15,9 @@ use App\Http\Controllers\OceanShipmentsController;
 use App\Http\Controllers\ImportManualOceanShipments;
 use App\Http\Controllers\OceanShipmentsManualController;
 use App\Http\Controllers\RoadShipmentsController;
+use App\Http\Controllers\DriverController;
 use App\Http\Middleware\ForcePasswordChange;
 
-// Public routes (accessible without authentication)
 Route::get('/', [LoginController::class, 'index'])->name('login_form');
 Route::post('/', [LoginController::class, 'login'])->name('login.process');
 
@@ -31,14 +31,22 @@ Route::post('/settings/manual-refresh', [SettingsController::class, 'manualRefre
 Route::get('/settings/refresh-status', [SettingsController::class, 'getRefreshStatus'])->name('settings.refresh-status');
 Route::post('/settings/change-password', [SettingsController::class, 'changePassword'])->name('settings.change-password');
 
-// Protected routes with force password change middleware
+// Driver Routes
+Route::get('/supir', [DriverController::class, 'index'])->name('driver.login_form');
+Route::post('/supir', [DriverController::class, 'login'])->name('driver.login.process');
+Route::post('/supir/logout', [DriverController::class, 'logout'])->name('driver.logout');
+Route::get('/supir/dashboard', [DriverController::class, 'dashboard'])->name('driver.dashboard');
+Route::get('/supir/surat-jalan', [DriverController::class, 'suratJalan'])->name('driver.surat-jalan');
+Route::post('/supir/surat-jalan', [DriverController::class, 'suratJalanStore'])->name('driver.surat-jalan.store');
+Route::get('/supir/foto/{id}', [DriverController::class, 'lihatFoto'])->name('driver.foto');
+
 Route::middleware([ForcePasswordChange::class])->group(function () {
-    
+
     // Dashboard routes
     Route::get('/dashboard', [DashboardSearatesAPI::class, 'index'])->name('dashboard');
     Route::post('/api/search-tracking', [DashboardSearatesAPI::class, 'search'])->name('dashboard.search');
 
-    //Testing Bryan
+    // Testing Bryan
     Route::get('/testingBryan', [TestingBryanController::class, 'index']);
 
     // Dashboard Database Routes
@@ -63,7 +71,7 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
     Route::get('/reports/iodp', [ReportsController::class, 'iodp'])->name('reports.iodp');
     Route::get('/reports/shipments', [ReportsController::class, 'shipments'])->name('reports.shipments');
 
-    //Add Ocean Shipments Combined
+    // Add Ocean Shipments Combined
     Route::get('/ocean-shipments-add', [ImportManualOceanShipments::class, 'index'])->name('ocean-shipments.combined');
 
     // Searates API routes (for development/testing)
@@ -90,7 +98,7 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
     Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
     Route::post('/ocean-shipments/mark-completed', [OceanShipmentsController::class, 'markAsCompleted'])->name('ocean-shipments.mark-completed');
     Route::post('/ocean-shipments/search', [OceanShipmentsController::class, 'search'])->name('ocean-shipments.search');
-    Route::put('/ocean-shipments/{bookingNumber}', [OceanShipmentsController::class, 'update'])->name('ocean-shipments.update');       // ← NEW
+    Route::put('/ocean-shipments/{bookingNumber}', [OceanShipmentsController::class, 'update'])->name('ocean-shipments.update');
     Route::delete('/ocean-shipments/{bookingNumber}', [OceanShipmentsController::class, 'delete'])->name('ocean-shipments.delete');
 
     Route::get('/api/containers/{bookingNumber}', [OceanShipmentsController::class, 'getContainers'])->name('api.containers.by-booking');
@@ -98,7 +106,7 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
     Route::get('/api/container/{containerNumber}', [OceanShipmentsController::class, 'getContainerDetails'])->name('api.container.details');
     Route::get('/api/shipment/{bookingNumber}/with-containers', [OceanShipmentsController::class, 'getShipmentWithContainers'])->name('api.shipment.with-containers');
 
-    // Add this route for testing the command manually (optional, remove in production)
+    // Test refresh command (local only)
     Route::get('/test-refresh', function () {
         if (app()->environment('local')) {
             \Illuminate\Support\Facades\Artisan::call('shipments:refresh', ['--force' => true]);
@@ -108,7 +116,6 @@ Route::middleware([ForcePasswordChange::class])->group(function () {
     });
 });
 
-// Redirect any other routes to login
 Route::fallback(function () {
     return redirect()->route('login_form')->with('error', 'Page not found. Please login to access the system.');
 });
