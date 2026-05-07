@@ -1,0 +1,150 @@
+<?php
+namespace App\Http\Controllers;
+
+use App\Models\RoadSuratJalan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
+
+class RoadShipmentsController extends Controller
+{
+    // ─── Admin: Halaman utama Road Shipments ─────────────────
+    public function index()
+    {
+        return view('road-shipments.index');
+    }
+
+    // ─── Admin: List Surat Jalan ──────────────────────────────
+    public function suratJalanIndex()
+    {
+        $list = RoadSuratJalan::orderBy('created_at', 'desc')->paginate(20);
+        return view('road-shipments.surat-jalan', compact('list'));
+    }
+
+    // ─── Admin: Store Surat Jalan + Generate Token ────────────
+    public function suratJalanStore(Request $request)
+    {
+        $request->validate([
+            'nama_supir' => 'required|string|max:100',
+            'no_polisi'  => 'required|string|max:20',
+            'pt_tujuan'  => 'required|string|max:255',
+            'no_sj'      => 'required|string|max:100',
+        ]);
+
+        $token = Str::random(48); // Token aman, unik
+
+        $sj = RoadSuratJalan::create([
+            'token'              => $token,
+            'nama_supir'         => $request->nama_supir,
+            'no_polisi'          => strtoupper($request->no_polisi),
+            'pt_tujuan'          => $request->pt_tujuan,
+            'no_sj'              => $request->no_sj,
+            'created_by_emp_id'  => session('EmpID'),
+            'created_by_name'    => session('EmpName'),
+            'is_used'            => 0,
+            'created_at'         => now(),
+            'updated_at'         => now(),
+        ]);
+
+        return redirect()->route('road-shipments.surat-jalan.qr', $sj->id)
+            ->with('success', 'Surat Jalan berhasil dibuat. Scan QR Code di bawah.');
+    }
+
+    // ─── Admin: Tampilkan QR Code ─────────────────────────────
+    public function showQr($id)
+    {
+        $sj = RoadSuratJalan::findOrFail($id);
+        $uploadUrl = route('road.token.form', $sj->token);
+        return view('road-shipments.qr', compact('sj', 'uploadUrl'));
+    }
+
+    // ─── Admin: Delete ────────────────────────────────────────
+    public function suratJalanDelete($id)
+    {
+        $sj = RoadSuratJalan::findOrFail($id);
+        if ($sj->foto_path) {
+            Storage::delete($sj->foto_path);
+        }
+        $sj->delete();
+
+        return response()->json(['status' => 'success', 'message' => 'Surat Jalan deleted.']);
+    }
+
+    // ─── Public (Driver): Form Upload via Token ───────────────
+    public function tokenUploadForm($token)
+    {
+        $sj = RoadSuratJalan::where('token', $token)->first();
+
+        if (!$sj) {
+            abort(404, 'Link tidak valid.');
+        }
+
+        if ($sj->is_used) {
+            return view('road-shipments.token-expired', compact('sj'));
+        }
+
+        return view('road-shipments.token-upload', compact('sj'));
+    }
+
+    // ─── Public (Driver): Submit Upload via Token ─────────────
+    public function tokenUploadStore(Request $request, $token)
+    {
+        $sj = RoadSuratJalan::where('token', $token)->first();
+
+        if (!$sj || $sj->is_used) {
+            abort(403, 'Link sudah tidak valid atau sudah digunakan.');
+        }
+
+        $request->validate([
+            'foto_base64' => 'required|string',
+        ], [
+            'foto_base64.required' => 'Foto wajib diambil.',
+        ]);
+
+        try {
+            $now     = Carbon::now('Asia/Jakarta');
+            $base64  = preg_replace('/^data:image\/\w+;base64,/', '', $request->foto_base64);
+            $decoded = base64_decode($base64);
+
+            $filename = 'road_sj_' . $sj->id . '_' . $now->format('YmdHis') . '.jpg';
+            $path     = 'road-surat-jalan/' . $filename;
+            Storage::put($path, $decoded);
+
+            $sj->update([
+                'foto_path'   => $path,
+                'uploaded_at' => $now,
+                'is_used'     => 1,
+                'expired_at'  => $now,
+                'updated_at'  => $now,
+            ]);
+
+            return view('road-shipments.token-success', compact('sj'));
+
+        } catch (\Exception $e) {
+            Log::error('Road SJ upload error: ' . $e->getMessage());
+            return back()->with('error', 'Gagal mengupload foto. Silakan coba lagi.');
+        }
+    }
+
+    // ─── Admin: Lihat Foto ────────────────────────────────────
+    public function lihatFoto($id)
+    {
+        if (!session('logged_in') && !session('driver_logged_in')) {
+            abort(403);
+        }
+
+        $sj   = RoadSuratJalan::findOrFail($id);
+        $path = storage_path('app/private/' . $sj->foto_path);
+
+        if (!file_exists($path)) {
+            abort(404);
+        }
+
+        return response()->file($path, [
+            'Content-Type'  => mime_content_type($path),
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+}

@@ -40,7 +40,17 @@ Route::get('/supir/surat-jalan', [DriverController::class, 'suratJalan'])->name(
 Route::post('/supir/surat-jalan', [DriverController::class, 'suratJalanStore'])->name('driver.surat-jalan.store');
 Route::get('/supir/foto/{id}', [DriverController::class, 'lihatFoto'])->name('driver.foto');
 
+// Public token route - no auth needed
+Route::get('/upload/{token}', [RoadShipmentsController::class, 'tokenUploadForm'])->name('road.token.form');
+Route::post('/upload/{token}', [RoadShipmentsController::class, 'tokenUploadStore'])->name('road.token.store');
 Route::middleware([ForcePasswordChange::class])->group(function () {
+
+Route::get('/road-shipments/surat-jalan/foto/{id}', [RoadShipmentsController::class, 'lihatFoto'])->name('road-shipments.foto');
+// Road Shipments - Admin
+Route::get('/road-shipments/surat-jalan', [RoadShipmentsController::class, 'suratJalanIndex'])->name('road-shipments.surat-jalan.index');
+Route::post('/road-shipments/surat-jalan/store', [RoadShipmentsController::class, 'suratJalanStore'])->name('road-shipments.surat-jalan.store');
+Route::get('/road-shipments/surat-jalan/{id}/qr', [RoadShipmentsController::class, 'showQr'])->name('road-shipments.surat-jalan.qr');
+Route::delete('/road-shipments/surat-jalan/{id}', [RoadShipmentsController::class, 'suratJalanDelete'])->name('road-shipments.surat-jalan.delete');
 
     // Dashboard routes
     Route::get('/dashboard', [DashboardSearatesAPI::class, 'index'])->name('dashboard');

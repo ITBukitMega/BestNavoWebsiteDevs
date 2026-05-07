@@ -412,7 +412,7 @@
     </div>
 
     <script>
-        // ========== SIDEBAR ==========
+        // SIDEBAR
         function openSidebar() {
             const sidebar  = document.getElementById('driver-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -430,7 +430,7 @@
             sidebar.classList.remove('animate-slide-in-left');
         }
 
-        // ========== LOGOUT ==========
+        // LOGOUT
         function confirmLogout() {
             Swal.fire({
                 title: 'Are you sure?',
@@ -473,7 +473,7 @@
             });
         }
 
-        // ========== CAMERA ==========
+        // CAMERA 
         let cameraStream = null;
 
         async function startCamera() {
@@ -561,7 +561,7 @@
             startCamera();
         }
 
-        // ========== FORM SUBMIT ==========
+        // FORM SUBMIT
         document.getElementById('uploadForm').addEventListener('submit', function(e) {
             // Validasi foto wajib diambil
             if (!document.getElementById('foto_base64').value) {

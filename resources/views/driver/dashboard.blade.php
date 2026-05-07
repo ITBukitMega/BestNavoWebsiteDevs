@@ -279,16 +279,7 @@
         {{-- Content --}}
         <div class="p-6 space-y-6 animate-fade-in">
 
-            {{-- Welcome banner --}}
-            <div class="bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-6 text-white shadow-xl">
-                <div class="flex items-center space-x-4">
-                    <div class="text-5xl">🚛</div>
-                    <div>
-                        <h2 class="text-2xl font-black">Selamat datang, {{ session('driver_EmpName') }}!</h2>
-                        <p class="text-blue-100 mt-1">Upload surat jalan Anda melalui menu di sidebar.</p>
-                    </div>
-                </div>
-            </div>
+            
 
             {{-- Stat cards --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

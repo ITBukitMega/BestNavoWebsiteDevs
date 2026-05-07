@@ -174,6 +174,21 @@
                             <span>Ocean Shipments</span>
                         </a>
                     </li>
+                    <!-- <li>
+    <a href="{{ route('road-shipments') }}"
+        class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
+        {{ request()->routeIs('road-shipments*') 
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
+            : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
+        <div class="w-4 h-4 {{ request()->routeIs('road-shipments*') ? 'text-emerald-600' : 'text-gray-400' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0M1 1h4l2.68 13.39a2 2 0 001.98 1.61H17a2 2 0 001.98-1.71l1.38-9H6"/>
+            </svg>
+        </div>
+        <span>Road Shipments</span>
+    </a>
+</li> -->
                 </ul>
             </li>
 
@@ -514,10 +529,13 @@
     // ========== AUTO EXPAND ==========
     document.addEventListener('DOMContentLoaded', function () {
         const currentRoute = window.location.href;
-        if (currentRoute.includes('ocean-shipments/combined')) {
-            const arrow = document.getElementById('add-shipments-arrow');
-            if (arrow) arrow.style.transform = 'rotate(90deg)';
-        }
+        if (currentRoute.includes('ocean-shipments') && !currentRoute.includes('combined') 
+    || currentRoute.includes('road-shipments')) {
+    const submenu = document.getElementById('shipments-submenu');
+    const arrow   = document.getElementById('shipments-arrow');
+    if (submenu && submenu.classList.contains('hidden')) submenu.classList.remove('hidden');
+    if (arrow) arrow.style.transform = 'rotate(90deg)';
+}
         if (currentRoute.includes('ocean-shipments') && !currentRoute.includes('combined')) {
             const submenu = document.getElementById('shipments-submenu');
             const arrow   = document.getElementById('shipments-arrow');
