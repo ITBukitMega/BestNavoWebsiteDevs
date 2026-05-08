@@ -91,6 +91,7 @@
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Lokasi</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Dibuat</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Delivered Date</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th>
                             </tr>
                         </thead>
@@ -136,6 +137,9 @@
                                 </td>
                                 <td class="px-4 py-3 text-gray-500 text-xs">
                                     {{ $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('d M Y H:i') : '-' }}
+                                </td>
+                                <td class="px-4 py-3 text-gray-500 text-xs">
+                                    {{ $item->uploaded_at}}
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-1">

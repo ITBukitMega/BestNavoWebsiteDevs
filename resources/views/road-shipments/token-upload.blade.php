@@ -190,7 +190,7 @@
                         statusText.classList.replace('text-blue-700', 'text-emerald-700');
                         statusText.textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)} — Mengambil nama lokasi...`;
 
-                        // Reverse geocoding pakai OpenStreetMap (gratis, tanpa API key)
+                        // Reverse geocoding pakai OpenStreetMap
                         try {
                             const res = await fetch(
                                 `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`, {

@@ -45,7 +45,7 @@ class RoadShipmentsController extends Controller
             'created_by_emp_id'  => session('EmpID'),
             'created_by_name'    => session('EmpName'),
             'is_used'            => 0,
-            'created_at'         => now(),
+            'created_at'         => Carbon::now('Asia/Jakarta'),
             'updated_at'         => now(),
         ]);
 
