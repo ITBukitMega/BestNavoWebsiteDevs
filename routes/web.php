@@ -1,22 +1,23 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\LoginController;
-use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\CalendarController;
-use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\DashboardSearatesAPI;
 use App\Http\Controllers\DashboardDbController;
-use App\Http\Controllers\ExcelImportController;
-use App\Http\Controllers\SearatesApiController;
-use App\Http\Controllers\UserTestingController;
-use App\Http\Controllers\TestingBryanController;
-use App\Http\Controllers\OceanShipmentsController;
-use App\Http\Controllers\ImportManualOceanShipments;
-use App\Http\Controllers\OceanShipmentsManualController;
-use App\Http\Controllers\RoadShipmentsController;
+use App\Http\Controllers\DashboardSearatesAPI;
+use App\Http\Controllers\DirectSuratJalanController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\ExcelImportController;
+use App\Http\Controllers\ImportManualOceanShipments;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OceanShipmentsController;
+use App\Http\Controllers\OceanShipmentsManualController;
+use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\RoadShipmentsController;
+use App\Http\Controllers\SearatesApiController;
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TestingBryanController;
+use App\Http\Controllers\UserTestingController;
 use App\Http\Middleware\ForcePasswordChange;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LoginController::class, 'index'])->name('login_form');
 Route::post('/', [LoginController::class, 'login'])->name('login.process');
@@ -43,6 +44,9 @@ Route::get('/supir/foto/{id}', [DriverController::class, 'lihatFoto'])->name('dr
 // Public token route - no auth needed
 Route::get('/upload/{token}', [RoadShipmentsController::class, 'tokenUploadForm'])->name('road.token.form');
 Route::post('/upload/{token}', [RoadShipmentsController::class, 'tokenUploadStore'])->name('road.token.store');
+
+Route::get('/direct-upload/{token}', [DirectSuratJalanController::class, 'tokenUploadForm'])->name('direct.token.form');
+Route::post('/direct-upload/{token}', [DirectSuratJalanController::class, 'tokenUploadStore'])->name('direct.token.store');
 Route::middleware([ForcePasswordChange::class])->group(function () {
 
 Route::get('/road-shipments/surat-jalan/foto/{id}', [RoadShipmentsController::class, 'lihatFoto'])->name('road-shipments.foto');
@@ -103,6 +107,12 @@ Route::delete('/road-shipments/surat-jalan/{id}', [RoadShipmentsController::clas
     Route::get('/api/containers/{bookingNumber}/count', [RoadShipmentsController::class, 'getContainerCount'])->name('api.containers.count');
     Route::get('/api/container/{containerNumber}', [RoadShipmentsController::class, 'getContainerDetails'])->name('api.container.details');
     Route::get('/api/shipment/{bookingNumber}/with-containers', [RoadShipmentsController::class, 'getShipmentWithContainers'])->name('api.shipment.with-containers');
+
+    //Direct Surat jalan BM
+    Route::get('/road-shipments/direct-surat-jalan', [DirectSuratJalanController::class, 'index'])->name('direct-surat-jalan.index');
+Route::get('/road-shipments/direct-surat-jalan/{id}/qr', [DirectSuratJalanController::class, 'showQr'])->name('direct-surat-jalan.qr');
+Route::post('/road-shipments/direct-surat-jalan/{id}/reset-token', [DirectSuratJalanController::class, 'resetToken'])->name('direct-surat-jalan.reset-token');
+Route::get('/road-shipments/direct-surat-jalan/foto/{id}', [DirectSuratJalanController::class, 'lihatFoto'])->name('direct-surat-jalan.foto');
 
     // Ocean Shipments Routes
     Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');

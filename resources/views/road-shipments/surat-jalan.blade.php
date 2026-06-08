@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
-
+ 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surat Jalan | Road Shipments</title>
+    <title>Delivery Letter | Road Shipments</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
         body {
             font-family: 'Inter', sans-serif;
         }
-
+ 
         .edit-input {
             width: 100%;
             padding: .5rem .75rem;
@@ -22,13 +22,13 @@
             border-radius: .5rem;
             transition: all .2s;
         }
-
+ 
         .edit-input:focus {
             outline: none;
             border-color: #10b981;
             box-shadow: 0 0 0 3px rgba(16, 185, 129, .15);
         }
-
+ 
         .edit-label {
             display: block;
             font-size: .7rem;
@@ -40,13 +40,13 @@
         }
     </style>
 </head>
-
+ 
 <body class="h-full bg-gray-50">
     @include('components.sidebar')
     <div class="lg:pl-64 min-h-screen">
         <div class="h-20"></div>
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
+ 
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
@@ -56,41 +56,41 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                             </svg>
                         </a>
-                        <h1 class="text-2xl font-bold text-gray-900">Surat Jalan</h1>
+                        <h1 class="text-2xl font-bold text-gray-900">Delivery Letter</h1>
                     </div>
-                    <p class="text-gray-500 text-sm">Buat surat jalan dan generate QR Code untuk driver</p>
+                    <p class="text-gray-500 text-sm">Create and manage delivery letters, generate QR Codes for drivers</p>
                 </div>
                 <button onclick="document.getElementById('createModal').classList.remove('hidden'); document.getElementById('createModal').classList.add('flex');"
                     class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold text-sm rounded-xl shadow transition-all hover:-translate-y-0.5">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                     </svg>
-                    Buat Surat Jalan
+                    Create Delivery Letter
                 </button>
             </div>
-
+ 
             @if(session('success'))
             <div class="mb-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700 text-sm font-medium">
                 {{ session('success') }}
             </div>
             @endif
-
+ 
             <!-- Table -->
             <div class="bg-white rounded-2xl border border-gray-200 shadow overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-emerald-600 to-green-600">
-                    <h3 class="text-base font-bold text-white">Daftar Surat Jalan</h3>
+                    <h3 class="text-base font-bold text-white">Delivery Letter List</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="bg-gray-50 border-b border-gray-200">
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">No SJ</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Nama Supir</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">No Polisi</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">PT Tujuan</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Letter No</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Driver Name</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Plate No</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Destination</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Lokasi</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Dibuat</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Location</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Created At</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Delivered Date</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th>
                             </tr>
@@ -108,14 +108,14 @@
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                         </svg>
-                                        Selesai
+                                        Delivered
                                     </span>
                                     @else
                                     <span class="inline-flex items-center gap-1 px-2 py-1 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
-                                        Menunggu
+                                        Pending
                                     </span>
                                     @endif
                                 </td>
@@ -144,7 +144,7 @@
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-1">
                                         @if ($item->is_used)
-                                        <span class="inline-flex items-center px-2 py-1.5 bg-gray-200 text-gray-400 text-xs font-medium rounded-md cursor-not-allowed select-none" title="QR sudah digunakan">
+                                        <span class="inline-flex items-center px-2 py-1.5 bg-gray-200 text-gray-400 text-xs font-medium rounded-md cursor-not-allowed select-none" title="QR already used">
                                             <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                                             </svg>QR
@@ -163,7 +163,7 @@
                                             <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                            </svg>Foto
+                                            </svg>Photo
                                         </a>
                                         @endif
                                         <button onclick="deleteSJ({{ $item->id }})"
@@ -177,7 +177,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="px-6 py-10 text-center text-gray-400">Belum ada surat jalan.</td>
+                                <td colspan="8" class="px-6 py-10 text-center text-gray-400">No delivery letters found.</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -189,12 +189,12 @@
             </div>
         </div>
     </div>
-
+ 
     <!-- Create Modal -->
     <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(0,0,0,.55);backdrop-filter:blur(4px);">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
             <div class="px-6 py-4 bg-gradient-to-r from-emerald-600 to-green-600 rounded-t-2xl flex items-center justify-between">
-                <h3 class="text-base font-bold text-white">Buat Surat Jalan</h3>
+                <h3 class="text-base font-bold text-white">Create Delivery Letter</h3>
                 <button onclick="document.getElementById('createModal').classList.add('hidden'); document.getElementById('createModal').classList.remove('flex');" class="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -205,20 +205,20 @@
                 @csrf
                 <div class="px-6 py-5 space-y-4">
                     <div>
-                        <label class="edit-label">Nama Supir *</label>
-                        <input type="text" name="nama_supir" class="edit-input" placeholder="Nama lengkap supir" required>
+                        <label class="edit-label">Driver Name *</label>
+                        <input type="text" name="nama_supir" class="edit-input" placeholder="Full driver name" required>
                     </div>
                     <div>
-                        <label class="edit-label">Nomor Polisi *</label>
+                        <label class="edit-label">Plate Number *</label>
                         <input type="text" name="no_polisi" class="edit-input" placeholder="B 1234 ABC" required style="text-transform:uppercase;">
                     </div>
                     <div>
-                        <label class="edit-label">PT Tujuan *</label>
-                        <input type="text" name="pt_tujuan" class="edit-input" placeholder="Nama perusahaan tujuan" required>
+                        <label class="edit-label">Destination *</label>
+                        <input type="text" name="pt_tujuan" class="edit-input" placeholder="Destination company name" required>
                     </div>
                     <div>
-                        <label class="edit-label">Nomor Surat Jalan *</label>
-                        <input type="text" name="no_sj" class="edit-input" placeholder="SJ-2025-001" required>
+                        <label class="edit-label">Delivery Letter Number *</label>
+                        <input type="text" name="no_sj" class="edit-input" placeholder="DL-2025-001" required>
                     </div>
                 </div>
                 <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl flex justify-end gap-3">
@@ -233,18 +233,18 @@
             </form>
         </div>
     </div>
-
+ 
     <script>
         function deleteSJ(id) {
             Swal.fire({
-                title: 'Hapus Surat Jalan?',
-                text: 'Data tidak dapat dikembalikan.',
+                title: 'Delete Delivery Letter?',
+                text: 'This action cannot be undone.',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#dc2626',
                 cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Hapus',
-                cancelButtonText: 'Batal',
+                confirmButtonText: 'Delete',
+                cancelButtonText: 'Cancel',
             }).then(result => {
                 if (result.isConfirmed) {
                     fetch('/road-shipments/surat-jalan/' + id, {
@@ -257,7 +257,7 @@
                         if (data.status === 'success') {
                             Swal.fire({
                                     icon: 'success',
-                                    title: 'Dihapus!',
+                                    title: 'Deleted!',
                                     timer: 1500,
                                     showConfirmButton: false
                                 })
@@ -267,11 +267,12 @@
                 }
             });
         }
-        // Uppercase no polisi
+        // Uppercase plate number
         document.querySelector('input[name="no_polisi"]')?.addEventListener('input', function() {
             this.value = this.value.toUpperCase();
         });
     </script>
 </body>
-
+ 
 </html>
+ 
