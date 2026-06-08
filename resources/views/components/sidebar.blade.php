@@ -1,32 +1,5 @@
 <!-- resources/views/components/sidebar.blade.php -->
 <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white/95 backdrop-blur-xl border-r border-white/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out shadow-2xl">
-    
-    {{-- ✨ Ketupat container (pengganti barongsai) --}}
-    <div id="ketupat-container">
-        <div class="ketupat-wrap" id="ketupatObj">
-            {{-- Ketupat SVG --}}
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
-                {{-- Body ketupat --}}
-                <polygon points="40,4 76,40 40,76 4,40" fill="#c8963e" stroke="#a0722a" stroke-width="2"/>
-                {{-- Inner pattern --}}
-                <polygon points="40,14 66,40 40,66 14,40" fill="#e8b45a" stroke="#c8963e" stroke-width="1.5"/>
-                <polygon points="40,24 56,40 40,56 24,40" fill="#f5d078" stroke="#c8963e" stroke-width="1"/>
-                {{-- Center dot --}}
-                <circle cx="40" cy="40" r="5" fill="#c8963e"/>
-                {{-- Tali/string atas --}}
-                <line x1="40" y1="0" x2="40" y2="10" stroke="#8B6914" stroke-width="3" stroke-linecap="round"/>
-                {{-- Simpul --}}
-                <circle cx="40" cy="2" r="3" fill="#8B6914"/>
-            </svg>
-            {{-- Mata ketupat yang lucu --}}
-            <div class="ketupat-eyes">
-                <span class="eye left-eye">👀</span>
-            </div>
-        </div>
-    </div>
-
-    {{-- ✨ Falling stars container (pengganti salju) --}}
-    <div id="sidebar-stars-container"></div>
 
     <!-- Sidebar Header -->
     <div class="flex items-center justify-between h-20 px-6 border-b border-amber-200 bg-gradient-to-r from-emerald-700 via-emerald-600 to-amber-600">
@@ -316,11 +289,7 @@
                 <span class="font-semibold tracking-wide text-gray-500 text-xs">BEST</span>
                 <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">v1.2</span>
             </div>
-            {{-- Lebaran greeting --}}
-            <div class="mt-2 px-3 py-2 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-xl">
-                <p class="text-[10px] font-bold text-amber-700 tracking-wide">🌙 Marhaban ya Ramadhan</p>
-                <p class="text-[9px] text-amber-600 mt-0.5">Mohon Maaf Lahir & Batin 🌟</p>
-            </div>
+            
             <p class="mt-2 text-[10px] text-gray-400">© {{ date('Y') }} BukitMega</p>
         </div>
     </div>

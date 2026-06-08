@@ -56,16 +56,16 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                             </svg>
                         </a>
-                        <h1 class="text-2xl font-bold text-gray-900">Delivery Letter</h1>
+                        <h1 class="text-2xl font-bold text-gray-900">Delivery Order Direct</h1>
                     </div>
-                    <p class="text-gray-500 text-sm">Create and manage delivery letters, generate QR Codes for drivers</p>
+                    <p class="text-gray-500 text-sm">Create and manage delivery order direct, generate QR Codes for drivers</p>
                 </div>
                 <button onclick="document.getElementById('createModal').classList.remove('hidden'); document.getElementById('createModal').classList.add('flex');"
                     class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold text-sm rounded-xl shadow transition-all hover:-translate-y-0.5">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                     </svg>
-                    Create Delivery Letter
+                    Create Delivery Order Direct
                 </button>
             </div>
  
@@ -78,19 +78,19 @@
             <!-- Table -->
             <div class="bg-white rounded-2xl border border-gray-200 shadow overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-emerald-600 to-green-600">
-                    <h3 class="text-base font-bold text-white">Delivery Letter List</h3>
+                    <h3 class="text-base font-bold text-white">Delivery Order Direct List</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="bg-gray-50 border-b border-gray-200">
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Letter No</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">SJ Number</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Driver Name</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Plate No</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Destination</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">License Plate</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Location</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Created At</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Created Date</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Delivered Date</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th>
                             </tr>
@@ -139,7 +139,7 @@
                                     {{ $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('d M Y H:i') : '-' }}
                                 </td>
                                 <td class="px-4 py-3 text-gray-500 text-xs">
-                                    {{ $item->uploaded_at}}
+                                    {{ $item->uploaded_at ? \Carbon\Carbon::parse($item->updated_at)->format('d M Y H:i') : '-'}}
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-1">
@@ -237,7 +237,7 @@
     <script>
         function deleteSJ(id) {
             Swal.fire({
-                title: 'Delete Delivery Letter?',
+                title: 'Delete Order Direct?',
                 text: 'This action cannot be undone.',
                 icon: 'warning',
                 showCancelButton: true,

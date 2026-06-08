@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use App\Models\Log as LogModel;
 
 class RoadShipmentsController extends Controller
 {
@@ -65,9 +66,17 @@ class RoadShipmentsController extends Controller
     public function suratJalanDelete($id)
     {
         $sj = RoadSuratJalan::findOrFail($id);
+        $bookingNumber = RoadSuratJalan::where('id', $id)->value('no_sj');
         if ($sj->foto_path) {
             Storage::delete($sj->foto_path);
         }
+        LogModel::create([
+                'EmpID' => session('EmpID'),
+                'EmpName' => session('EmpName'),
+                'Action' => 'Delete',
+                'BookingNumber' => $bookingNumber,
+                'CreatedAt' => Carbon::now('Asia/Jakarta')
+            ]);
         $sj->delete();
 
         return response()->json(['status' => 'success', 'message' => 'Surat Jalan deleted.']);

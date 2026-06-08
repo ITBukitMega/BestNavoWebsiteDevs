@@ -46,16 +46,15 @@
                     <table class="w-full text-sm" id="mainTable">
                         <thead>
                             <tr class="bg-gray-50 border-b border-gray-200">
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Delivery No</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">License Plate</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">SJ Number</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Delivery Date</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">SO No</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">SO Number</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Item</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Product</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Qty</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Driver</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Plate No</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">DO Status</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">DO Letter Status</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">DO BM Status</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Location</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Delivered At</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th>
@@ -66,7 +65,8 @@
                             <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors table-row"
                                 data-search="{{ strtolower($item->do->DELIVERYNO . ' ' . $item->do->CUSTOMER . ' ' . $item->do->DRIVER . ' ' . $item->do->PLATNO . ' ' . $item->do->SONO) }}"
                                 data-status="{{ $item->is_used ? 'selesai' : 'pending' }}">
- 
+
+                                <td class="px-4 py-3 font-mono text-gray-700 whitespace-nowrap">{{ $item->do->LICENSE_PLATE ?? '-' }}</td>
                                 <td class="px-4 py-3 font-bold text-gray-900 whitespace-nowrap">{{ $item->do->DELIVERYNO }}</td>
                                 <td class="px-4 py-3 text-gray-600 whitespace-nowrap text-xs">
                                     {{ $item->do->DELIVERYDATE ? \Carbon\Carbon::parse($item->do->DELIVERYDATE)->format('d M Y') : '-' }}
@@ -80,16 +80,6 @@
                                 </td>
                                 <td class="px-4 py-3 text-gray-700 font-semibold whitespace-nowrap">{{ $item->do->QTY ?? '-' }}</td>
                                 <td class="px-4 py-3 text-gray-700 whitespace-nowrap">{{ $item->do->DRIVER ?? '-' }}</td>
-                                <td class="px-4 py-3 font-mono text-gray-700 whitespace-nowrap">{{ $item->do->PLATNO ?? '-' }}</td>
-                                <td class="px-4 py-3">
-                                    @if($item->do->STATUS)
-                                    <span class="inline-flex px-2 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full whitespace-nowrap">
-                                        {{ $item->do->STATUS }}
-                                    </span>
-                                    @else
-                                    <span class="text-gray-300 text-xs">—</span>
-                                    @endif
-                                </td>
                                 <td class="px-4 py-3">
                                     @if($item->is_used)
                                     <span class="inline-flex items-center gap-1 px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full whitespace-nowrap">

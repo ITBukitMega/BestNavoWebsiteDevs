@@ -19,14 +19,14 @@ class DirectSuratJalanController extends Controller
     public function index()
     {
         // Ambil semua DO dari ListDOValidated
-        $doList = ListDOValidated::orderByDesc('DELIVERYDATE')
-    ->get()
-    ->unique('DELIVERYNO')
-    ->values();
+        $doList = ListDOValidated::orderByDesc('LICENSE_PLATE')
+            ->get()
+            ->unique('DELIVERYNO')
+            ->values();
 
         // Ambil semua token yang sudah ada, keyed by delivery_no
         // Ambil semua record DirectSuratJalan, keyed by delivery_no
-$existingTokens = DirectSuratJalan::all()->keyBy('delivery_no');
+        $existingTokens = DirectSuratJalan::all()->keyBy('delivery_no');
 
         // Auto-generate token untuk DO yang belum punya
         $toInsert = [];
@@ -48,8 +48,7 @@ $existingTokens = DirectSuratJalan::all()->keyBy('delivery_no');
                 DirectSuratJalan::insert($chunk);
             }
             // Reload after insert
-            // Reload after insert
-$existingTokens = DirectSuratJalan::all()->keyBy('delivery_no');
+            $existingTokens = DirectSuratJalan::all()->keyBy('delivery_no');
         }
 
         // Gabungkan data DO dengan token-nya
@@ -169,7 +168,6 @@ $existingTokens = DirectSuratJalan::all()->keyBy('delivery_no');
 
             $do = ListDOValidated::where('DELIVERYNO', $sj->delivery_no)->first();
             return view('direct-surat-jalan.token-success', compact('sj', 'do'));
-
         } catch (\Exception $e) {
             Log::error('Direct SJ upload error: ' . $e->getMessage());
             return back()->with('error', 'Gagal mengupload. Coba lagi.');
