@@ -14,23 +14,52 @@ class DirectSuratJalanController extends Controller
 {
     /**
      * Admin: Halaman utama Direct SJ BukitMega
-     * Auto-generate token untuk setiap DO yang belum punya token.
+     * Tab 1 (active)    → data dari ListDOValidated + auto-generate token
+     * Tab 2 (completed) → data dari DirectSuratJalan where is_used = 1
+     *                      di-join ke ListDOValidated untuk detail DO
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Ambil semua DO dari ListDOValidated
-        $doList = ListDOValidated::orderByDesc('LICENSE_PLATE')
+        $tab = $request->get('tab', 'active'); // 'active' | 'completed'
+
+        /* ─────────────────────────────────────────
+         *  TAB: COMPLETED
+         *  Tarik langsung dari DirectSuratJalan
+         * ───────────────────────────────────────── */
+        if ($tab === 'completed') {
+            $completedList = DirectSuratJalan::where('is_used', true)
+                ->orderByDesc('uploaded_at')
+                ->paginate(20)
+                ->withQueryString();
+
+            // Kumpulkan semua delivery_no supaya bisa di-eager "load" DO-nya
+            $deliveryNos = $completedList->pluck('delivery_no')->filter()->unique();
+
+            $doMap = ListDOValidated::whereIn('DELIVERYNO', $deliveryNos)
+                ->get()
+                ->keyBy('DELIVERYNO');
+
+            return view('direct-surat-jalan.index', compact('tab', 'completedList', 'doMap'));
+        }
+
+        /* ─────────────────────────────────────────
+         *  TAB: ACTIVE
+         *  Tarik dari ListDOValidated + auto-generate token
+         * ───────────────────────────────────────── */
+
+        // Ambil semua DO lalu deduplikasi per DELIVERYNO
+        $doListAll = ListDOValidated::orderByDesc('LICENSE_PLATE')
             ->get()
             ->unique('DELIVERYNO')
             ->values();
 
-        // Ambil semua token yang sudah ada, keyed by delivery_no
-        // Ambil semua record DirectSuratJalan, keyed by delivery_no
-        $existingTokens = DirectSuratJalan::all()->keyBy('delivery_no');
-
         // Auto-generate token untuk DO yang belum punya
+        $existingTokens = DirectSuratJalan::whereIn('delivery_no', $doListAll->pluck('DELIVERYNO'))
+            ->get()
+            ->keyBy('delivery_no');
+
         $toInsert = [];
-        foreach ($doList as $do) {
+        foreach ($doListAll as $do) {
             if (!isset($existingTokens[$do->DELIVERYNO])) {
                 $toInsert[] = [
                     'token'       => Str::random(48),
@@ -43,21 +72,22 @@ class DirectSuratJalanController extends Controller
         }
 
         if (!empty($toInsert)) {
-            // Insert in chunks to avoid huge queries
             foreach (array_chunk($toInsert, 100) as $chunk) {
                 DirectSuratJalan::insert($chunk);
             }
-            // Reload after insert
-            $existingTokens = DirectSuratJalan::all()->keyBy('delivery_no');
+            // Reload setelah insert
+            $existingTokens = DirectSuratJalan::whereIn('delivery_no', $doListAll->pluck('DELIVERYNO'))
+                ->get()
+                ->keyBy('delivery_no');
         }
 
-        // Gabungkan data DO dengan token-nya
-        $list = $doList->map(function ($do) use ($existingTokens) {
+        // Gabungkan DO + token menjadi collection lalu paginate manual
+        $merged = $doListAll->map(function ($do) use ($existingTokens) {
             $sj = $existingTokens[$do->DELIVERYNO] ?? null;
             return (object) [
-                'do'    => $do,
-                'token' => $sj?->token,
-                'sj_id' => $sj?->id,
+                'do'          => $do,
+                'token'       => $sj?->token,
+                'sj_id'       => $sj?->id,
                 'is_used'     => $sj?->is_used ?? false,
                 'uploaded_at' => $sj?->uploaded_at,
                 'foto_path'   => $sj?->foto_path,
@@ -67,7 +97,25 @@ class DirectSuratJalanController extends Controller
             ];
         });
 
-        return view('direct-surat-jalan.index', compact('list'));
+        // Manual pagination dari collection
+        $perPage     = 20;
+        $currentPage = $request->get('page', 1);
+        $total       = $merged->count();
+        $items       = $merged->forPage($currentPage, $perPage)->values();
+
+        // Bungkus dengan LengthAwarePaginator
+        $list = new \Illuminate\Pagination\LengthAwarePaginator(
+            $items,
+            $total,
+            $perPage,
+            $currentPage,
+            [
+                'path'  => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
+
+        return view('direct-surat-jalan.index', compact('tab', 'list'));
     }
 
     /**
@@ -89,11 +137,10 @@ class DirectSuratJalanController extends Controller
     {
         $sj = DirectSuratJalan::findOrFail($id);
 
-        // Hanya boleh reset kalau belum digunakan
         if ($sj->is_used) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Tidak dapat reset token yang sudah digunakan.',
+                'message' => 'Cannot reset a token that has already been used.',
             ], 422);
         }
 
@@ -104,7 +151,7 @@ class DirectSuratJalanController extends Controller
 
         return response()->json([
             'status'  => 'success',
-            'message' => 'Token berhasil di-reset.',
+            'message' => 'Token has been reset successfully.',
         ]);
     }
 
@@ -116,7 +163,7 @@ class DirectSuratJalanController extends Controller
         $sj = DirectSuratJalan::where('token', $token)->first();
 
         if (!$sj) {
-            abort(404, 'Link tidak valid.');
+            abort(404, 'Link is not valid.');
         }
 
         if ($sj->is_used) {
@@ -170,7 +217,7 @@ class DirectSuratJalanController extends Controller
             return view('direct-surat-jalan.token-success', compact('sj', 'do'));
         } catch (\Exception $e) {
             Log::error('Direct SJ upload error: ' . $e->getMessage());
-            return back()->with('error', 'Gagal mengupload. Coba lagi.');
+            return back()->with('error', 'Upload failed. Please try again.');
         }
     }
 

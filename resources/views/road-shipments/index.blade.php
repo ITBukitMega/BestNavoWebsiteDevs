@@ -66,5 +66,54 @@
         </div>
     </div>
 </body>
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center" 
+     style="background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);">
+    <div class="bg-white rounded-2xl shadow-2xl px-10 py-8 flex flex-col items-center gap-4 max-w-xs w-full mx-4">
+        <div class="relative w-16 h-16">
+            <div class="absolute inset-0 rounded-full border-4 border-indigo-100"></div>
+            <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-indigo-600 animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="text-center">
+            <p class="text-gray-900 font-bold text-base">Loading Data...</p>
+            <p class="text-gray-500 text-sm mt-1">Fetching DO data from BukitMega system, please wait...</p>
+        </div>
+        <div class="flex gap-1.5">
+            <div class="w-2 h-2 rounded-full bg-indigo-600 animate-bounce" style="animation-delay: 0s"></div>
+            <div class="w-2 h-2 rounded-full bg-indigo-600 animate-bounce" style="animation-delay: 0.15s"></div>
+            <div class="w-2 h-2 rounded-full bg-indigo-600 animate-bounce" style="animation-delay: 0.3s"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showLoading() {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+
+    // Intercept klik card Delivery Order Bukitmega
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[href]').forEach(function (link) {
+            const href = link.getAttribute('href') || '';
+            if (href.includes('direct-surat-jalan')) {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    showLoading();
+                    setTimeout(function () {
+                        window.location.href = href;
+                    }, 100);
+                });
+            }
+        });
+    });
+</script>
 </html>
  

@@ -56,16 +56,16 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                             </svg>
                         </a>
-                        <h1 class="text-2xl font-bold text-gray-900">Delivery Order Direct</h1>
+                        <h1 class="text-2xl font-bold text-gray-900">Direct Delivery Order</h1>
                     </div>
-                    <p class="text-gray-500 text-sm">Create and manage delivery order direct, generate QR Codes for drivers</p>
+                    <p class="text-gray-500 text-sm">Create and manage Direct Delivery Order, generate QR Codes for drivers</p>
                 </div>
                 <button onclick="document.getElementById('createModal').classList.remove('hidden'); document.getElementById('createModal').classList.add('flex');"
                     class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold text-sm rounded-xl shadow transition-all hover:-translate-y-0.5">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                     </svg>
-                    Create Delivery Order Direct
+                    Create Direct Delivery Order
                 </button>
             </div>
  
@@ -78,7 +78,7 @@
             <!-- Table -->
             <div class="bg-white rounded-2xl border border-gray-200 shadow overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-emerald-600 to-green-600">
-                    <h3 class="text-base font-bold text-white">Delivery Order Direct List</h3>
+                    <h3 class="text-base font-bold text-white">Direct Delivery Order List</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
@@ -194,7 +194,7 @@
     <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(0,0,0,.55);backdrop-filter:blur(4px);">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
             <div class="px-6 py-4 bg-gradient-to-r from-emerald-600 to-green-600 rounded-t-2xl flex items-center justify-between">
-                <h3 class="text-base font-bold text-white">Create Delivery Letter</h3>
+                <h3 class="text-base font-bold text-white">Create Delivery Order</h3>
                 <button onclick="document.getElementById('createModal').classList.add('hidden'); document.getElementById('createModal').classList.remove('flex');" class="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -213,11 +213,11 @@
                         <input type="text" name="no_polisi" class="edit-input" placeholder="B 1234 ABC" required style="text-transform:uppercase;">
                     </div>
                     <div>
-                        <label class="edit-label">Destination *</label>
+                        <label class="edit-label">Customer *</label>
                         <input type="text" name="pt_tujuan" class="edit-input" placeholder="Destination company name" required>
                     </div>
                     <div>
-                        <label class="edit-label">Delivery Letter Number *</label>
+                        <label class="edit-label">Delivery Order Number *</label>
                         <input type="text" name="no_sj" class="edit-input" placeholder="DL-2025-001" required>
                     </div>
                 </div>
