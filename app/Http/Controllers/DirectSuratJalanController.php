@@ -149,7 +149,7 @@ class DirectSuratJalanController extends Controller
                     'latitude'    => $sj->latitude,
                     'longitude'   => $sj->longitude,
                     'uploaded_at' => $sj->uploaded_at
-                        ? Carbon::parse($sj->uploaded_at)->timezone('Asia/Jakarta')->format('d M Y|H:i')
+                        ? Carbon::parse($sj->uploaded_at)->format('d M Y|H:i')
                         : null,
                     // DO fields dari ListDOValidated (join by delivery_no = DELIVERYNO)
                     'LICENSE_PLATE'  => $do?->LICENSE_PLATE  ?? null,
@@ -304,4 +304,3 @@ class DirectSuratJalanController extends Controller
         ]);
     }
 }
- 
