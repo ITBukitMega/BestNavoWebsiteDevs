@@ -30,6 +30,7 @@ class RoadShipmentsController extends Controller
     {
         $request->validate([
             'nama_supir' => 'required|string|max:100',
+            'delivery_date' => 'required|date',
             'no_polisi'  => 'required|string|max:20',
             'pt_tujuan'  => 'required|string|max:255',
             'no_sj'      => 'required|string|max:100',
@@ -40,6 +41,7 @@ class RoadShipmentsController extends Controller
         $sj = RoadSuratJalan::create([
             'token'              => $token,
             'nama_supir'         => $request->nama_supir,
+            'delivery_date'         => $request->delivery_date,
             'no_polisi'          => strtoupper($request->no_polisi),
             'pt_tujuan'          => $request->pt_tujuan,
             'no_sj'              => $request->no_sj,
