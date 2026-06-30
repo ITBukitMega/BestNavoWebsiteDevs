@@ -186,7 +186,7 @@
                                 <th>Driver</th>
                                 <th>Status</th>
                                 <th style="min-width:140px">Location</th>
-                                <th>Delivered At</th>
+                                <th>Received Date</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
