@@ -257,8 +257,8 @@
     <script>
         new QRCode(document.getElementById("qrcode"), {
             text: "{{ $uploadUrl }}",
-            width: 50,
-            height: 50,
+            width: 100,
+            height: 100,
             colorDark: "#1f2937",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.H
