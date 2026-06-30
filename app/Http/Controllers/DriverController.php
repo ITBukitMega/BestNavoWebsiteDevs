@@ -88,10 +88,12 @@ class DriverController extends Controller
 
     $request->validate([
         'nama_perusahaan' => 'required|string|max:255',
+        'delivery_date' => 'required|date',
         'no_polisi'       => 'required|string|max:20',
         'foto_base64'     => 'required|string',
     ], [
         'nama_perusahaan.required' => 'Nama perusahaan wajib diisi.',
+        'delivery_date.required' => 'Delivery Date wajib diisi.',
         'no_polisi.required'       => 'Nomor polisi wajib diisi.',
         'foto_base64.required'     => 'Foto surat jalan wajib diambil.',
     ]);
@@ -114,6 +116,7 @@ class DriverController extends Controller
         DriverSuratJalan::create([
             'driver_emp_id'   => $empId,
             'driver_name'     => session('driver_EmpName'),
+            'delivery_date' => $request->delivery_date,
             'nama_perusahaan' => $request->nama_perusahaan,
             'no_polisi'       => strtoupper($request->no_polisi),
             'foto_path'       => $path,

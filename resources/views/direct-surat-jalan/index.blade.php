@@ -241,7 +241,7 @@
                             <tr>
                                 <th>SJ Number</th>
                                 <th>Vehicle</th>
-                                <th>Delivery Date</th>
+                                <th>Received Date</th>
                                 <th>SO Number</th>
                                 <th>Customer</th>
                                 <th style="min-width:140px">Product</th>

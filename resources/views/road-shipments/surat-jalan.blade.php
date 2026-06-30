@@ -91,7 +91,7 @@
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Location</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Created Date</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Delivered Date</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Received Date</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th>
                             </tr>
                         </thead>
@@ -204,6 +204,10 @@
             <form action="{{ route('road-shipments.surat-jalan.store') }}" method="POST">
                 @csrf
                 <div class="px-6 py-5 space-y-4">
+                    <div>
+                        <label class="edit-label">Delivery Date *</label>
+                        <input type="date" name="delivery_date" class="edit-input" placeholder="Delivery Date Required" required>
+                    </div>
                     <div>
                         <label class="edit-label">Driver Name *</label>
                         <input type="text" name="nama_supir" class="edit-input" placeholder="Full driver name" required>
