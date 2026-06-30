@@ -163,6 +163,9 @@
                 <span class="sj-value text-gray-700">{{ $do->ITMCODE }}</span>
             </div>
             @endif
+            <div class="rounded-lg p-3 bg-white">
+                <div id="qrcode"></div>
+            </div>
         </div>
 
         <!-- ── SIGNATURE ROW ── -->
@@ -223,43 +226,12 @@
             <p class="text-[10px] text-gray-600 mt-3 leading-snug">
                 Setelah barang keluar dari gudang maka sepenuhnya adalah tanggung jawab pihak pengangkut
             </p>
+            
         </div>
-
-        <!-- ── DIVIDER ── -->
-        <div class="border-t border-dashed border-gray-400 mt-5 mb-5"></div>
-
-        <!-- ── QR CODE SECTION ── -->
-        <div class="flex flex-col items-center gap-3">
-            <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-widest">Scan untuk konfirmasi pengiriman</p>
-
-            <div class="border-2 border-gray-300 rounded-lg p-3 bg-white shadow-inner">
-                <div id="qrcode"></div>
-            </div>
-
-            <!-- URL mono text -->
-            <div class="bg-gray-50 border border-gray-200 rounded px-3 py-1.5 w-full text-center">
+        <!-- URL mono text -->
                 <p class="font-mono text-[10px] text-gray-500 break-all">{{ $uploadUrl }}</p>
-            </div>
-
-            <!-- SJ status badge -->
-            <div class="mt-1">
-                @if($sj->is_used)
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15 3.293 9.879a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
-                    </svg>
-                    Sudah digunakan
-                </span>
-                @else
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Menunggu scan
-                </span>
-                @endif
-            </div>
-        </div>
+        <!-- ── DIVIDER ── -->
+        <div class="border-t border-dashed border-gray-400 mt-2 mb-5"></div>
 
     </div><!-- /sj-card -->
 
@@ -285,8 +257,8 @@
     <script>
         new QRCode(document.getElementById("qrcode"), {
             text: "{{ $uploadUrl }}",
-            width: 200,
-            height: 200,
+            width: 50,
+            height: 50,
             colorDark: "#1f2937",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.H
