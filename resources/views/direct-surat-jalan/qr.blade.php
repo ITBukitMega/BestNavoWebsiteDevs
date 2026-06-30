@@ -144,28 +144,32 @@
         </div>
 
         <!-- ── ITEM ROWS ── -->
-        <div class="py-3 min-h-[80px] ml-5">
-            <div class="flex gap-4 items-start">
-                <span class="sj-value w-28 whitespace-nowrap">
-                    {{ $do->QTYZAK ?? '-' }} {{ $do->ITEMDESC}} {{ $do->QTY }} KG 
-                </span>
-                
-                <!-- <span class="sj-value leading-snug">
-                    {{ $do->ITEM ?? '-' }}
-                </span> -->
+        <div class="flex items-start justify-between p-3 bg-white gap-4">
+
+            <div class="flex-1 py-1">
+                <div class="flex gap-4 items-start">
+                    <span class="sj-value whitespace-nowrap">
+                        {{ $do->QTYZAK ?? '-' }} {{ $do->ITEMDESC }} {{ $do->QTY }} KG
+                    </span>
+                </div>
+
+                <div class="mt-1">
+                    <span class="sj-value">
+                        {{ $do->ITEM }}
+                    </span>
+                </div>
+
+                @if($do->ITMCODE ?? null)
+                <div class="mt-1">
+                    <span class="sj-value text-gray-700">{{ $do->ITMCODE }}</span>
+                </div>
+                @endif
             </div>
-            <span class="sj-value w-28 whitespace-nowrap ml-7">
-                    {{ $do->ITEM }}
-                </span>
-            @if($do->ITMCODE ?? null)
-            <div class="flex gap-4 mt-1">
-                <span class="w-28"></span>
-                <span class="sj-value text-gray-700">{{ $do->ITMCODE }}</span>
+
+            <div class="flex-shrink-0">
+                <div id="qrcode" class="p-2 border border-gray-100 rounded-lg"></div>
             </div>
-            @endif
-            <div class="rounded-lg p-3 bg-white">
-                <div id="qrcode"></div>
-            </div>
+
         </div>
 
         <!-- ── SIGNATURE ROW ── -->
@@ -226,10 +230,10 @@
             <p class="text-[10px] text-gray-600 mt-3 leading-snug">
                 Setelah barang keluar dari gudang maka sepenuhnya adalah tanggung jawab pihak pengangkut
             </p>
-            
+
         </div>
         <!-- URL mono text -->
-                <p class="font-mono text-[10px] text-gray-500 break-all">{{ $uploadUrl }}</p>
+        <p class="font-mono text-[10px] text-gray-500 break-all">{{ $uploadUrl }}</p>
         <!-- ── DIVIDER ── -->
         <div class="border-t border-dashed border-gray-400 mt-2 mb-5"></div>
 
