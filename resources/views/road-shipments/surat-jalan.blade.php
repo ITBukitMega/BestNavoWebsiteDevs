@@ -86,6 +86,7 @@
                             <tr class="bg-gray-50 border-b border-gray-200">
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">SJ Number</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Delivery Date</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">PO Number</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Driver Name</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">License Plate</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
@@ -101,6 +102,7 @@
                             <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                                 <td class="px-4 py-3 font-semibold text-gray-900">{{ $item->no_sj }}</td>
                                 <td class="px-4 py-3 text-gray-500 text-xs">{{ $item->delivery_date ? \Carbon\Carbon::parse($item->delivery_date)->format('d M Y') : '-' }}</td>
+                                <td class="px-4 py-3 text-gray-700">{{ $item->po_number }}</td>
                                 <td class="px-4 py-3 text-gray-700">{{ $item->nama_supir }}</td>
                                 <td class="px-4 py-3 font-mono text-gray-700">{{ $item->no_polisi }}</td>
                                 <td class="px-4 py-3 text-gray-700">{{ $item->pt_tujuan }}</td>
@@ -209,6 +211,10 @@
                     <div>
                         <label class="edit-label">Delivery Date *</label>
                         <input type="date" name="delivery_date" class="edit-input" placeholder="Delivery Date Required" required>
+                    </div>
+                    <div>
+                        <label class="edit-label">PO Number *</label>
+                        <input type="text" name="po_number" class="edit-input" placeholder="Full driver name" required>
                     </div>
                     <div>
                         <label class="edit-label">Driver Name *</label>
