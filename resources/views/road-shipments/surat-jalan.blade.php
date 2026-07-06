@@ -214,7 +214,7 @@
                     </div>
                     <div>
                         <label class="edit-label">PO Number *</label>
-                        <input type="text" name="po_number" class="edit-input" placeholder="Full driver name" required>
+                        <input type="text" name="po_number" class="edit-input" placeholder="Full PO Number" required>
                     </div>
                     <div>
                         <label class="edit-label">Driver Name *</label>
