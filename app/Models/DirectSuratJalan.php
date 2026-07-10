@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DirectSuratJalan extends Model
 {
-    protected $table      = 'DirectSuratJalan';
+    protected $table      = 'BMDeliveryOrder';
     protected $primaryKey = 'id';
     public    $timestamps = true;
 

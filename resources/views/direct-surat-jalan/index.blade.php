@@ -129,7 +129,7 @@
  
             {{-- ── TAB SWITCHER ── --}}
             <div class="flex items-center gap-2 mb-5 p-1.5 bg-white border border-gray-200 rounded-xl shadow-sm w-fit">
-                <a href="{{ route('direct-surat-jalan.index', ['tab' => 'active']) }}"
+                <a href="{{ route('dsj.index', ['tab' => 'active']) }}"
                    class="tab-btn {{ $tab === 'active' ? 'active-tab-blue' : 'inactive-tab' }}">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -140,7 +140,7 @@
                         {{ $tab === 'active' ? $totalActive : '' }}
                     </span>
                 </a>
-                <a href="{{ route('direct-surat-jalan.index', ['tab' => 'completed']) }}"
+                <a href="{{ route('dsj.index', ['tab' => 'completed']) }}"
                    class="tab-btn {{ $tab === 'completed' ? 'active-tab-emerald' : 'inactive-tab' }}">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>

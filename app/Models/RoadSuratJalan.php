@@ -5,7 +5,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class RoadSuratJalan extends Model
 {
-    protected $table = 'RoadSuratJalan';
+    protected $table = 'DirectDeliveryOrder';
     protected $primaryKey = 'id';
 
     protected $fillable = [

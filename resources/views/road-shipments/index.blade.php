@@ -45,7 +45,7 @@
                 </a>
  
                 <!-- Delivery Order Bukitmega Card -->
-                <a href="{{ route('direct-surat-jalan.index') }}"
+                <a href="{{ route('dsj.index') }}"
                    class="group bg-white rounded-2xl border border-gray-200 shadow hover:shadow-xl hover:border-indigo-300 transition-all duration-300 p-6 flex flex-col items-center text-center hover:-translate-y-1">
                     <div class="w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
                         <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,7 +103,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('a[href]').forEach(function (link) {
             const href = link.getAttribute('href') || '';
-            if (href.includes('direct-surat-jalan')) {
+            if (href.includes('dsj')) {
                 link.addEventListener('click', function (e) {
                     e.preventDefault();
                     showLoading();

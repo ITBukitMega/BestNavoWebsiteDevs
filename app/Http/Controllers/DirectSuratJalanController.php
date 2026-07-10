@@ -43,7 +43,7 @@ class DirectSuratJalanController extends Controller
             foreach ($doListAll as $do) {
                 if (!isset($existingTokens[$do->DELIVERYNO])) {
                     $toInsert[] = [
-                        'token'       => Str::random(48),
+                        'token'       => Str::random(5),
                         'delivery_no' => $do->DELIVERYNO,
                         'is_used'     => false,
                         'created_at'  => now(),
@@ -63,8 +63,8 @@ class DirectSuratJalanController extends Controller
             }
  
             // Build base URLs untuk QR dan Foto (tanpa ID, nanti di-replace di JS)
-            $qrBaseUrl   = url('/road-shipments/direct-surat-jalan/__ID__/qr');
-            $fotoBaseUrl = url('/road-shipments/direct-surat-jalan/foto/__ID__');
+            $qrBaseUrl   = url('/dsj/__ID__/qr');
+            $fotoBaseUrl = url('/dsj/foto/__ID__');
  
             // Gabungkan semua data menjadi array JSON untuk client-side
             $allActiveData = $doListAll->map(function ($do) use ($existingTokens, $qrBaseUrl, $fotoBaseUrl) {
@@ -134,7 +134,7 @@ class DirectSuratJalanController extends Controller
                 ->get()
                 ->keyBy('DELIVERYNO');
  
-            $fotoBaseUrl = url('/road-shipments/direct-surat-jalan/foto/__ID__');
+            $fotoBaseUrl = url('/dsj/foto/__ID__');
  
             $allCompletedData = $allSj->map(function ($sj) use ($doMap, $fotoBaseUrl) {
                 $do      = $doMap[$sj->delivery_no] ?? null;
@@ -206,7 +206,7 @@ class DirectSuratJalanController extends Controller
         }
  
         $sj->update([
-            'token'      => Str::random(48),
+            'token'      => Str::random(10),
             'updated_at' => now(),
         ]);
  
@@ -260,7 +260,7 @@ class DirectSuratJalanController extends Controller
             $decoded = base64_decode($base64);
  
             $filename = 'direct_sj_' . $sj->id . '_' . $now->format('YmdHis') . '.jpg';
-            $path     = 'direct-surat-jalan/' . $filename;
+            $path     = 'dsj/' . $filename;
             Storage::put($path, $decoded);
  
             $sj->update([

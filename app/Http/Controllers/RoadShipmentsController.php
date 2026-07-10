@@ -37,7 +37,7 @@ class RoadShipmentsController extends Controller
             'no_sj'      => 'required|string|max:100',
         ]);
 
-        $token = Str::random(48); // Token aman, unik
+        $token = Str::random(10); // Token aman, unik
 
         $sj = RoadSuratJalan::create([
             'token'              => $token,

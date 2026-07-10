@@ -249,7 +249,7 @@
             </svg>
             Print
         </button>
-        <a href="{{ route('direct-surat-jalan.index') }}"
+        <a href="{{ route('dsj.index') }}"
             class="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition-all">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -261,8 +261,8 @@
     <script>
         new QRCode(document.getElementById("qrcode"), {
             text: "{{ $uploadUrl }}",
-            width: 100,
-            height: 100,
+            width: 150,
+            height: 150,
             colorDark: "#1f2937",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.H

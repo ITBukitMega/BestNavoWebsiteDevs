@@ -109,10 +109,10 @@ Route::delete('/road-shipments/surat-jalan/{id}', [RoadShipmentsController::clas
     Route::get('/api/shipment/{bookingNumber}/with-containers', [RoadShipmentsController::class, 'getShipmentWithContainers'])->name('api.shipment.with-containers');
 
     //Direct Surat jalan BM
-    Route::get('/road-shipments/direct-surat-jalan', [DirectSuratJalanController::class, 'index'])->name('direct-surat-jalan.index');
-Route::get('/road-shipments/direct-surat-jalan/{id}/qr', [DirectSuratJalanController::class, 'showQr'])->name('direct-surat-jalan.qr');
-Route::post('/road-shipments/direct-surat-jalan/{id}/reset-token', [DirectSuratJalanController::class, 'resetToken'])->name('direct-surat-jalan.reset-token');
-Route::get('/road-shipments/direct-surat-jalan/foto/{id}', [DirectSuratJalanController::class, 'lihatFoto'])->name('direct-surat-jalan.foto');
+    Route::get('/dsj', [DirectSuratJalanController::class, 'index'])->name('dsj.index');
+Route::get('/dsj/{id}/qr', [DirectSuratJalanController::class, 'showQr'])->name('dsj.qr');
+Route::post('/dsj/{id}/reset-token', [DirectSuratJalanController::class, 'resetToken'])->name('dsj.reset-token');
+Route::get('/dsj/foto/{id}', [DirectSuratJalanController::class, 'lihatFoto'])->name('dsj.foto');
 
     // Ocean Shipments Routes
     Route::get('/ocean-shipments', [OceanShipmentsController::class, 'index'])->name('ocean-shipments');
