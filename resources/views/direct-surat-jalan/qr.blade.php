@@ -78,7 +78,7 @@
     <!-- ══════════════════════════════════════════
          SURAT JALAN CARD
     ══════════════════════════════════════════ -->
-    <div class="bg-white w-full max-w-2xl shadow-xl rounded-sm sj-card sj-paper px-8 py-6">
+    <div class="bg-white w-full max-w-4xl shadow-xl rounded-sm sj-card sj-paper px-8 py-6">
 
         <!-- ── HEADER ── -->
         <div class="flex items-start justify-between mb-1">
@@ -98,22 +98,27 @@
             </div>
         </div>
 
-        <!-- ── SJ / DO / PO ── -->
+        <!-- ── SJ / KEPADA / DO / PO ── -->
         <div class="mt-2 space-y-0.5">
-            <div class="flex justify-between items-start gap-3 w-full">
-                {{-- Kiri: Nomor SJ --}}
-                <div class="flex gap-1 items-center flex-shrink-0">
-                    <span class="sj-label w-6">SJ</span>
-                    <span class="sj-label">:</span>
-                    <span class="sj-value">{{ $do->SONO ?? '-' }}</span>
-                </div>
-
-                {{-- Kanan: Kepada Customer + Alamat digabung jadi satu blok --}}
-                <div class="flex gap-1 items-start justify-end text-right max-w-[75%]">
-                    <span class="sj-label whitespace-nowrap">Kepada&nbsp;:</span>
-                    <span class="sj-value leading-snug break-words">{{ $do->CUSTOMER ?? '-' }}@if($do->SHIPTOADDRESS ?? null), {{ $do->SHIPTOADDRESS }}@endif</span>
-                </div>
+            <div class="flex gap-1">
+                <span class="sj-label w-6">SJ</span>
+                <span class="sj-label">:</span>
+                <span class="sj-value">{{ $do->SONO ?? '-' }}</span>
             </div>
+
+            <div class="flex gap-1 items-start">
+                <span class="sj-label w-14 flex-shrink-0">Kepada</span>
+                <span class="sj-label flex-shrink-0">:</span>
+                <span class="sj-value leading-snug">{{ $do->CUSTOMER ?? '-' }}</span>
+            </div>
+
+            @if($do->SHIPTOADDRESS ?? null)
+            <div class="flex gap-1 items-start">
+                <span class="sj-label w-14 flex-shrink-0 invisible">Kepada</span>
+                <span class="sj-label flex-shrink-0 invisible">:</span>
+                <span class="sj-value leading-snug">{{ $do->SHIPTOADDRESS }}</span>
+            </div>
+            @endif
 
             <div class="flex gap-1">
                 <span class="sj-label w-6">DO</span>
