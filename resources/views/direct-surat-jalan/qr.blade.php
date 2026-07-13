@@ -48,14 +48,19 @@
                 margin: 0;
             }
 
+            html,
             body {
                 background: white;
                 margin: 0;
                 padding: 0;
+                height: auto !important;
+                min-height: 0 !important;
             }
 
             .sj-wrapper {
                 padding: 0 !important;
+                min-height: 0 !important;
+                display: block !important;
             }
 
             .sj-card {
@@ -95,36 +100,25 @@
 
         <!-- ── SJ / DO / PO ── -->
         <div class="mt-2 space-y-0.5">
-            <div class="flex justify-between items-center gap-1 w-full">
+            <div class="flex justify-between items-start gap-3 w-full">
                 {{-- Kiri: Nomor SJ --}}
-                <div class="flex gap-1 items-center">
+                <div class="flex gap-1 items-center flex-shrink-0">
                     <span class="sj-label w-6">SJ</span>
                     <span class="sj-label">:</span>
                     <span class="sj-value">{{ $do->SONO ?? '-' }}</span>
                 </div>
 
-                {{-- Kanan: Kepada Customer --}}
-                <div class="flex gap-1 items-center justify-end">
+                {{-- Kanan: Kepada Customer + Alamat digabung jadi satu blok --}}
+                <div class="flex gap-1 items-start justify-end text-right max-w-[75%]">
                     <span class="sj-label whitespace-nowrap">Kepada&nbsp;:</span>
-                    <span class="sj-value leading-tight">{{ $do->CUSTOMER ?? '-' }}</span>
+                    <span class="sj-value leading-snug break-words">{{ $do->CUSTOMER ?? '-' }}@if($do->SHIPTOADDRESS ?? null), {{ $do->SHIPTOADDRESS }}@endif</span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 w-full items-start"> {{-- Menggunakan grid dengan 2 kolom sama rata --}}
-
-                {{-- Kiri: Nomor SJ --}}
-                <div class="flex gap-1 items-center">
-                    <span class="sj-label w-6">DO</span>
-                    <span class="sj-label">:</span>
-                    <span class="sj-value">{{ $do->DELIVERYNO}}</span>
-                </div>
-
-                {{-- Kanan: Kepada Customer --}}
-                {{-- text-left membuat teks mulai dari titik start yang sama di kolom kanan (seperti kolom tabel ke-2) --}}
-                <div class="flex flex-col justify-start text-left">
-                    <span class="sj-value leading-tight break-words">{{ $do->SHIPTOADDRESS ?? '-' }}</span>
-                </div>
-
+            <div class="flex gap-1">
+                <span class="sj-label w-6">DO</span>
+                <span class="sj-label">:</span>
+                <span class="sj-value">{{ $do->DELIVERYNO}}</span>
             </div>
 
             <div class="flex gap-1">
@@ -135,10 +129,10 @@
         </div>
 
         <!-- ── KEPADA (recipient address) — right column ── -->
-        <div class="mt-3 border-gray-800 py-1 flex gap-2 grid grid-cols-4 text-nowrap">
-            <span class="sj-label w-28">Bersama ini kendaraan</span>
-            <span class="sj-value ml-1 font-black tracking-widest">{{ $do->LICENSE_PLATE ?? '-' }}</span>
-            <span class="sj-label w-28 text-end justify-end">Kami ada kirim barang tersebut dibawah ini :</span>
+        <div class="mt-3 border-gray-800 py-1 grid grid-cols-3 items-center w-full">
+            <span class="sj-label whitespace-nowrap text-left">Bersama ini kendaraan</span>
+            <span class="sj-value font-black tracking-widest text-center">{{ $do->LICENSE_PLATE ?? '-' }}</span>
+            <span class="sj-label whitespace-nowrap text-right">Kami ada kirim barang tersebut dibawah ini :</span>
         </div>
 
         <!-- ── TABLE HEADER ── -->
@@ -271,6 +265,42 @@
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.H
         });
+    </script>
+
+    <!-- ── DYNAMIC PRINT PAGE SIZE ──
+         Mengukur tinggi asli kartu SJ lalu men-set ukuran @page
+         supaya PERSIS setinggi konten. Ini yang menghilangkan sisa
+         halaman putih kosong yang selama ini bikin kertas dot matrix
+         kefeed sampai 2 lembar padahal isinya cuma setengah halaman. -->
+    <script>
+        (function () {
+            var styleTag = null;
+
+            function setPrintPageSize() {
+                var card = document.querySelector('.sj-card');
+                if (!card) return;
+
+                var rect = card.getBoundingClientRect();
+                // px -> inch (asumsi 96dpi), + sedikit buffer 0.05in biar aman
+                var heightIn = (rect.height / 96) + 0.05;
+                var widthIn = (rect.width / 96) + 0.05;
+
+                styleTag = document.createElement('style');
+                styleTag.id = 'dynamic-print-page-size';
+                styleTag.textContent = '@page { size: ' + widthIn.toFixed(2) + 'in ' + heightIn.toFixed(2) + 'in; margin: 0; }';
+                document.head.appendChild(styleTag);
+            }
+
+            function clearPrintPageSize() {
+                if (styleTag && styleTag.parentNode) {
+                    styleTag.parentNode.removeChild(styleTag);
+                    styleTag = null;
+                }
+            }
+
+            window.addEventListener('beforeprint', setPrintPageSize);
+            window.addEventListener('afterprint', clearPrintPageSize);
+        })();
     </script>
 </body>
 
