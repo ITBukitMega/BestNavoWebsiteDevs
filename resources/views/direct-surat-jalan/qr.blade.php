@@ -44,6 +44,10 @@
                 display: none !important;
             }
 
+            @page {
+                margin: 0;
+            }
+
             body {
                 background: white;
                 margin: 0;
@@ -131,7 +135,7 @@
         </div>
 
         <!-- ── KEPADA (recipient address) — right column ── -->
-        <div class="mt-3 border-gray-800 py-1 flex gap-3 grid grid-cols-3">
+        <div class="mt-3 border-gray-800 py-1 flex gap-2 grid grid-cols-4 text-nowrap">
             <span class="sj-label w-28">Bersama ini kendaraan</span>
             <span class="sj-value ml-1 font-black tracking-widest">{{ $do->LICENSE_PLATE ?? '-' }}</span>
             <span class="sj-label w-28 text-end justify-end">Kami ada kirim barang tersebut dibawah ini :</span>
@@ -148,20 +152,20 @@
 
             <div class="flex-1 py-1">
                 <div class="flex gap-4 items-start">
-                    <span class="sj-value whitespace-nowrap">
+                    <span class="sj-value whitespace-nowrap text-base">
                         {{ $do->QTYZAK ?? '-' }} {{ $do->ITEMDESC }} {{ $do->QTY }} KG
                     </span>
                 </div>
 
                 <div class="mt-1">
-                    <span class="sj-value">
+                    <span class="sj-value text-base">
                         {{ $do->ITEM }}
                     </span>
                 </div>
 
                 @if($do->ITMCODE ?? null)
                 <div class="mt-1">
-                    <span class="sj-value text-gray-700">{{ $do->ITMCODE }}</span>
+                    <span class="sj-value text-gray-700 text-base">{{ $do->ITMCODE }}</span>
                 </div>
                 @endif
             </div>
@@ -233,7 +237,7 @@
 
         </div>
         <!-- URL mono text -->
-        <p class="font-mono text-[10px] text-gray-500 break-all">{{ $uploadUrl }}</p>
+        <p class="font-mono text-[10px] font-bold break-all">{{ $uploadUrl }}</p>
         <!-- ── DIVIDER ── -->
         <div class="border-t border-dashed border-gray-400 mt-2 mb-5"></div>
 
