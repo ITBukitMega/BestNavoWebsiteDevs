@@ -18,19 +18,19 @@
         }
  
         .sj-label {
-            font-size: 11px;
+            font-size: 14px;
             color: #374151;
         }
  
         .sj-value {
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 14px;
+            font-weight: 900;
             color: #111827;
         }
  
         .sj-title {
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 16px;
+            font-weight: 900;
         }
  
         /* dotted signature lines */
@@ -56,7 +56,7 @@
  
             .sj-card {
                 box-shadow: none !important;
-                border: 1px solid #d1d5db !important;
+                border: 1px solid white !important;
                 max-width: 100% !important;
                 margin: 0 !important;
             }
