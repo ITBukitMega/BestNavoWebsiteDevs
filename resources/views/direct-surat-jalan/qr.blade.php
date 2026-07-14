@@ -75,15 +75,15 @@
         <div class="flex items-start justify-between mb-1">
             <!-- Left: company name -->
             <div>
-                <p class="text-xs font-semibold text-gray-700">PT. Bukitmega Masabadi</p>
+                <p class="text-md font-semibold text-gray-700">PT. Bukitmega Masabadi</p>
             </div>
             <!-- Center: document type -->
             <div class="text-center">
-                <p class="text-xs font-bold text-gray-700">Prioritas SJ Kembali</p>
+                <p class="text-md font-bold text-gray-700">Prioritas SJ Kembali</p>
             </div>
             <!-- Right: city & date -->
             <div class="text-right">
-                <p class="text-xs text-gray-700">
+                <p class="text-md text-gray-700">
                     JAKARTA, {{ \Carbon\Carbon::parse($do->DELIVERYDATE ?? now())->timezone('Asia/Jakarta')->isoFormat('D MMMM YYYY') }}
                 </p>
             </div>
