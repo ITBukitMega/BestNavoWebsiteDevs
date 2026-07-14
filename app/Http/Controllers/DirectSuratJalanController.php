@@ -97,6 +97,7 @@ class DirectSuratJalanController extends Controller
                     'ITEM'           => $do->ITEM           ?? null,
                     'QTY'            => $do->QTY            ?? null,
                     'SHIPSITE'       => $do->SHIPSITE       ?? null,
+                    'ANGKUTAN'       => $do->ANGKUTAN       ?? null,
                     'DRIVER'         => $do->DRIVER         ?? null,
                     // search index (lowercase semua field penting)
                     'search'         => strtolower(implode(' ', [

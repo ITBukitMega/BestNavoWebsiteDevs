@@ -183,6 +183,7 @@
                                 <th style="min-width:140px">Product</th>
                                 <th>Qty</th>
                                 <th>Shipsite</th>
+                                <th>Carrier</th>
                                 <th>Driver</th>
                                 <th>Status</th>
                                 <th style="min-width:140px">Location</th>
@@ -377,6 +378,7 @@
                 <td class="max-w-[200px]"><span class="block truncate text-gray-600" title="${esc(item.ITEM)}">${esc(item.ITEM) || '—'}</span></td>
                 <td class="text-gray-700 font-semibold">${esc(item.QTY) || '—'}</td>
                 <td class="text-gray-700">${esc(item.SHIPSITE) || '—'}</td>
+                <td class="text-gray-700">${esc(item.ANGKUTAN) || '—'}</td>
                 <td class="text-gray-700">${esc(item.DRIVER) || '—'}</td>
                 <td>${statusBadge}</td>
                 <td class="max-w-[150px]">${locationCell}</td>

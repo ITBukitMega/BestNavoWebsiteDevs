@@ -21,10 +21,21 @@
             font-size: 14px;
             color: #374151;
         }
+
+        .sj-label-signature {
+            font-size: 16px;
+            color: #374151;
+        }
  
         .sj-value {
             font-size: 14px;
             font-weight: 900;
+            color: #111827;
+        }
+
+        .sj-value-item {
+            font-size: 20px;
+            font-weight: bolder;
             color: #111827;
         }
  
@@ -84,7 +95,7 @@
             <!-- Right: city & date -->
             <div class="text-right">
                 <p class="text-md text-gray-700">
-                    JAKARTA, {{ \Carbon\Carbon::parse($do->DELIVERYDATE ?? now())->timezone('Asia/Jakarta')->isoFormat('D MMMM YYYY') }}
+                    {{ $do->SHIPSITE }}, {{ \Carbon\Carbon::parse($do->DELIVERYDATE ?? now())->timezone('Asia/Jakarta')->isoFormat('D MMMM YYYY') }}
                 </p>
             </div>
         </div>
@@ -141,20 +152,20 @@
  
             <div class="flex-1 py-1">
                 <div class="flex gap-4 items-start">
-                    <span class="sj-value whitespace-nowrap">
-                        {{ $do->QTYZAK ?? '-' }} {{ $do->ITEMDESC }} {{ $do->QTY }} KG
+                    <span class="sj-value-item whitespace-nowrap">
+                        {{ $do->QTYZAK ?? '-' }} {{ $do->ITEMDESC }} {{ number_format($do->QTY, 0) }} KG 
                     </span>
                 </div>
  
                 <div class="mt-1">
-                    <span class="sj-value">
+                    <span class="sj-value-item">
                         {{ $do->ITEM }}
                     </span>
                 </div>
  
                 @if($do->ITMCODE ?? null)
                 <div class="mt-1">
-                    <span class="sj-value text-gray-700">{{ $do->ITMCODE }}</span>
+                    <span class="sj-value-item text-gray-700">{{ $do->ITMCODE }}</span>
                 </div>
                 @endif
             </div>
@@ -166,13 +177,13 @@
         </div>
  
         <!-- ── SIGNATURE ROW ── -->
-        <div class="border-t border-gray-700 mt-2 pt-4">
+        <div class="border-t border-gray-700 mt-2">
             <div class="grid grid-cols-5 gap-3 text-center">
  
                 <!-- Penerima -->
                 <div class="flex flex-col items-center">
-                    <span class="sj-label font-semibold">Penerima</span>
-                    <div class="mt-10 w-full">
+                    <span class="sj-label-signature font-semibold">Penerima</span>
+                    <div class="mt-12 w-full">
                         <div class="sig-line w-full"></div>
                         <span class="text-[10px] text-gray-600 mt-1 block">&nbsp;</span>
                     </div>
@@ -180,8 +191,8 @@
  
                 <!-- Angkutan -->
                 <div class="flex flex-col items-center">
-                    <span class="sj-label font-semibold">Angkutan</span>
-                    <div class="mt-10 w-full">
+                    <span class="sj-label-signature font-semibold">Angkutan</span>
+                    <div class="mt-12 w-full">
                         <div class="sig-line w-full"></div>
                         {{-- TODO: ganti dengan field angkutan e.g. $do->ANGKUTAN --}}
                         <span class="text-[10px] font-bold text-gray-700 mt-1 block">{{$do->ANGKUTAN}}</span>
@@ -190,8 +201,8 @@
  
                 <!-- Supir -->
                 <div class="flex flex-col items-center">
-                    <span class="sj-label font-semibold">Supir</span>
-                    <div class="mt-10 w-full">
+                    <span class="sj-label-signature font-semibold">Supir</span>
+                    <div class="mt-12 w-full">
                         <div class="sig-line w-full"></div>
                         {{-- TODO: ganti dengan field supir e.g. $do->DRIVER --}}
                         <span class="text-[10px] font-bold text-gray-700 mt-1 block">{{$do->DRIVER}}</span>
@@ -200,8 +211,8 @@
  
                 <!-- Admin WH -->
                 <div class="flex flex-col items-center">
-                    <span class="sj-label font-semibold">Admin WH</span>
-                    <div class="mt-10 w-full">
+                    <span class="sj-label-signature font-semibold">Admin WH</span>
+                    <div class="mt-12 w-full">
                         <div class="sig-line w-full"></div>
                         <span class="text-[10px] font-bold text-gray-700 mt-1 block">{{$do->ADMINWRH}}</span>
                     </div>
@@ -209,8 +220,8 @@
  
                 <!-- WH Lead/Asst. -->
                 <div class="flex flex-col items-center">
-                    <span class="sj-label font-semibold">WH Lead/Asst.</span>
-                    <div class="mt-10 w-full">
+                    <span class="sj-label-signature font-semibold">WH Lead/Asst.</span>
+                    <div class="mt-12 w-full">
                         <div class="sig-line w-full"></div>
                         {{-- TODO: ganti dengan field wh lead e.g. $do->WH_LEAD --}}
                         <span class="text-[10px] text-gray-500 mt-1 block">&nbsp;</span>

@@ -19,6 +19,7 @@ class ListDOValidated extends Model
       ,'SALESCODE'
       ,'SALESSITE'
       ,'SHIPCODE'
+      ,'ANGKUTAN'
       ,'SHIPSITE'
       ,'CUSTOMER'
       ,'ITMCODE'
