@@ -168,6 +168,13 @@
                             {{ $totalActive }} records
                         </span>
                     </h3>
+                    <!-- Search Bar -->
+                     <div class="search-wrap">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input type="text" id="searchActive" class="search-input" placeholder="Search SJ, SO Number..." oninput="handleSearch('active')">
+                     </div>
                     
                 </div>
  
@@ -527,6 +534,21 @@
             s.filtered    = q ? s.data.filter(r => r.search.includes(q)) : s.data.slice();
             s.page        = 1;
             renderPage(tab);
+
+            if(q && s.filtered.length === 1) {
+                setTimeout(function() {
+                    const body = tab === 'active'
+                    ? document.getElementById('activeTableBody')
+                    : document.getElementById('completedTableBody');
+                    const row = tbody?.querySelectorAll('tr');
+                    if(row) {
+                        row.scrollIntoView({ behavior: 'smooth', block: 'center'});
+                        row.style.transition = 'background-color 0.3s';
+                        row.style.backgroundColor = tab === 'active' > '#dbeafe' : '#d1fae5';
+                        setTimeout(function() { row.style.backgroundColor = ''; }, 1500);
+                    }
+                }, 50)
+            }
         };
  
         /* ─── Go to page ─── */
