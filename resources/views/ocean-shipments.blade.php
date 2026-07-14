@@ -272,9 +272,15 @@
                         <table class="compact-table" id="shipmentsTable">
                             <thead>
                                 <tr>
+                                    @if(session('is_admin') || session('is_contributor'))
                                     <th class="col-checkbox">
                                         <input type="checkbox" class="custom-checkbox" id="selectAll" onchange="toggleSelectAll()" title="Select All">
                                     </th>
+                                    @else
+                                    <th class="col-checkbox">
+                                        <input type="checkbox" class="custom-checkbox cursor-not-allowed" id="selectAll" onchange="toggleSelectAll()" title="Select All" disabled="disabled">
+                                    </th>
+                                    @endif
                                     <th class="col-booking">Booking Number</th>
                                     <th class="col-date">PO Date</th>
                                     <th class="col-number">PO Number</th>
@@ -299,11 +305,19 @@
                                     @foreach($oceanShipments as $shipment)
                                     <tr class="table-row" data-booking="{{ $shipment->booking_number }}">
                                         <td class="col-checkbox">
+                                            @if(session('is_admin') || session('is_contributor'))
                                             <input type="checkbox" 
                                                 class="custom-checkbox shipment-checkbox" 
                                                 value="{{ $shipment->booking_number }}" 
                                                 onchange="updateSelection()"
                                                 {{ $shipment->status_bm === 'Delivered' ? 'disabled' : '' }}>
+                                                @else
+                                                <input type="checkbox" disabled="disabled" 
+                                                class="custom-checkbox shipment-checkbox cursor-not-allowed" 
+                                                value="{{ $shipment->booking_number }}" 
+                                                onchange="updateSelection()"
+                                                {{ $shipment->status_bm === 'Delivered' ? 'disabled' : '' }}>
+                                                @endif
                                         </td>
                                         <td class="col-booking">
                                             <div class="flex items-center space-x-2">

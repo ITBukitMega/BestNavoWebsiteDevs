@@ -95,7 +95,7 @@ class DirectSuratJalanController extends Controller
                     'SONO'           => $do->SONO           ?? null,
                     'CUSTOMER'       => $do->CUSTOMER       ?? null,
                     'ITEM'           => $do->ITEM           ?? null,
-                    'QTY'            => $do->QTY            ?? null,
+                    'QTY'            => number_format($do->QTY, 0, '.', ',')            ?? null,
                     'SHIPSITE'       => $do->SHIPSITE       ?? null,
                     'ANGKUTAN'       => $do->ANGKUTAN       ?? null,
                     'DRIVER'         => $do->DRIVER         ?? null,
