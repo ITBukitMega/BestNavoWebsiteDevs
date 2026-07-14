@@ -69,7 +69,7 @@
     <!-- ══════════════════════════════════════════
          SURAT JALAN CARD
     ══════════════════════════════════════════ -->
-    <div class="bg-white w-full max-w-3xl shadow-xl rounded-sm sj-card sj-paper px-8 py-6">
+    <div class="bg-white w-full max-w-3xl shadow-xl rounded-sm sj-card sj-paper px-8 py-9">
  
         <!-- ── HEADER ── -->
         <div class="flex items-start justify-between mb-1">
