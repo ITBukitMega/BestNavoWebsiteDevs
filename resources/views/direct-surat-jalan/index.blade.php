@@ -537,14 +537,14 @@
 
             if(q && s.filtered.length === 1) {
                 setTimeout(function() {
-                    const body = tab === 'active'
+                    const tbody = tab === 'active'
                     ? document.getElementById('activeTableBody')
                     : document.getElementById('completedTableBody');
                     const row = tbody?.querySelectorAll('tr');
                     if(row) {
                         row.scrollIntoView({ behavior: 'smooth', block: 'center'});
                         row.style.transition = 'background-color 0.3s';
-                        row.style.backgroundColor = tab === 'active' > '#dbeafe' : '#d1fae5';
+                        row.style.backgroundColor = tab === 'active' ? '#dbeafe' : '#d1fae5';
                         setTimeout(function() { row.style.backgroundColor = ''; }, 1500);
                     }
                 }, 50)
