@@ -69,7 +69,7 @@
     <!-- ══════════════════════════════════════════
          SURAT JALAN CARD
     ══════════════════════════════════════════ -->
-    <div class="bg-white w-full max-w-2xl shadow-xl rounded-sm sj-card sj-paper px-8 py-6">
+    <div class="bg-white w-full max-w-3xl shadow-xl rounded-sm sj-card sj-paper px-8 py-6">
  
         <!-- ── HEADER ── -->
         <div class="flex items-start justify-between mb-1">
@@ -220,13 +220,13 @@
             </div>
  
             <!-- Disclaimer -->
-            <p class="text-[10px] text-gray-600 mt-3 leading-snug">
+            <p class="text-[12px] text-gray-600 mt-3 leading-snug">
                 Setelah barang keluar dari gudang maka sepenuhnya adalah tanggung jawab pihak pengangkut
             </p>
  
         </div>
         <!-- URL mono text -->
-        <p class="font-mono text-[10px] text-gray-500 break-all">{{ $uploadUrl }}</p>
+        <p class="font-mono text-[12px] text-gray-500 break-all">{{ $uploadUrl }}</p>
  
     </div><!-- /sj-card -->
  
