@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Direct Delivery Order BukitMega | Road Shipments</title>
+    <title>Delivery Order BukitMega | Road Shipments</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -115,7 +115,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                             </svg>
                         </a>
-                        <h1 class="text-2xl font-bold text-gray-900">Direct Delivery Order BukitMega</h1>
+                        <h1 class="text-2xl font-bold text-gray-900">Delivery Order BukitMega</h1>
                     </div>
                     <p class="text-gray-500 text-sm mt-0.5" id="headerSubtitle">
                         @if($tab === 'active')
