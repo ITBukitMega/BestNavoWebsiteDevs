@@ -109,7 +109,9 @@ class DirectSuratJalanController extends Controller
                         $do->LICENSE_PLATE ?? '',
                     ])),
                 ];
-            })->values()->toArray();
+            })
+            ->reject(fn ($row) => $row['is_used']) // hanya tampilkan yang masih active/pending, yang sudah completed cukup di tab Completed
+            ->values()->toArray();
  
             $totalActive = count($allActiveData);
  

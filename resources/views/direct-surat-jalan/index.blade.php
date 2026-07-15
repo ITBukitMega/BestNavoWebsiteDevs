@@ -168,14 +168,22 @@
                             {{ $totalActive }} records
                         </span>
                     </h3>
-                    <!-- Search Bar -->
-                     <div class="search-wrap">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <input type="text" id="searchActive" class="search-input" placeholder="Search SJ, SO Number..." oninput="handleSearch('active')">
-                     </div>
-                    
+                    <div class="flex items-center gap-2">
+                        <!-- Refresh Button -->
+                        <button type="button" onclick="refreshTab('active')" title="Refresh data"
+                                class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </button>
+                        <!-- Search Bar -->
+                        <div class="search-wrap">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input type="text" id="searchActive" class="search-input" placeholder="Search SJ, SO Number..." oninput="handleSearch('active')">
+                        </div>
+                    </div>
                 </div>
  
                 <div class="overflow-x-auto">
@@ -234,12 +242,21 @@
                             {{ $totalCompleted }} records
                         </span>
                     </h3>
-                    {{-- Search bar --}}
-                    <div class="search-wrap">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <input type="text" id="searchCompleted" class="search-input" placeholder="Search SJ, customer, driver…" oninput="handleSearch('completed')">
+                    <div class="flex items-center gap-2">
+                        <!-- Refresh Button -->
+                        <button type="button" onclick="refreshTab('completed')" title="Refresh data"
+                                class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </button>
+                        {{-- Search bar --}}
+                        <div class="search-wrap">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input type="text" id="searchCompleted" class="search-input" placeholder="Search SJ, customer, driver…" oninput="handleSearch('completed')">
+                        </div>
                     </div>
                 </div>
  
@@ -551,6 +568,20 @@
             }
         };
  
+        /* ─── Refresh tab (clear cache + reload dari server) ─── */
+        window.refreshTab = function (tab) {
+            const cacheKey = tab === 'active' ? CACHE_KEY_A : CACHE_KEY_C;
+            try { sessionStorage.removeItem(cacheKey); } catch (e) { /* ignore */ }
+
+            showLoading(
+                tab === 'active' ? 'Refreshing Active DOs...' : 'Refreshing Completed...',
+                'Fetching latest data from BukitMega system...'
+            );
+            setTimeout(function () {
+                window.location.href = "{{ route('dsj.index') }}?tab=" + tab;
+            }, 100);
+        };
+
         /* ─── Go to page ─── */
         window.goPage = function (tab, page) {
             state[tab].page = page;
@@ -601,22 +632,15 @@
                     }
                     const href        = btn.getAttribute('href');
                     const isCompleted = href.includes('completed');
-                    const cacheKey    = isCompleted ? CACHE_KEY_C : CACHE_KEY_A;
-                    const cached      = loadCache(cacheKey);
  
                     e.preventDefault();
  
-                    if (cached) {
-                        // Ada cache → langsung navigasi, tidak perlu loading overlay panjang
-                        window.location.href = href;
-                    } else {
-                        // Belum ada cache → tampilkan loading wajar
-                        showLoading(
-                            isCompleted ? 'Loading Completed...' : 'Loading Active DOs...',
-                            isCompleted ? 'Fetching completed delivery data...' : 'Fetching DO data from BukitMega system...'
-                        );
-                        setTimeout(function () { window.location.href = href; }, 100);
-                    }
+                    // Selalu tampilkan loading overlay setiap pindah tab, konsisten baik ada cache maupun tidak
+                    showLoading(
+                        isCompleted ? 'Loading Completed...' : 'Loading Active DOs...',
+                        isCompleted ? 'Fetching completed delivery data...' : 'Fetching DO data from BukitMega system...'
+                    );
+                    setTimeout(function () { window.location.href = href; }, 100);
                 });
             });
         });
