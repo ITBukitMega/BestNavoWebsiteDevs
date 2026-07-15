@@ -7,10 +7,15 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
         .input-anim { transition: all .3s cubic-bezier(.4, 0, .2, 1); }
         .input-anim:focus { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(79, 70, 229, .15); }
+        /* Crop area sizing */
+        #crop-image-wrap { max-height: 60vh; background: #111827; }
+        #crop-image-wrap img { display: block; max-width: 100%; }
     </style>
 </head>
 <body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4">
@@ -118,6 +123,33 @@
                         </div>
                     </div>
 
+                    <!-- Crop step -->
+                    <div id="crop-section" class="hidden">
+                        <div id="crop-image-wrap" class="w-full rounded-xl border-2 border-indigo-300 overflow-hidden">
+                            <img id="crop-image" src="" alt="Crop foto">
+                        </div>
+                        <p class="text-xs text-gray-500 text-center mt-2">Geser & sesuaikan kotak crop agar hanya kertas surat jalan yang terlihat</p>
+                        <div class="mt-2 space-y-2">
+                            <button type="button" onclick="confirmCrop()"
+                                class="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl transition-all active:scale-95">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                Gunakan Crop Ini
+                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="skipCrop()"
+                                    class="w-full py-2 border border-gray-300 text-gray-600 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
+                                    Lewati Crop
+                                </button>
+                                <button type="button" onclick="startCamera()"
+                                    class="w-full py-2 border border-gray-300 text-gray-600 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
+                                    Ambil Ulang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Preview -->
                     <div id="preview-container" class="hidden">
                         <div class="relative">
@@ -127,13 +159,22 @@
                                 ✓ Foto diambil
                             </div>
                         </div>
-                        <button type="button" onclick="retakePhoto()"
-                            class="mt-2 w-full py-2 border border-indigo-300 text-indigo-600 text-sm font-semibold rounded-xl hover:bg-indigo-50 transition-all flex items-center justify-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                            </svg>
-                            Ambil Ulang
-                        </button>
+                        <div class="mt-2 grid grid-cols-2 gap-2">
+                            <button type="button" onclick="recropPhoto()"
+                                class="w-full py-2 border border-indigo-300 text-indigo-600 text-sm font-semibold rounded-xl hover:bg-indigo-50 transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10v10M7 17L17 7"/>
+                                </svg>
+                                Crop Ulang
+                            </button>
+                            <button type="button" onclick="retakePhoto()"
+                                class="w-full py-2 border border-indigo-300 text-indigo-600 text-sm font-semibold rounded-xl hover:bg-indigo-50 transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                                Ambil Ulang
+                            </button>
+                        </div>
                     </div>
 
                     <canvas id="camera-canvas" class="hidden"></canvas>
@@ -171,6 +212,8 @@
 
     <script>
         let cameraStream = null;
+        let cropper = null;                 // instance Cropper.js yang sedang aktif
+        let capturedPhotoDataURL = null;     // foto ASLI hasil jepretan kamera, sebelum di-crop
 
         function getLocation() {
             const statusBox  = document.getElementById('lokasi-status');
@@ -235,6 +278,12 @@
 
         async function startCamera() {
             getLocation();
+
+            // Bersihkan state crop/preview kalau user balik ke kamera dari step manapun
+            destroyCropper();
+            document.getElementById('crop-section').classList.add('hidden');
+            document.getElementById('preview-container').classList.add('hidden');
+
             try {
                 cameraStream = await navigator.mediaDevices.getUserMedia({
                     video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
@@ -242,7 +291,6 @@
                 document.getElementById('camera-stream').srcObject = cameraStream;
                 document.getElementById('open-camera-btn').classList.add('hidden');
                 document.getElementById('camera-section').classList.remove('hidden');
-                document.getElementById('preview-container').classList.add('hidden');
             } catch (err) {
                 let msg = 'Tidak dapat mengakses kamera.';
                 if (err.name === 'NotAllowedError') msg = 'Izin kamera ditolak.';
@@ -256,12 +304,86 @@
             canvas.width  = video.videoWidth;
             canvas.height = video.videoHeight;
             canvas.getContext('2d').drawImage(video, 0, 0);
-            const dataURL = canvas.toDataURL('image/jpeg', 0.85);
-            document.getElementById('foto_base64').value  = dataURL;
-            document.getElementById('preview-img').src    = dataURL;
-            document.getElementById('preview-container').classList.remove('hidden');
-            document.getElementById('camera-section').classList.add('hidden');
+
+            // Simpan foto ASLI (belum di-crop) supaya bisa crop ulang kapan saja tanpa rusak kualitas
+            capturedPhotoDataURL = canvas.toDataURL('image/jpeg', 0.92);
+
             stopStream();
+            document.getElementById('camera-section').classList.add('hidden');
+            openCropStep(capturedPhotoDataURL);
+        }
+
+        // Buka layar crop dengan foto tertentu, lalu init Cropper.js
+        function openCropStep(dataURL) {
+            const img = document.getElementById('crop-image');
+            img.src = dataURL;
+            document.getElementById('crop-section').classList.remove('hidden');
+
+            destroyCropper();
+
+            // Tunggu gambar selesai dimuat baru init Cropper, biar dimensinya kebaca dengan benar
+            img.onload = function () {
+                cropper = new Cropper(img, {
+                    viewMode: 1,
+                    dragMode: 'move',
+                    autoCropArea: 0.95,
+                    background: false,
+                    responsive: true,
+                    movable: true,
+                    zoomable: true,
+                    scalable: false,
+                    rotatable: false,
+                    guides: true,
+                    highlight: true,
+                });
+            };
+        }
+
+        function destroyCropper() {
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+        }
+
+        // Tombol "Gunakan Crop Ini"
+        function confirmCrop() {
+            if (!cropper) return;
+
+            const canvas = cropper.getCroppedCanvas({
+                maxWidth: 1600,
+                maxHeight: 1600,
+                imageSmoothingQuality: 'high',
+            });
+
+            if (!canvas) {
+                Swal.fire({ icon: 'error', title: 'Gagal Crop', text: 'Coba atur ulang kotak crop.', confirmButtonColor: '#4f46e5' });
+                return;
+            }
+
+            const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+            finishCrop(dataURL);
+        }
+
+        // Tombol "Lewati Crop" — pakai foto asli tanpa dipotong
+        function skipCrop() {
+            finishCrop(capturedPhotoDataURL);
+        }
+
+        function finishCrop(dataURL) {
+            document.getElementById('foto_base64').value = dataURL;
+            document.getElementById('preview-img').src   = dataURL;
+
+            destroyCropper();
+            document.getElementById('crop-section').classList.add('hidden');
+            document.getElementById('preview-container').classList.remove('hidden');
+        }
+
+        // Tombol "Crop Ulang" di layar preview — selalu crop ulang dari foto ASLI
+        function recropPhoto() {
+            if (!capturedPhotoDataURL) return;
+            document.getElementById('preview-container').classList.add('hidden');
+            openCropStep(capturedPhotoDataURL);
         }
 
         function stopCamera() {
@@ -274,9 +396,13 @@
             if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
         }
 
+        // Tombol "Ambil Ulang" di layar preview — reset total, balik ke kamera
         function retakePhoto() {
             document.getElementById('preview-container').classList.add('hidden');
             document.getElementById('foto_base64').value = '';
+            capturedPhotoDataURL = null;
+            destroyCropper();
+            document.getElementById('open-camera-btn').classList.add('hidden');
             startCamera();
         }
 
