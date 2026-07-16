@@ -31,6 +31,8 @@ class RoadShipmentsController extends Controller
         $request->validate([
             'nama_supir' => 'required|string|max:100',
             'po_number' => 'required|string|max:100',
+            'pengirim'  => 'required|string|max:100',
+            'site'      => 'required|string|max:100',
             'delivery_date' => 'required|date',
             'no_polisi'  => 'required|string|max:20',
             'pt_tujuan'  => 'required|string|max:255',
@@ -44,6 +46,8 @@ class RoadShipmentsController extends Controller
             'nama_supir'         => $request->nama_supir,
             'delivery_date'         => $request->delivery_date,
             'po_number'          => $request->po_number,
+            'pengirim'           => $request->pengirim,
+            'site'               => $request->site,
             'no_polisi'          => strtoupper($request->no_polisi),
             'pt_tujuan'          => $request->pt_tujuan,
             'no_sj'              => $request->no_sj,

@@ -272,6 +272,7 @@
                                 <th style="min-width:140px">Product</th>
                                 <th>Qty</th>
                                 <th>Driver</th>
+                                <th>Carrier</th>
                                 <th style="min-width:160px">Location</th>
                                 <th>Delivered At</th>
                                 <th>Photo</th>
@@ -452,6 +453,7 @@
                 <td class="max-w-[140px]"><span class="block truncate text-gray-600" title="${esc(item.ITEM)}">${esc(item.ITEM) || '—'}</span></td>
                 <td class="text-gray-700 font-semibold">${esc(item.QTY) || '—'}</td>
                 <td class="text-gray-700">${esc(item.DRIVER) || '—'}</td>
+                <td class="text-gray-700">${esc(item.ANGKUTAN) || '—'}</td>
                 <td class="max-w-[160px]">${locationCell}</td>
                 <td>${deliveredAt}</td>
                 <td>${fotoBtn}</td>

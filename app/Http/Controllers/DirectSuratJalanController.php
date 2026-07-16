@@ -163,6 +163,7 @@ class DirectSuratJalanController extends Controller
                     'CUSTOMER'       => $do?->CUSTOMER       ?? null,
                     'ITEM'           => $do?->ITEM           ?? null,
                     'QTY'            => $do?->QTY            ?? null,
+                    'ANGKUTAN'       => $do?->ANGKUTAN       ?? null,
                     'DRIVER'         => $do?->DRIVER         ?? null,
                     // search index
                     'search'         => strtolower(implode(' ', [

@@ -90,6 +90,8 @@
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Driver Name</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">License Plate</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Sender</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Site</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Location</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Created Date</th>
@@ -106,6 +108,8 @@
                                 <td class="px-4 py-3 text-gray-700">{{ $item->nama_supir }}</td>
                                 <td class="px-4 py-3 font-mono text-gray-700">{{ $item->no_polisi }}</td>
                                 <td class="px-4 py-3 text-gray-700">{{ $item->pt_tujuan }}</td>
+                                <td class="px-4 py-3 text-gray-700">{{ $item->pengirim }}</td>
+                                <td class="px-4 py-3 text-gray-700">{{ $item->site }}</td>
                                 <td class="px-4 py-3">
                                     @if($item->is_used)
                                     <span class="inline-flex items-center gap-1 px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full">
@@ -215,6 +219,30 @@
                     <div>
                         <label class="edit-label">PO Number *</label>
                         <input type="text" name="po_number" class="edit-input" placeholder="Full PO Number" required>
+                    </div>
+                    <div>
+                        <label class="edit-label">Pengirim *</label>
+                        <select name="pengirim" class="edit-input" required>
+                            <option value="">-- Pilih Pengirim --</option>
+                            <option value="BM">BM</option>
+                            <option value="LCTN">LCTN</option>
+                            <option value="LCI">LCI</option>
+                            <option value="PCMKI">PCMKI</option>
+                            <option value="CTN">CTN</option>
+                            <option value="GCM">GCM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="edit-label">Site *</label>
+                        <select name="site" class="edit-input" required>
+                            <option value="">-- Pilih Pengirim --</option>
+                            <option value="Jakarta">Jakarta</option>
+                            <option value="Bandung">Bandung</option>
+                            <option value="Semarang">Semarang</option>
+                            <option value="Solo">Solo</option>
+                            <option value="Surabaya">Surabaya</option>
+                            <option value="Medan">Medan</option>
+                        </select>
                     </div>
                     <div>
                         <label class="edit-label">Driver Name *</label>

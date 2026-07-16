@@ -14,6 +14,8 @@ class RoadSuratJalan extends Model
         'po_number',
         'delivery_date',
         'no_polisi',
+        'pengirim',
+        'site',
         'pt_tujuan',
         'no_sj',
         'created_by_emp_id',
