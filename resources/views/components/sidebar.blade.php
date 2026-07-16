@@ -153,7 +153,7 @@
                     </li>
                     @endif
                     @if($module !== 'OCEAN')
-                    <!-- <li>
+                    <li>
     <a href="{{ route('road-shipments') }}"
         class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
         {{ request()->routeIs('road-shipments*') 
@@ -167,7 +167,7 @@
         </div>
         <span>Road Shipments</span>
     </a>
-</li> -->
+</li>
                     @endif
                 </ul>
             </li>
