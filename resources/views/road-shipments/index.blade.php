@@ -101,19 +101,19 @@
 
     // Intercept klik card Delivery Order Bukitmega
     document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('a[href]').forEach(function (link) {
-            const href = link.getAttribute('href') || '';
-            if (href.includes('dsj')) {
-                link.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    showLoading();
-                    setTimeout(function () {
-                        window.location.href = href;
-                    }, 100);
-                });
-            }
-        });
+    document.querySelectorAll('a[href]').forEach(function (link) {
+        const href = link.getAttribute('href') || '';
+        if (href.includes('dsj') || href.includes('surat-jalan')) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                showLoading();
+                setTimeout(function () {
+                    window.location.href = href;
+                }, 100);
+            });
+        }
     });
+});
 </script>
 </html>
  

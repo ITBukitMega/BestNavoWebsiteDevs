@@ -19,38 +19,115 @@ class RoadShipmentsController extends Controller
     }
 
     // Admin: List Surat Jalan
-    public function suratJalanIndex()
+    // Admin: List Surat Jalan
+    public function suratJalanIndex(Request $request)
     {
-        $list = RoadSuratJalan::orderBy('created_at', 'desc')->paginate(20);
-        return view('road-shipments.surat-jalan', compact('list'));
+        $tab = $request->get('tab', 'active');
+
+        if ($tab === 'active') {
+            $list = RoadSuratJalan::where('is_used', 0)
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            $totalActive = $list->count();
+
+            $allActiveData = $list->map(function ($item) {
+                return [
+                    'id'            => $item->id,
+                    'address'         => $item->address,
+                    'delivery_date' => $item->delivery_date ? Carbon::parse($item->delivery_date)->format('d M Y') : null,
+                    'po_number'     => $item->po_number,
+                    'product'    => $item->product,
+                    'no_polisi'     => $item->no_polisi,
+                    'pt_tujuan'     => $item->pt_tujuan,
+                    'pengirim'      => $item->pengirim,
+                    'site'          => $item->site,
+                    'is_used'       => (bool) $item->is_used,
+                    'lokasi_nama'   => $item->lokasi_nama,
+                    'latitude'      => $item->latitude,
+                    'longitude'     => $item->longitude,
+                    'created_at'    => $item->created_at ? Carbon::parse($item->created_at)->format('d M Y H:i') : null,
+                    'qr_url'        => route('road-shipments.surat-jalan.qr', $item->id),
+                    'search'        => strtolower(implode(' ', [
+                        $item->address ?? '',
+                        $item->po_number ?? '',
+                        $item->product ?? '',
+                        $item->no_polisi ?? '',
+                        $item->pt_tujuan ?? '',
+                        $item->pengirim ?? '',
+                        $item->site ?? '',
+                    ])),
+                ];
+            })->values()->toArray();
+
+            return view('road-shipments.surat-jalan', compact('tab', 'allActiveData', 'totalActive'));
+        }
+
+        // tab === 'completed'
+        $list = RoadSuratJalan::where('is_used', 1)
+            ->orderByDesc('uploaded_at')
+            ->get();
+
+        $totalCompleted = $list->count();
+
+        $allCompletedData = $list->map(function ($item) {
+            return [
+                'id'            => $item->id,
+                'address'         => $item->address,
+                'delivery_date' => $item->delivery_date ? Carbon::parse($item->delivery_date)->format('d M Y') : null,
+                'po_number'     => $item->po_number,
+                'product'    => $item->product,
+                'no_polisi'     => $item->no_polisi,
+                'pt_tujuan'     => $item->pt_tujuan,
+                'pengirim'      => $item->pengirim,
+                'site'          => $item->site,
+                'lokasi_nama'   => $item->lokasi_nama,
+                'latitude'      => $item->latitude,
+                'longitude'     => $item->longitude,
+                'uploaded_at'   => $item->uploaded_at ? Carbon::parse($item->uploaded_at)->format('d M Y|H:i') : null,
+                'foto_path'     => $item->foto_path,
+                'foto_url'      => $item->foto_path ? route('road-shipments.foto', $item->id) : null,
+                'search'        => strtolower(implode(' ', [
+                    $item->address ?? '',
+                    $item->po_number ?? '',
+                    $item->product ?? '',
+                    $item->no_polisi ?? '',
+                    $item->pt_tujuan ?? '',
+                    $item->pengirim ?? '',
+                    $item->site ?? '',
+                ])),
+            ];
+        })->values()->toArray();
+
+        return view('road-shipments.surat-jalan', compact('tab', 'allCompletedData', 'totalCompleted'));
     }
 
     // Admin: Store Surat Jalan + Generate Token
     public function suratJalanStore(Request $request)
     {
         $request->validate([
-            'nama_supir' => 'required|string|max:100',
+            'product' => 'required|string|max:100',
             'po_number' => 'required|string|max:100',
             'pengirim'  => 'required|string|max:100',
             'site'      => 'required|string|max:100',
             'delivery_date' => 'required|date',
             'no_polisi'  => 'required|string|max:20',
             'pt_tujuan'  => 'required|string|max:255',
-            'no_sj'      => 'required|string|max:100',
+            'address'      => 'required|string|max:100',
         ]);
 
         $token = Str::random(10); // Token aman, unik
 
         $sj = RoadSuratJalan::create([
             'token'              => $token,
-            'nama_supir'         => $request->nama_supir,
+            'product'         => $request->product,
             'delivery_date'         => $request->delivery_date,
             'po_number'          => $request->po_number,
             'pengirim'           => $request->pengirim,
             'site'               => $request->site,
             'no_polisi'          => strtoupper($request->no_polisi),
             'pt_tujuan'          => $request->pt_tujuan,
-            'no_sj'              => $request->no_sj,
+            'address'              => $request->address,
             'created_by_emp_id'  => session('EmpID'),
             'created_by_name'    => session('EmpName'),
             'is_used'            => 0,
@@ -74,17 +151,17 @@ class RoadShipmentsController extends Controller
     public function suratJalanDelete($id)
     {
         $sj = RoadSuratJalan::findOrFail($id);
-        $bookingNumber = RoadSuratJalan::where('id', $id)->value('no_sj');
+        $bookingNumber = RoadSuratJalan::where('id', $id)->value('address');
         if ($sj->foto_path) {
             Storage::delete($sj->foto_path);
         }
         LogModel::create([
-                'EmpID' => session('EmpID'),
-                'EmpName' => session('EmpName'),
-                'Action' => 'Delete',
-                'BookingNumber' => $bookingNumber,
-                'CreatedAt' => Carbon::now('Asia/Jakarta')
-            ]);
+            'EmpID' => session('EmpID'),
+            'EmpName' => session('EmpName'),
+            'Action' => 'Delete',
+            'BookingNumber' => $bookingNumber,
+            'CreatedAt' => Carbon::now('Asia/Jakarta')
+        ]);
         $sj->delete();
 
         return response()->json(['status' => 'success', 'message' => 'Surat Jalan deleted.']);
