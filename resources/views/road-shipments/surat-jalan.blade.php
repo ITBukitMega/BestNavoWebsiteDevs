@@ -108,6 +108,23 @@
             background: rgba(59, 130, 246, 0.03);
         }
 
+        /* ── Sortable header ── */
+        .compact-table th.sortable {
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.15s, background 0.15s;
+        }
+        .compact-table th.sortable:hover { color: #374151; background: #f3f4f6; }
+        .th-inner { display: inline-flex; align-items: center; gap: 4px; }
+        .sort-icon { display: inline-flex; flex-direction: column; width: 9px; flex-shrink: 0; }
+        .sort-icon svg { display: block; width: 9px; height: 6px; }
+        .sort-icon .arrow-up { color: #cbd5e1; margin-bottom: 1px; }
+        .sort-icon .arrow-down { color: #cbd5e1; }
+        .sort-icon.sort-asc .arrow-up { color: #4f46e5; }
+        .sort-icon.sort-desc .arrow-down { color: #4f46e5; }
+        table[data-accent="emerald"] .sort-icon.sort-asc .arrow-up,
+        table[data-accent="emerald"] .sort-icon.sort-desc .arrow-down { color: #059669; }
+
         /* ── Client-side Pagination ── */
         .cs-pagination {
             display: flex;
@@ -295,20 +312,20 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="compact-table">
+                    <table class="compact-table" data-accent="blue">
                         <thead>
                             <tr>
-                                <th>Address</th>
-                                <th>Delivery Date</th>
-                                <th>PO Number</th>
-                                <th>Product</th>
-                                <th>Plate</th>
-                                <th style="min-width:150px">Customer</th>
-                                <th>Sender</th>
-                                <th>Site</th>
+                                <th class="sortable" data-tab="active" data-key="address">Address</th>
+                                <th class="sortable" data-tab="active" data-key="delivery_date">Delivery Date</th>
+                                <th class="sortable" data-tab="active" data-key="po_number">PO Number</th>
+                                <th class="sortable" data-tab="active" data-key="product">Product</th>
+                                <th class="sortable" data-tab="active" data-key="no_polisi">Plate</th>
+                                <th class="sortable" data-tab="active" data-key="pt_tujuan" style="min-width:150px">Customer</th>
+                                <th class="sortable" data-tab="active" data-key="pengirim">Sender</th>
+                                <th class="sortable" data-tab="active" data-key="site">Site</th>
                                 <th>Status</th>
-                                <th style="min-width:140px">Location</th>
-                                <th>Created Date</th>
+                                <th class="sortable" data-tab="active" data-key="lokasi_nama" style="min-width:140px">Location</th>
+                                <th class="sortable" data-tab="active" data-key="created_at">Created Date</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -362,19 +379,19 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="compact-table">
+                    <table class="compact-table" data-accent="emerald">
                         <thead>
                             <tr>
-                                <th>Address</th>
-                                <th>Delivery Date</th>
-                                <th>PO Number</th>
-                                <th>Product</th>
-                                <th>Plate</th>
-                                <th style="min-width:150px">Customer</th>
-                                <th>Sender</th>
-                                <th>Site</th>
-                                <th style="min-width:160px">Location</th>
-                                <th>Delivered At</th>
+                                <th class="sortable" data-tab="completed" data-key="address">Address</th>
+                                <th class="sortable" data-tab="completed" data-key="delivery_date">Delivery Date</th>
+                                <th class="sortable" data-tab="completed" data-key="po_number">PO Number</th>
+                                <th class="sortable" data-tab="completed" data-key="product">Product</th>
+                                <th class="sortable" data-tab="completed" data-key="no_polisi">Plate</th>
+                                <th class="sortable" data-tab="completed" data-key="pt_tujuan" style="min-width:150px">Customer</th>
+                                <th class="sortable" data-tab="completed" data-key="pengirim">Sender</th>
+                                <th class="sortable" data-tab="completed" data-key="site">Site</th>
+                                <th class="sortable" data-tab="completed" data-key="lokasi_nama" style="min-width:160px">Location</th>
+                                <th class="sortable" data-tab="completed" data-key="uploaded_at">Delivered At</th>
                                 <th>Photo</th>
                                 <th>Actions</th>
                             </tr>
@@ -497,14 +514,110 @@
                 active: {
                     data: [],
                     filtered: [],
-                    page: 1
+                    page: 1,
+                    sortKey: null,
+                    sortDir: 'asc'
                 },
                 completed: {
                     data: [],
                     filtered: [],
-                    page: 1
+                    page: 1,
+                    sortKey: null,
+                    sortDir: 'asc'
                 },
             };
+
+            /* ─── Bulan (untuk parsing tanggal hasil format d M Y) ─── */
+            const MONTHS = { Jan:0, Feb:1, Mar:2, Apr:3, Mei:4, May:4, Jun:5, Jul:6, Agu:7, Aug:7, Sep:8, Okt:9, Oct:9, Nov:10, Des:11, Dec:11 };
+
+            function parseDMY(str) {
+                const m = String(str).match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})(?:[\s|]+(\d{1,2}):(\d{2}))?/);
+                if (!m) return null;
+                const mon = MONTHS[m[2]];
+                if (mon === undefined) return null;
+                const day  = parseInt(m[1], 10);
+                const year = parseInt(m[3], 10);
+                const hour = m[4] ? parseInt(m[4], 10) : 0;
+                const min  = m[5] ? parseInt(m[5], 10) : 0;
+                return new Date(year, mon, day, hour, min).getTime();
+            }
+
+            /* ─── Ambil nilai yang bisa dibandingkan dari sebuah cell, sesuai tipenya ─── */
+            function getSortValue(item, key) {
+                const raw = item[key];
+                if (typeof raw === 'boolean') return raw ? 1 : 0;
+                if (raw === null || raw === undefined || raw === '') return null; // kosong selalu di bawah
+
+                const asDate = parseDMY(raw);
+                if (asDate !== null) return asDate;
+
+                const cleaned = String(raw).replace(/,/g, '').trim();
+                if (cleaned !== '' && !isNaN(cleaned)) return parseFloat(cleaned);
+
+                return String(raw).toLowerCase();
+            }
+
+            function compareValues(a, b, dir) {
+                if (a === null && b === null) return 0;
+                if (a === null) return 1;
+                if (b === null) return -1;
+                if (a < b) return dir === 'asc' ? -1 : 1;
+                if (a > b) return dir === 'asc' ? 1 : -1;
+                return 0;
+            }
+
+            /* ─── Terapkan sort aktif ke data yang sudah difilter ─── */
+            function applySort(tab) {
+                const s = state[tab];
+                if (!s.sortKey) return;
+                s.filtered.sort((a, b) => compareValues(getSortValue(a, s.sortKey), getSortValue(b, s.sortKey), s.sortDir));
+            }
+
+            /* ─── Klik header → toggle asc/desc ─── */
+            window.sortColumn = function (tab, key) {
+                const s = state[tab];
+                if (s.sortKey === key) {
+                    s.sortDir = s.sortDir === 'asc' ? 'desc' : 'asc';
+                } else {
+                    s.sortKey = key;
+                    s.sortDir = 'asc';
+                }
+                s.page = 1;
+                applySort(tab);
+                renderPage(tab);
+                updateSortIcons(tab);
+            };
+
+            /* ─── Update tampilan icon sort ─── */
+            function updateSortIcons(tab) {
+                const s = state[tab];
+                document.querySelectorAll(`th.sortable[data-tab="${tab}"] .sort-icon`).forEach(icon => {
+                    icon.classList.remove('sort-asc', 'sort-desc');
+                    const th = icon.closest('th');
+                    if (th && th.getAttribute('data-key') === s.sortKey) {
+                        icon.classList.add(s.sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+                    }
+                });
+            }
+
+            /* ─── Pasang icon + click handler di semua header yang sortable ─── */
+            function initSortableHeaders() {
+                document.querySelectorAll('th.sortable').forEach(th => {
+                    if (th.dataset.sortInit) return;
+                    th.dataset.sortInit = '1';
+
+                    const tab   = th.getAttribute('data-tab');
+                    const key   = th.getAttribute('data-key');
+                    const label = th.textContent.trim();
+
+                    th.innerHTML = `<span class="th-inner">${label}<span class="sort-icon">
+                        <svg class="arrow-up" viewBox="0 0 10 6" fill="currentColor"><path d="M5 0l5 6H0z"/></svg>
+                        <svg class="arrow-down" viewBox="0 0 10 6" fill="currentColor"><path d="M5 6L0 0h10z"/></svg>
+                    </span></span>`;
+
+                    th.addEventListener('click', () => sortColumn(tab, key));
+                });
+            }
 
             function esc(str) {
                 if (str === null || str === undefined) return '';
@@ -685,6 +798,7 @@
                 const s = state[tab];
                 s.filtered = q ? s.data.filter(r => r.search.includes(q)) : s.data.slice();
                 s.page = 1;
+                applySort(tab);
                 renderPage(tab);
             };
 
@@ -742,6 +856,8 @@
             };
 
             document.addEventListener('DOMContentLoaded', function() {
+                initSortableHeaders();
+
                 if (typeof window.__ACTIVE_DATA__ !== 'undefined') {
                     state.active.data = window.__ACTIVE_DATA__;
                     state.active.filtered = window.__ACTIVE_DATA__.slice();

@@ -91,20 +91,34 @@
                         Foto Surat Jalan <span class="text-red-500">*</span>
                     </label>
 
-                    <!-- Open camera button -->
-                    <div id="open-camera-btn" onclick="startCamera()"
-                        class="border-2 border-dashed border-gray-200 rounded-xl p-5 text-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 transition-all">
-                        <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center mx-auto mb-2">
-                            <svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
+                    <!-- STEP 1: Pilihan sumber foto -->
+                    <div id="choice-section" class="grid grid-cols-2 gap-3">
+                        <div onclick="chooseCamera()"
+                            class="border-2 border-dashed border-gray-200 rounded-xl p-4 text-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 transition-all">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <p class="font-semibold text-gray-700 text-xs">Ambil Foto</p>
+                            <p class="text-[10px] text-gray-400 mt-0.5">Kamera langsung</p>
                         </div>
-                        <p class="font-semibold text-gray-700 text-sm">Tap untuk buka kamera</p>
-                        <p class="text-xs text-gray-400 mt-0.5">Foto langsung dari kamera</p>
-                    </div>
 
-                    <!-- Live stream -->
+                        <div onclick="chooseGallery()"
+                            class="border-2 border-dashed border-gray-200 rounded-xl p-4 text-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 transition-all">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M4 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <p class="font-semibold text-gray-700 text-xs">Pilih dari Galeri</p>
+                            <p class="text-[10px] text-gray-400 mt-0.5">Foto tersimpan</p>
+                        </div>
+                    </div>
+                    <input type="file" id="gallery-input" accept="image/*" class="hidden">
+
+                    <!-- Live stream kamera -->
                     <div id="camera-section" class="hidden">
                         <video id="camera-stream" autoplay playsinline muted
                             class="w-full rounded-xl border-2 border-indigo-300 bg-black max-h-64 object-cover"></video>
@@ -116,14 +130,14 @@
                                 </svg>
                                 Ambil Foto
                             </button>
-                            <button type="button" onclick="stopCamera()"
+                            <button type="button" onclick="cancelCamera()"
                                 class="w-full py-2 border border-gray-300 text-gray-600 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
                                 Batalkan
                             </button>
                         </div>
                     </div>
 
-                    <!-- Crop step -->
+                    <!-- Crop step (dipakai baik untuk foto kamera maupun galeri) -->
                     <div id="crop-section" class="hidden">
                         <div id="crop-image-wrap" class="w-full rounded-xl border-2 border-indigo-300 overflow-hidden">
                             <img id="crop-image" src="" alt="Crop foto">
@@ -142,9 +156,9 @@
                                     class="w-full py-2 border border-gray-300 text-gray-600 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
                                     Lewati Crop
                                 </button>
-                                <button type="button" onclick="startCamera()"
+                                <button type="button" onclick="showChoice()"
                                     class="w-full py-2 border border-gray-300 text-gray-600 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-all">
-                                    Ambil Ulang
+                                    Ganti Foto
                                 </button>
                             </div>
                         </div>
@@ -172,7 +186,7 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                                 </svg>
-                                Ambil Ulang
+                                Ganti Foto
                             </button>
                         </div>
                     </div>
@@ -213,7 +227,20 @@
     <script>
         let cameraStream = null;
         let cropper = null;                 // instance Cropper.js yang sedang aktif
-        let capturedPhotoDataURL = null;     // foto ASLI hasil jepretan kamera, sebelum di-crop
+        let capturedPhotoDataURL = null;     // foto ASLI (kamera ATAU galeri), sebelum di-crop
+        let locationRequested = false;       // supaya prompt GPS cuma muncul sekali
+
+        // ── LOKASI ──────────────────────────────────────────────
+        // Catatan: geolocation browser ini berdiri sendiri, TIDAK bergantung
+        // pada dari mana foto berasal (kamera atau galeri). Jadi lokasi tetap
+        // terekam walau foto dipilih dari galeri, karena yang direkam adalah
+        // posisi GPS user saat mengisi form ini, bukan metadata EXIF foto.
+        function requestLocationOnce() {
+            if (!locationRequested) {
+                locationRequested = true;
+                getLocation();
+            }
+        }
 
         function getLocation() {
             const statusBox  = document.getElementById('lokasi-status');
@@ -276,25 +303,35 @@
             );
         }
 
-        async function startCamera() {
-            getLocation();
-
-            // Bersihkan state crop/preview kalau user balik ke kamera dari step manapun
+        // ── NAVIGASI ANTAR STEP ─────────────────────────────────
+        function showChoice() {
             destroyCropper();
+            stopStream();
+            document.getElementById('choice-section').classList.remove('hidden');
+            document.getElementById('camera-section').classList.add('hidden');
             document.getElementById('crop-section').classList.add('hidden');
             document.getElementById('preview-container').classList.add('hidden');
+        }
 
+        // ── SUMBER: KAMERA ──────────────────────────────────────
+        function chooseCamera() {
+            requestLocationOnce();
+            document.getElementById('choice-section').classList.add('hidden');
+            startCameraStream();
+        }
+
+        async function startCameraStream() {
             try {
                 cameraStream = await navigator.mediaDevices.getUserMedia({
                     video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
                 });
                 document.getElementById('camera-stream').srcObject = cameraStream;
-                document.getElementById('open-camera-btn').classList.add('hidden');
                 document.getElementById('camera-section').classList.remove('hidden');
             } catch (err) {
                 let msg = 'Tidak dapat mengakses kamera.';
                 if (err.name === 'NotAllowedError') msg = 'Izin kamera ditolak.';
                 Swal.fire({ icon: 'error', title: 'Kamera Error', text: msg, confirmButtonColor: '#4f46e5' });
+                showChoice();
             }
         }
 
@@ -310,10 +347,49 @@
 
             stopStream();
             document.getElementById('camera-section').classList.add('hidden');
+            getLocation(); // refresh lokasi persis di momen foto dikonfirmasi
             openCropStep(capturedPhotoDataURL);
         }
 
-        // Buka layar crop dengan foto tertentu, lalu init Cropper.js
+        function cancelCamera() {
+            stopStream();
+            showChoice();
+        }
+
+        function stopStream() {
+            if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+        }
+
+        // ── SUMBER: GALERI ──────────────────────────────────────
+        function chooseGallery() {
+            requestLocationOnce();
+            document.getElementById('gallery-input').click();
+        }
+
+        document.getElementById('gallery-input').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                Swal.fire({ icon: 'warning', title: 'File Tidak Didukung', text: 'Pilih file gambar (JPG/PNG).', confirmButtonColor: '#4f46e5' });
+                e.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                capturedPhotoDataURL = ev.target.result;
+                document.getElementById('choice-section').classList.add('hidden');
+                getLocation(); // refresh lokasi setelah balik dari galeri (halaman sempat di-background saat picker terbuka)
+                openCropStep(capturedPhotoDataURL);
+            };
+            reader.readAsDataURL(file);
+
+            // reset value biar file yang sama bisa dipilih ulang kalau user "Ganti Foto"
+            e.target.value = '';
+        });
+
+        // ── CROP (dipakai bersama, apapun sumber fotonya) ──────
         function openCropStep(dataURL) {
             const img = document.getElementById('crop-image');
             img.src = dataURL;
@@ -386,24 +462,11 @@
             openCropStep(capturedPhotoDataURL);
         }
 
-        function stopCamera() {
-            stopStream();
-            document.getElementById('camera-section').classList.add('hidden');
-            document.getElementById('open-camera-btn').classList.remove('hidden');
-        }
-
-        function stopStream() {
-            if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
-        }
-
-        // Tombol "Ambil Ulang" di layar preview — reset total, balik ke kamera
+        // Tombol "Ganti Foto" (baik di crop-section maupun preview) — balik ke pilihan sumber
         function retakePhoto() {
-            document.getElementById('preview-container').classList.add('hidden');
             document.getElementById('foto_base64').value = '';
             capturedPhotoDataURL = null;
-            destroyCropper();
-            document.getElementById('open-camera-btn').classList.add('hidden');
-            startCamera();
+            showChoice();
         }
 
         document.getElementById('uploadForm').addEventListener('submit', function(e) {
