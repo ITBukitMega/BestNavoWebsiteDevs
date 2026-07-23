@@ -114,6 +114,10 @@ class DirectSuratJalanController extends Controller
                     $do->PLATNO     ?? '',
                     $do->SONO       ?? '',
                     $do->LICENSE_PLATE ?? '',
+                    $do->SHIPSITE ?? '',
+                    $do->DELIVERYDATE ?? '',
+                    $do->ITEM ?? '',
+                    $do->ANGKUTAN ?? '',
                 ])),
             ];
         })
