@@ -306,14 +306,10 @@ class DirectSuratJalanController extends Controller
                 'customer' => $do?->CUSTOMER,
                 'item' => $do?->ITEM,
                 'qty' => $do?->QTY,
-                'ship_shite' => $do?->SHIPSITE,
+                'ship_site' => $do?->SHIPSITE,
                 'angkutan' => $do?->ANGKUTAN,
                 'driver' => $do?->DRIVER
             ]);
-
-
-
-            $do = ListDOValidated::where('DELIVERYNO', $sj->delivery_no)->first();
             return view('direct-surat-jalan.token-success', compact('sj', 'do'));
         } catch (\Exception $e) {
             Log::error('Direct SJ upload error: ' . $e->getMessage());

@@ -25,7 +25,7 @@ class DirectSuratJalan extends Model
         'customer',
         'item',
         'qty',
-        'ship_shite',
+        'ship_site',
         'angkutan',
         'driver',
     ];
