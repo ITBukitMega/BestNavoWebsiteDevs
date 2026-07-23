@@ -1,7 +1,7 @@
 <?php
- 
+
 namespace App\Http\Controllers;
- 
+
 use App\Models\DirectSuratJalan;
 use App\Models\ListDOValidated;
 use Illuminate\Http\Request;
@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
- 
+
 class DirectSuratJalanController extends Controller
 {
     /**
@@ -18,194 +18,194 @@ class DirectSuratJalanController extends Controller
      * Pagination ditangani di client-side (sessionStorage) → no reload per page
      */
     public function index(Request $request)
-{
-    $tab = $request->get('tab', 'active');
-    $shipSite = session('ship_site', 'ALL'); // ambil ShipSite dari session login
+    {
+        $tab = $request->get('tab', 'active');
+        $shipSite = session('ship_site', 'ALL'); // ambil ShipSite dari session login
 
-    /* ─────────────────────────────────────────
+        /* ─────────────────────────────────────────
      *  TAB: ACTIVE
      *  Tarik semua ListDOValidated + auto-generate token
      *  Kirim semua sebagai JSON (client-side pagination)
      * ───────────────────────────────────────── */
-    if ($tab === 'active') {
+        if ($tab === 'active') {
 
-        // Ambil semua DO lalu deduplikasi per DELIVERYNO
-        $doListAllQuery = ListDOValidated::orderByDesc('LICENSE_PLATE');
+            // Ambil semua DO lalu deduplikasi per DELIVERYNO
+            $doListAllQuery = ListDOValidated::orderByDesc('LICENSE_PLATE');
 
-        // Filter ShipSite: kalau bukan ALL, tampilkan hanya sesuai site-nya
-        if ($shipSite !== 'ALL') {
-            $doListAllQuery->where('SHIPSITE', $shipSite);
-        }
-
-        $doListAll = $doListAllQuery->get()
-            ->unique('DELIVERYNO')
-            ->values();
-
-        // Auto-generate token untuk DO yang belum punya
-        $existingTokens = DirectSuratJalan::whereIn('delivery_no', $doListAll->pluck('DELIVERYNO'))
-            ->get()
-            ->keyBy('delivery_no');
-
-        $toInsert = [];
-        foreach ($doListAll as $do) {
-            if (!isset($existingTokens[$do->DELIVERYNO])) {
-                $toInsert[] = [
-                    'token'       => Str::random(5),
-                    'delivery_no' => $do->DELIVERYNO,
-                    'is_used'     => false,
-                    'created_at'  => now(),
-                    'updated_at'  => now(),
-                ];
+            // Filter ShipSite: kalau bukan ALL, tampilkan hanya sesuai site-nya
+            if ($shipSite !== 'ALL') {
+                $doListAllQuery->where('SHIPSITE', $shipSite);
             }
-        }
 
-        if (!empty($toInsert)) {
-            foreach (array_chunk($toInsert, 100) as $chunk) {
-                DirectSuratJalan::insert($chunk);
-            }
-            // Reload setelah insert
+            $doListAll = $doListAllQuery->get()
+                ->unique('DELIVERYNO')
+                ->values();
+
+            // Auto-generate token untuk DO yang belum punya
             $existingTokens = DirectSuratJalan::whereIn('delivery_no', $doListAll->pluck('DELIVERYNO'))
                 ->get()
                 ->keyBy('delivery_no');
+
+            $toInsert = [];
+            foreach ($doListAll as $do) {
+                if (!isset($existingTokens[$do->DELIVERYNO])) {
+                    $toInsert[] = [
+                        'token'       => Str::random(5),
+                        'delivery_no' => $do->DELIVERYNO,
+                        'is_used'     => false,
+                        'created_at'  => now(),
+                        'updated_at'  => now(),
+                    ];
+                }
+            }
+
+            if (!empty($toInsert)) {
+                foreach (array_chunk($toInsert, 100) as $chunk) {
+                    DirectSuratJalan::insert($chunk);
+                }
+                // Reload setelah insert
+                $existingTokens = DirectSuratJalan::whereIn('delivery_no', $doListAll->pluck('DELIVERYNO'))
+                    ->get()
+                    ->keyBy('delivery_no');
+            }
+
+            // Build base URLs untuk QR dan Foto (tanpa ID, nanti di-replace di JS)
+            $qrBaseUrl   = url('/dsj/__ID__/qr');
+            $fotoBaseUrl = url('/dsj/foto/__ID__');
+
+            // Gabungkan semua data menjadi array JSON untuk client-side
+            $allActiveData = $doListAll->map(function ($do) use ($existingTokens, $qrBaseUrl, $fotoBaseUrl) {
+                $sj = $existingTokens[$do->DELIVERYNO] ?? null;
+
+                $qrUrl   = $sj ? str_replace('__ID__', $sj->id, $qrBaseUrl)   : null;
+                $fotoUrl = $sj ? str_replace('__ID__', $sj->id, $fotoBaseUrl) : null;
+
+                return [
+                    'sj_id'       => $sj?->id,
+                    'token'       => $sj?->token,
+                    'is_used'     => (bool)($sj?->is_used ?? false),
+                    'uploaded_at' => $sj?->uploaded_at
+                        ? Carbon::parse($sj->uploaded_at)->format('d M Y H:i')
+                        : null,
+                    'foto_path'   => $sj?->foto_path,
+                    'lokasi_nama' => $sj?->lokasi_nama,
+                    'latitude'    => $sj?->latitude,
+                    'longitude'   => $sj?->longitude,
+                    'qr_url'      => $qrUrl,
+                    'foto_url'    => ($sj?->is_used && $sj?->foto_path) ? $fotoUrl : null,
+                    // DO fields
+                    'LICENSE_PLATE'  => $do->LICENSE_PLATE  ?? null,
+                    'DELIVERYNO'     => $do->DELIVERYNO     ?? null,
+                    'DELIVERYDATE'   => $do->DELIVERYDATE
+                        ? Carbon::parse($do->DELIVERYDATE)->format('d M Y')
+                        : null,
+                    'SONO'           => $do->SONO           ?? null,
+                    'CUSTOMER'       => $do->CUSTOMER       ?? null,
+                    'ITEM'           => $do->ITEM           ?? null,
+                    'QTY'            => number_format($do->QTY, 0, '.', ',')            ?? null,
+                    'SHIPSITE'       => $do->SHIPSITE       ?? null,
+                    'ANGKUTAN'       => $do->ANGKUTAN       ?? null,
+                    'DRIVER'         => $do->DRIVER         ?? null,
+                    // search index (lowercase semua field penting)
+                    'search'         => strtolower(implode(' ', [
+                        $do->DELIVERYNO ?? '',
+                        $do->CUSTOMER   ?? '',
+                        $do->DRIVER     ?? '',
+                        $do->PLATNO     ?? '',
+                        $do->SONO       ?? '',
+                        $do->LICENSE_PLATE ?? '',
+                        $do->SHIPSITE ?? '',
+                        $do->DELIVERYDATE ?? '',
+                        $do->ITEM ?? '',
+                        $do->ANGKUTAN ?? '',
+                    ])),
+                ];
+            })
+                ->reject(fn($row) => $row['is_used']) // hanya tampilkan yang masih active/pending, yang sudah completed cukup di tab Completed
+                ->values()->toArray();
+
+            $totalActive = count($allActiveData);
+
+            return view('direct-surat-jalan.index', compact('tab', 'allActiveData', 'totalActive'));
         }
 
-        // Build base URLs untuk QR dan Foto (tanpa ID, nanti di-replace di JS)
-        $qrBaseUrl   = url('/dsj/__ID__/qr');
-        $fotoBaseUrl = url('/dsj/foto/__ID__');
-
-        // Gabungkan semua data menjadi array JSON untuk client-side
-        $allActiveData = $doListAll->map(function ($do) use ($existingTokens, $qrBaseUrl, $fotoBaseUrl) {
-            $sj = $existingTokens[$do->DELIVERYNO] ?? null;
-
-            $qrUrl   = $sj ? str_replace('__ID__', $sj->id, $qrBaseUrl)   : null;
-            $fotoUrl = $sj ? str_replace('__ID__', $sj->id, $fotoBaseUrl) : null;
-
-            return [
-                'sj_id'       => $sj?->id,
-                'token'       => $sj?->token,
-                'is_used'     => (bool)($sj?->is_used ?? false),
-                'uploaded_at' => $sj?->uploaded_at
-                    ? Carbon::parse($sj->uploaded_at)->format('d M Y H:i')
-                    : null,
-                'foto_path'   => $sj?->foto_path,
-                'lokasi_nama' => $sj?->lokasi_nama,
-                'latitude'    => $sj?->latitude,
-                'longitude'   => $sj?->longitude,
-                'qr_url'      => $qrUrl,
-                'foto_url'    => ($sj?->is_used && $sj?->foto_path) ? $fotoUrl : null,
-                // DO fields
-                'LICENSE_PLATE'  => $do->LICENSE_PLATE  ?? null,
-                'DELIVERYNO'     => $do->DELIVERYNO     ?? null,
-                'DELIVERYDATE'   => $do->DELIVERYDATE
-                    ? Carbon::parse($do->DELIVERYDATE)->format('d M Y')
-                    : null,
-                'SONO'           => $do->SONO           ?? null,
-                'CUSTOMER'       => $do->CUSTOMER       ?? null,
-                'ITEM'           => $do->ITEM           ?? null,
-                'QTY'            => number_format($do->QTY, 0, '.', ',')            ?? null,
-                'SHIPSITE'       => $do->SHIPSITE       ?? null,
-                'ANGKUTAN'       => $do->ANGKUTAN       ?? null,
-                'DRIVER'         => $do->DRIVER         ?? null,
-                // search index (lowercase semua field penting)
-                'search'         => strtolower(implode(' ', [
-                    $do->DELIVERYNO ?? '',
-                    $do->CUSTOMER   ?? '',
-                    $do->DRIVER     ?? '',
-                    $do->PLATNO     ?? '',
-                    $do->SONO       ?? '',
-                    $do->LICENSE_PLATE ?? '',
-                    $do->SHIPSITE ?? '',
-                    $do->DELIVERYDATE ?? '',
-                    $do->ITEM ?? '',
-                    $do->ANGKUTAN ?? '',
-                ])),
-            ];
-        })
-        ->reject(fn ($row) => $row['is_used']) // hanya tampilkan yang masih active/pending, yang sudah completed cukup di tab Completed
-        ->values()->toArray();
-
-        $totalActive = count($allActiveData);
-
-        return view('direct-surat-jalan.index', compact('tab', 'allActiveData', 'totalActive'));
-    }
-
-    /* ─────────────────────────────────────────
+        /* ─────────────────────────────────────────
      *  TAB: COMPLETED
      *  Tarik semua DirectSuratJalan (is_used=1)
      *  Join ke ListDOValidated untuk detail DO
      *  Kirim semua sebagai JSON ke client-side
      * ───────────────────────────────────────── */
-    if ($tab === 'completed') {
+        if ($tab === 'completed') {
 
-        // Kalau ShipSite bukan ALL, ambil dulu DELIVERYNO yang termasuk site tsb
-        $allowedDeliveryNos = null;
-        if ($shipSite !== 'ALL') {
-            $allowedDeliveryNos = ListDOValidated::where('SHIPSITE', $shipSite)
-                ->pluck('DELIVERYNO');
+            // Kalau ShipSite bukan ALL, ambil dulu DELIVERYNO yang termasuk site tsb
+            $allowedDeliveryNos = null;
+            if ($shipSite !== 'ALL') {
+                $allowedDeliveryNos = ListDOValidated::where('SHIPSITE', $shipSite)
+                    ->pluck('DELIVERYNO');
+            }
+
+            // Ambil semua completed SJ
+            $allSjQuery = DirectSuratJalan::where('is_used', true)
+                ->orderByDesc('uploaded_at');
+
+            if ($allowedDeliveryNos !== null) {
+                $allSjQuery->whereIn('delivery_no', $allowedDeliveryNos);
+            }
+
+            $allSj = $allSjQuery->get();
+
+            // Eager load semua DO yang dibutuhkan sekaligus
+            $deliveryNos = $allSj->pluck('delivery_no')->filter()->unique();
+            $doMap = ListDOValidated::whereIn('DELIVERYNO', $deliveryNos)
+                ->get()
+                ->keyBy('DELIVERYNO');
+
+            $fotoBaseUrl = url('/dsj/foto/__ID__');
+
+            $allCompletedData = $allSj->map(function ($sj) use ($doMap, $fotoBaseUrl) {
+                $do      = $doMap[$sj->delivery_no] ?? null;
+                $fotoUrl = str_replace('__ID__', $sj->id, $fotoBaseUrl);
+
+                return [
+                    'sj_id'       => $sj->id,
+                    'delivery_no' => $sj->delivery_no,
+                    'foto_path'   => $sj->foto_path,
+                    'foto_url'    => $sj->foto_path ? $fotoUrl : null,
+                    'lokasi_nama' => $sj->lokasi_nama,
+                    'latitude'    => $sj->latitude,
+                    'longitude'   => $sj->longitude,
+                    'uploaded_at' => $sj->uploaded_at
+                        ? Carbon::parse($sj->uploaded_at)->format('d M Y|H:i')
+                        : null,
+                    // DO fields dari ListDOValidated (join by delivery_no = DELIVERYNO)
+                    'LICENSE_PLATE'  => $do?->LICENSE_PLATE  ?? null,
+                    'DELIVERYDATE'   => $do?->DELIVERYDATE
+                        ? Carbon::parse($do->DELIVERYDATE)->format('d M Y')
+                        : null,
+                    'SONO'           => $do?->SONO           ?? null,
+                    'CUSTOMER'       => $do?->CUSTOMER       ?? null,
+                    'ITEM'           => $do?->ITEM           ?? null,
+                    'QTY'            => $do?->QTY            ?? null,
+                    'ANGKUTAN'       => $do?->ANGKUTAN       ?? null,
+                    'DRIVER'         => $do?->DRIVER         ?? null,
+                    // search index
+                    'search'         => strtolower(implode(' ', [
+                        $sj->delivery_no       ?? '',
+                        $do?->CUSTOMER         ?? '',
+                        $do?->DRIVER           ?? '',
+                        $do?->PLATNO           ?? '',
+                        $do?->SONO             ?? '',
+                        $do?->LICENSE_PLATE    ?? '',
+                    ])),
+                ];
+            })->values()->toArray();
+
+            $totalCompleted = count($allCompletedData);
+
+            return view('direct-surat-jalan.index', compact('tab', 'allCompletedData', 'totalCompleted'));
         }
-
-        // Ambil semua completed SJ
-        $allSjQuery = DirectSuratJalan::where('is_used', true)
-            ->orderByDesc('uploaded_at');
-
-        if ($allowedDeliveryNos !== null) {
-            $allSjQuery->whereIn('delivery_no', $allowedDeliveryNos);
-        }
-
-        $allSj = $allSjQuery->get();
-
-        // Eager load semua DO yang dibutuhkan sekaligus
-        $deliveryNos = $allSj->pluck('delivery_no')->filter()->unique();
-        $doMap = ListDOValidated::whereIn('DELIVERYNO', $deliveryNos)
-            ->get()
-            ->keyBy('DELIVERYNO');
-
-        $fotoBaseUrl = url('/dsj/foto/__ID__');
-
-        $allCompletedData = $allSj->map(function ($sj) use ($doMap, $fotoBaseUrl) {
-            $do      = $doMap[$sj->delivery_no] ?? null;
-            $fotoUrl = str_replace('__ID__', $sj->id, $fotoBaseUrl);
-
-            return [
-                'sj_id'       => $sj->id,
-                'delivery_no' => $sj->delivery_no,
-                'foto_path'   => $sj->foto_path,
-                'foto_url'    => $sj->foto_path ? $fotoUrl : null,
-                'lokasi_nama' => $sj->lokasi_nama,
-                'latitude'    => $sj->latitude,
-                'longitude'   => $sj->longitude,
-                'uploaded_at' => $sj->uploaded_at
-                    ? Carbon::parse($sj->uploaded_at)->format('d M Y|H:i')
-                    : null,
-                // DO fields dari ListDOValidated (join by delivery_no = DELIVERYNO)
-                'LICENSE_PLATE'  => $do?->LICENSE_PLATE  ?? null,
-                'DELIVERYDATE'   => $do?->DELIVERYDATE
-                    ? Carbon::parse($do->DELIVERYDATE)->format('d M Y')
-                    : null,
-                'SONO'           => $do?->SONO           ?? null,
-                'CUSTOMER'       => $do?->CUSTOMER       ?? null,
-                'ITEM'           => $do?->ITEM           ?? null,
-                'QTY'            => $do?->QTY            ?? null,
-                'ANGKUTAN'       => $do?->ANGKUTAN       ?? null,
-                'DRIVER'         => $do?->DRIVER         ?? null,
-                // search index
-                'search'         => strtolower(implode(' ', [
-                    $sj->delivery_no       ?? '',
-                    $do?->CUSTOMER         ?? '',
-                    $do?->DRIVER           ?? '',
-                    $do?->PLATNO           ?? '',
-                    $do?->SONO             ?? '',
-                    $do?->LICENSE_PLATE    ?? '',
-                ])),
-            ];
-        })->values()->toArray();
-
-        $totalCompleted = count($allCompletedData);
-
-        return view('direct-surat-jalan.index', compact('tab', 'allCompletedData', 'totalCompleted'));
     }
-}
- 
+
     /**
      * Admin: Tampilkan QR Code untuk satu DO
      */
@@ -214,82 +214,83 @@ class DirectSuratJalanController extends Controller
         $sj        = DirectSuratJalan::findOrFail($id);
         $do        = ListDOValidated::where('DELIVERYNO', $sj->delivery_no)->firstOrFail();
         $uploadUrl = route('direct.token.form', $sj->token);
- 
+
         return view('direct-surat-jalan.qr', compact('sj', 'do', 'uploadUrl'));
     }
- 
+
     /**
      * Admin: Reset token (generate ulang) untuk satu DO
      */
     public function resetToken($id)
     {
         $sj = DirectSuratJalan::findOrFail($id);
- 
+
         if ($sj->is_used) {
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Cannot reset a token that has already been used.',
             ], 422);
         }
- 
+
         $sj->update([
             'token'      => Str::random(10),
             'updated_at' => now(),
         ]);
- 
+
         return response()->json([
             'status'  => 'success',
             'message' => 'Token has been reset successfully.',
         ]);
     }
- 
+
     /**
      * Public (Driver): Form upload via token
      */
     public function tokenUploadForm($token)
     {
         $sj = DirectSuratJalan::where('token', $token)->first();
- 
+
         if (!$sj) {
             abort(404, 'Link is not valid.');
         }
- 
+
         if ($sj->is_used) {
             $do = ListDOValidated::where('DELIVERYNO', $sj->delivery_no)->first();
             return view('direct-surat-jalan.token-expired', compact('sj', 'do'));
         }
- 
+
         $do = ListDOValidated::where('DELIVERYNO', $sj->delivery_no)->firstOrFail();
         return view('direct-surat-jalan.token-upload', compact('sj', 'do'));
     }
- 
+
     /**
      * Public (Driver): Submit upload via token
      */
     public function tokenUploadStore(Request $request, $token)
     {
         $sj = DirectSuratJalan::where('token', $token)->first();
- 
+
         if (!$sj || $sj->is_used) {
             abort(403);
         }
- 
+
         $request->validate([
             'foto_base64' => 'required|string',
             'latitude'    => 'nullable|numeric',
             'longitude'   => 'nullable|numeric',
             'lokasi_nama' => 'nullable|string|max:500',
         ]);
- 
+
         try {
             $now     = Carbon::now('Asia/Jakarta');
             $base64  = preg_replace('/^data:image\/\w+;base64,/', '', $request->foto_base64);
             $decoded = base64_decode($base64);
- 
+
             $filename = 'direct_sj_' . $sj->id . '_' . $now->format('YmdHis') . '.jpg';
             $path     = 'dsj/' . $filename;
             Storage::put($path, $decoded);
- 
+
+            $do = ListDOValidated::where('DELIVERYNO', $sj->delivery_no)->first();
             $sj->update([
                 'foto_path'   => $path,
                 'uploaded_at' => $now,
@@ -299,8 +300,19 @@ class DirectSuratJalanController extends Controller
                 'latitude'    => $request->latitude,
                 'longitude'   => $request->longitude,
                 'lokasi_nama' => $request->lokasi_nama,
+                'license_plate' => $do?->LICENSE_PLATE,
+                'delivery_date' => $do?->DELIVERYDATE,
+                'sono' => $do?->SONO,
+                'customer' => $do?->CUSTOMER,
+                'item' => $do?->ITEM,
+                'qty' => $do?->QTY,
+                'ship_shite' => $do?->SHIPSITE,
+                'angkutan' => $do?->ANGKUTAN,
+                'driver' => $do?->DRIVER
             ]);
- 
+
+
+
             $do = ListDOValidated::where('DELIVERYNO', $sj->delivery_no)->first();
             return view('direct-surat-jalan.token-success', compact('sj', 'do'));
         } catch (\Exception $e) {
@@ -308,7 +320,7 @@ class DirectSuratJalanController extends Controller
             return back()->with('error', 'Upload failed. Please try again.');
         }
     }
- 
+
     /**
      * Admin: Lihat foto hasil upload
      */
@@ -317,14 +329,14 @@ class DirectSuratJalanController extends Controller
         if (!session('logged_in') && !session('driver_logged_in')) {
             abort(403);
         }
- 
+
         $sj   = DirectSuratJalan::findOrFail($id);
         $path = storage_path('app/private/' . $sj->foto_path);
- 
+
         if (!file_exists($path)) {
             abort(404);
         }
- 
+
         return response()->file($path, [
             'Content-Type'  => mime_content_type($path),
             'Cache-Control' => 'no-store',

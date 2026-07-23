@@ -20,6 +20,14 @@ class DirectSuratJalan extends Model
         'is_used',
         'uploaded_at',
         'expired_at',
+        'delivery_date',
+        'sono',
+        'customer',
+        'item',
+        'qty',
+        'ship_shite',
+        'angkutan',
+        'driver',
     ];
 
     protected $casts = [
