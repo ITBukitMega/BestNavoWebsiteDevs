@@ -315,12 +315,12 @@
                     <table class="compact-table" data-accent="blue">
                         <thead>
                             <tr>
-                                <th class="sortable" data-tab="active" data-key="address">Address</th>
                                 <th class="sortable" data-tab="active" data-key="delivery_date">Delivery Date</th>
                                 <th class="sortable" data-tab="active" data-key="po_number">PO Number</th>
                                 <th class="sortable" data-tab="active" data-key="product">Product</th>
                                 <th class="sortable" data-tab="active" data-key="qty">Qty (MT)</th>
                                 <th class="sortable" data-tab="active" data-key="pt_tujuan" style="min-width:150px">Customer</th>
+                                <th class="sortable" data-tab="active" data-key="address">Address</th>
                                 <th class="sortable" data-tab="active" data-key="pengirim">Sender</th>
                                 <th class="sortable" data-tab="active" data-key="site">Site</th>
                                 <th>Status</th>
@@ -382,12 +382,12 @@
                     <table class="compact-table" data-accent="emerald">
                         <thead>
                             <tr>
-                                <th class="sortable" data-tab="completed" data-key="address">Address</th>
                                 <th class="sortable" data-tab="completed" data-key="delivery_date">Delivery Date</th>
                                 <th class="sortable" data-tab="completed" data-key="po_number">PO Number</th>
                                 <th class="sortable" data-tab="completed" data-key="product">Product</th>
                                 <th class="sortable" data-tab="completed" data-key="qty">Qty (MT)</th>
                                 <th class="sortable" data-tab="completed" data-key="pt_tujuan" style="min-width:150px">Customer</th>
+                                <th class="sortable" data-tab="completed" data-key="address">Address</th>
                                 <th class="sortable" data-tab="completed" data-key="pengirim">Sender</th>
                                 <th class="sortable" data-tab="completed" data-key="site">Site</th>
                                 <th class="sortable" data-tab="completed" data-key="lokasi_nama" style="min-width:160px">Location</th>
@@ -639,12 +639,12 @@
                     `<span class="text-gray-300">—</span>`;
 
                 return `<tr class="border-b border-gray-100 hover:bg-blue-50/30 transition-colors">
-                <td class="font-bold text-gray-900">${esc(item.address) || '—'}</td>
                 <td class="text-gray-600">${esc(item.delivery_date) || '—'}</td>
                 <td class="text-gray-600">${esc(item.po_number) || '—'}</td>
                 <td class="text-gray-700">${esc(item.product) || '—'}</td>
                 <td class="font-mono text-gray-700">${esc(item.qty) || '—'}</td>
                 <td class="max-w-[200px]"><span class="block truncate" title="${esc(item.pt_tujuan)}">${esc(item.pt_tujuan) || '—'}</span></td>
+                <td class="font-bold text-gray-900">${esc(item.address) || '—'}</td>
                 <td class="text-gray-700">${esc(item.pengirim) || '—'}</td>
                 <td class="text-gray-700">${esc(item.site) || '—'}</td>
                 <td><span class="inline-flex items-center gap-1 px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-semibold rounded-full">
@@ -698,12 +698,12 @@
                     `<span class="text-gray-300 text-[10px]">—</span>`;
 
                 return `<tr class="border-b border-gray-100 hover:bg-emerald-50/30 transition-colors">
-                <td class="font-bold text-gray-900">${esc(item.address) || '—'}</td>
                 <td class="text-gray-600">${esc(item.delivery_date) || '—'}</td>
                 <td class="text-gray-600">${esc(item.po_number) || '—'}</td>
                 <td class="text-gray-700">${esc(item.product) || '—'}</td>
                 <td class="font-mono text-gray-700">${esc(item.qty) || '—'}</td>
                 <td class="max-w-[180px]"><span class="block truncate" title="${esc(item.pt_tujuan)}">${esc(item.pt_tujuan) || '—'}</span></td>
+                <td class="font-bold text-gray-900">${esc(item.address) || '—'}</td>
                 <td class="text-gray-700">${esc(item.pengirim) || '—'}</td>
                 <td class="text-gray-700">${esc(item.site) || '—'}</td>
                 <td class="max-w-[160px]">${locationCell}</td>
