@@ -315,7 +315,7 @@
 </button>
  
 <!-- User Greeting Header -->
-<div class="lg:pl-72 fixed top-0 right-0 z-20 w-auto">
+<div class="lg:pl-72 absolute top-0 right-0 z-20 w-auto">
     <div class="flex items-center justify-end p-6">
         <div class="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl px-6 py-3 border border-white/20">
             <div class="flex items-center space-x-3">

@@ -43,7 +43,8 @@ class LoginController extends Controller
             // Module akses: ALL / ROAD / OCEAN. Default 'ALL' untuk user lama
             // yang belum punya nilai Module di database.
             $module = $user->Module ?: 'ALL';
- 
+
+            $shipSite = $user->ShipSite ?: 'ALL';
             // Simpan ke session dengan role information dan EmpName
             session([
                 'logged_in' => true,
@@ -54,7 +55,8 @@ class LoginController extends Controller
                 'is_contributor' => $user->Contributor == 1,
                 'is_viewer' => $user->Viewer == 1,
                 'must_change_password' => $isDefaultPassword,
-                'module' => $module
+                'module' => $module,
+                'ship_site' => $shipSite
             ]);
  
             // Redirect to settings if using default password, otherwise to dashboard
@@ -73,7 +75,7 @@ class LoginController extends Controller
         } else {
             return back()->with('error', 'EmpID atau Password salah');
         }
-    }
+    } 
  
     public function logout()
     {

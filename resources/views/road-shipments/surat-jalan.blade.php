@@ -306,7 +306,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
-                            <input type="text" id="searchActive" class="search-input" placeholder="Search SJ, PO, product, plate..." oninput="handleSearch('active')">
+                            <input type="text" id="searchActive" class="search-input" placeholder="Search SJ, PO, product, qty..." oninput="handleSearch('active')">
                         </div>
                     </div>
                 </div>
@@ -319,7 +319,7 @@
                                 <th class="sortable" data-tab="active" data-key="delivery_date">Delivery Date</th>
                                 <th class="sortable" data-tab="active" data-key="po_number">PO Number</th>
                                 <th class="sortable" data-tab="active" data-key="product">Product</th>
-                                <th class="sortable" data-tab="active" data-key="no_polisi">Plate</th>
+                                <th class="sortable" data-tab="active" data-key="qty">Qty</th>
                                 <th class="sortable" data-tab="active" data-key="pt_tujuan" style="min-width:150px">Customer</th>
                                 <th class="sortable" data-tab="active" data-key="pengirim">Sender</th>
                                 <th class="sortable" data-tab="active" data-key="site">Site</th>
@@ -373,7 +373,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
-                            <input type="text" id="searchCompleted" class="search-input" placeholder="Search SJ, PO, product, plate..." oninput="handleSearch('completed')">
+                            <input type="text" id="searchCompleted" class="search-input" placeholder="Search SJ, PO, product, Qty..." oninput="handleSearch('completed')">
                         </div>
                     </div>
                 </div>
@@ -386,7 +386,7 @@
                                 <th class="sortable" data-tab="completed" data-key="delivery_date">Delivery Date</th>
                                 <th class="sortable" data-tab="completed" data-key="po_number">PO Number</th>
                                 <th class="sortable" data-tab="completed" data-key="product">Product</th>
-                                <th class="sortable" data-tab="completed" data-key="no_polisi">Plate</th>
+                                <th class="sortable" data-tab="completed" data-key="qty">Qty</th>
                                 <th class="sortable" data-tab="completed" data-key="pt_tujuan" style="min-width:150px">Customer</th>
                                 <th class="sortable" data-tab="completed" data-key="pengirim">Sender</th>
                                 <th class="sortable" data-tab="completed" data-key="site">Site</th>
@@ -468,8 +468,8 @@
                         <input type="text" name="product" class="edit-input" placeholder="Full product" required>
                     </div>
                     <div>
-                        <label class="edit-label">Plate Number *</label>
-                        <input type="text" name="no_polisi" class="edit-input" placeholder="B 1234 ABC" required style="text-transform:uppercase;">
+                        <label class="edit-label">Qty *</label>
+                        <input type="text" name="qty" class="edit-input" placeholder="24.00" required>
                     </div>
                     <div>
                         <label class="edit-label">Customer *</label>
@@ -643,7 +643,7 @@
                 <td class="text-gray-600">${esc(item.delivery_date) || '—'}</td>
                 <td class="text-gray-600">${esc(item.po_number) || '—'}</td>
                 <td class="text-gray-700">${esc(item.product) || '—'}</td>
-                <td class="font-mono text-gray-700">${esc(item.no_polisi) || '—'}</td>
+                <td class="font-mono text-gray-700">${esc(item.qty) || '—'}</td>
                 <td class="max-w-[200px]"><span class="block truncate" title="${esc(item.pt_tujuan)}">${esc(item.pt_tujuan) || '—'}</span></td>
                 <td class="text-gray-700">${esc(item.pengirim) || '—'}</td>
                 <td class="text-gray-700">${esc(item.site) || '—'}</td>
@@ -702,7 +702,7 @@
                 <td class="text-gray-600">${esc(item.delivery_date) || '—'}</td>
                 <td class="text-gray-600">${esc(item.po_number) || '—'}</td>
                 <td class="text-gray-700">${esc(item.product) || '—'}</td>
-                <td class="font-mono text-gray-700">${esc(item.no_polisi) || '—'}</td>
+                <td class="font-mono text-gray-700">${esc(item.qty) || '—'}</td>
                 <td class="max-w-[180px]"><span class="block truncate" title="${esc(item.pt_tujuan)}">${esc(item.pt_tujuan) || '—'}</span></td>
                 <td class="text-gray-700">${esc(item.pengirim) || '—'}</td>
                 <td class="text-gray-700">${esc(item.site) || '—'}</td>
@@ -887,7 +887,7 @@
             });
 
             // Uppercase plate number on create form
-            document.querySelector('input[name="no_polisi"]')?.addEventListener('input', function() {
+            document.querySelector('input[name="qty"]')?.addEventListener('input', function() {
                 this.value = this.value.toUpperCase();
             });
         })();

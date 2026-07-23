@@ -13,7 +13,7 @@ class RoadSuratJalan extends Model
         'address',
         'po_number',
         'delivery_date',
-        'no_polisi',
+        'qty',
         'pengirim',
         'site',
         'pt_tujuan',
