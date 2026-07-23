@@ -44,7 +44,7 @@ class LoginController extends Controller
             // yang belum punya nilai Module di database.
             $module = $user->Module ?: 'ALL';
 
-            $shipSite = $user->ShipSite ?: 'ALL';
+            $shipSite = $user->ShipSite;
             // Simpan ke session dengan role information dan EmpName
             session([
                 'logged_in' => true,
