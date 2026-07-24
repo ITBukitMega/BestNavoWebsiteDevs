@@ -214,6 +214,7 @@
                                 <th class="sortable" data-tab="active" data-key="CUSTOMER">Customer</th>
                                 <th class="sortable" data-tab="active" data-key="ITEM" style="min-width:140px">Product</th>
                                 <th class="sortable" data-tab="active" data-key="QTY">Qty</th>
+                                <th class="sortable" data-tab="active" data-key="SHIPSITE">Shipsite</th>
                                 <th class="sortable" data-tab="active" data-key="ANGKUTAN">Carrier</th>
                                 <th class="sortable" data-tab="active" data-key="DRIVER">Driver</th>
                                 <th class="sortable" data-tab="active" data-key="is_used">Status</th>
