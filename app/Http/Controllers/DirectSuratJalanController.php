@@ -137,73 +137,65 @@ class DirectSuratJalanController extends Controller
      * ───────────────────────────────────────── */
         if ($tab === 'completed') {
 
-            // Kalau ShipSite bukan ALL, ambil dulu DELIVERYNO yang termasuk site tsb
-            $allowedDeliveryNos = null;
+        $shipSite = session('ship_site', 'ALL'); // ambil ShipSite dari session login
+
+
+
+    $query = DirectSuratJalan::where('is_used', true);
+
+    // Filter ShipSite: kalau bukan ALL, tampilkan hanya sesuai site-nya
             if ($shipSite !== 'ALL') {
-                $allowedDeliveryNos = ListDOValidated::where('SHIPSITE', $shipSite)
-                    ->pluck('DELIVERYNO');
+                $query->where('ship_site', $shipSite);
             }
 
-            // Ambil semua completed SJ
-            $allSjQuery = DirectSuratJalan::where('is_used', true)
-                ->orderByDesc('uploaded_at');
+    // filter shipsite sesuai login user
+    if (session('shipsite')) {
+        $query->where('shipsite', session('shipsite'));
+    }
 
-            if ($allowedDeliveryNos !== null) {
-                $allSjQuery->whereIn('delivery_no', $allowedDeliveryNos);
-            }
+    $allSj = $query->orderByDesc('uploaded_at')->get();
 
-            $allSj = $allSjQuery->get();
+    $fotoBaseUrl = url('/dsj/foto/__ID__');
 
-            // Eager load semua DO yang dibutuhkan sekaligus
-            $deliveryNos = $allSj->pluck('delivery_no')->filter()->unique();
-            $doMap = ListDOValidated::whereIn('DELIVERYNO', $deliveryNos)
-                ->get()
-                ->keyBy('DELIVERYNO');
+    $allCompletedData = $allSj->map(function ($sj) use ($fotoBaseUrl) {
+        $fotoUrl = str_replace('__ID__', $sj->id, $fotoBaseUrl);
 
-            $fotoBaseUrl = url('/dsj/foto/__ID__');
+        return [
+            'sj_id'         => $sj->id,
+            'delivery_no'   => $sj->delivery_no,
+            'foto_path'     => $sj->foto_path,
+            'foto_url'      => $sj->foto_path ? $fotoUrl : null,
+            'lokasi_nama'   => $sj->lokasi_nama,
+            'latitude'      => $sj->latitude,
+            'longitude'     => $sj->longitude,
+            'uploaded_at'   => $sj->uploaded_at
+                ? Carbon::parse($sj->uploaded_at)->format('d M Y|H:i')
+                : null,
+            'LICENSE_PLATE' => $sj->license_plate,
+            'DELIVERYDATE'  => $sj->delivery_date
+                ? Carbon::parse($sj->delivery_date)->format('d M Y')
+                : null,
+            'SONO'      => $sj->so_no,
+            'CUSTOMER'  => $sj->customer,
+            'ITEM'      => $sj->item,
+            'QTY'       => $sj->qty,
+            'ANGKUTAN'  => $sj->angkutan,
+            'SHIPSITE' => $sj->ship_site,
+            'DRIVER'    => $sj->driver,
+            'search'    => strtolower(implode(' ', [
+                $sj->delivery_no ?? '',
+                $sj->customer    ?? '',
+                $sj->driver      ?? '',
+                $sj->so_no       ?? '',
+                $sj->license_plate ?? '',
+            ])),
+        ];
+    })->values()->toArray();
 
-            $allCompletedData = $allSj->map(function ($sj) use ($doMap, $fotoBaseUrl) {
-                $do      = $doMap[$sj->delivery_no] ?? null;
-                $fotoUrl = str_replace('__ID__', $sj->id, $fotoBaseUrl);
+    $totalCompleted = count($allCompletedData);
 
-                return [
-                    'sj_id'       => $sj->id,
-                    'delivery_no' => $sj->delivery_no,
-                    'foto_path'   => $sj->foto_path,
-                    'foto_url'    => $sj->foto_path ? $fotoUrl : null,
-                    'lokasi_nama' => $sj->lokasi_nama,
-                    'latitude'    => $sj->latitude,
-                    'longitude'   => $sj->longitude,
-                    'uploaded_at' => $sj->uploaded_at
-                        ? Carbon::parse($sj->uploaded_at)->format('d M Y|H:i')
-                        : null,
-                    // DO fields dari ListDOValidated (join by delivery_no = DELIVERYNO)
-                    'LICENSE_PLATE'  => $do?->LICENSE_PLATE  ?? null,
-                    'DELIVERYDATE'   => $do?->DELIVERYDATE
-                        ? Carbon::parse($do->DELIVERYDATE)->format('d M Y')
-                        : null,
-                    'SONO'           => $do?->SONO           ?? null,
-                    'CUSTOMER'       => $do?->CUSTOMER       ?? null,
-                    'ITEM'           => $do?->ITEM           ?? null,
-                    'QTY'            => $do?->QTY            ?? null,
-                    'ANGKUTAN'       => $do?->ANGKUTAN       ?? null,
-                    'DRIVER'         => $do?->DRIVER         ?? null,
-                    // search index
-                    'search'         => strtolower(implode(' ', [
-                        $sj->delivery_no       ?? '',
-                        $do?->CUSTOMER         ?? '',
-                        $do?->DRIVER           ?? '',
-                        $do?->PLATNO           ?? '',
-                        $do?->SONO             ?? '',
-                        $do?->LICENSE_PLATE    ?? '',
-                    ])),
-                ];
-            })->values()->toArray();
-
-            $totalCompleted = count($allCompletedData);
-
-            return view('direct-surat-jalan.index', compact('tab', 'allCompletedData', 'totalCompleted'));
-        }
+    return view('direct-surat-jalan.index', compact('tab', 'allCompletedData', 'totalCompleted'));
+}
     }
 
     /**

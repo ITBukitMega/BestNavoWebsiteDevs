@@ -214,7 +214,6 @@
                                 <th class="sortable" data-tab="active" data-key="CUSTOMER">Customer</th>
                                 <th class="sortable" data-tab="active" data-key="ITEM" style="min-width:140px">Product</th>
                                 <th class="sortable" data-tab="active" data-key="QTY">Qty</th>
-                                <th class="sortable" data-tab="active" data-key="SHIPSITE">Shipsite</th>
                                 <th class="sortable" data-tab="active" data-key="ANGKUTAN">Carrier</th>
                                 <th class="sortable" data-tab="active" data-key="DRIVER">Driver</th>
                                 <th class="sortable" data-tab="active" data-key="is_used">Status</th>
@@ -286,6 +285,7 @@
                                 <th class="sortable" data-tab="completed" data-key="DELIVERYDATE">Received Date</th>
                                 <th class="sortable" data-tab="completed" data-key="SONO">SO Number</th>
                                 <th class="sortable" data-tab="completed" data-key="CUSTOMER">Customer</th>
+                                <th class="sortable" data-tab="completed" data-key="SHIPSITE">Shipsite</th>
                                 <th class="sortable" data-tab="completed" data-key="ITEM" style="min-width:140px">Product</th>
                                 <th class="sortable" data-tab="completed" data-key="QTY">Qty</th>
                                 <th class="sortable" data-tab="completed" data-key="DRIVER">Driver</th>
@@ -559,6 +559,7 @@
                 <td class="text-gray-600">${esc(item.DELIVERYDATE) || '—'}</td>
                 <td class="text-gray-600">${esc(item.SONO) || '—'}</td>
                 <td class="max-w-[180px]"><span class="block truncate" title="${esc(item.CUSTOMER)}">${esc(item.CUSTOMER) || '—'}</span></td>
+                <td class="text-gray-700">${esc(item.SHIPSITE) || '—'}</td>
                 <td class="max-w-[140px]"><span class="block truncate text-gray-600" title="${esc(item.ITEM)}">${esc(item.ITEM) || '—'}</span></td>
                 <td class="text-gray-700 font-semibold">${esc(item.QTY) || '—'}</td>
                 <td class="text-gray-700">${esc(item.DRIVER) || '—'}</td>
