@@ -105,6 +105,7 @@ class DirectSuratJalanController extends Controller
                     'QTY'            => number_format($do->QTY, 0, '.', ',')            ?? null,
                     'SHIPSITE'       => $do->SHIPSITE       ?? null,
                     'ANGKUTAN'       => $do->ANGKUTAN       ?? null,
+                    'ADMINWRH'       => $do->ADMINWRH       ?? null,
                     'DRIVER'         => $do->DRIVER         ?? null,
                     // search index (lowercase semua field penting)
                     'search'         => strtolower(implode(' ', [
@@ -118,6 +119,7 @@ class DirectSuratJalanController extends Controller
                         $do->DELIVERYDATE ?? '',
                         $do->ITEM ?? '',
                         $do->ANGKUTAN ?? '',
+                        $do->ADMINWRH ?? '',
                     ])),
                 ];
             })
@@ -137,65 +139,72 @@ class DirectSuratJalanController extends Controller
      * ───────────────────────────────────────── */
         if ($tab === 'completed') {
 
-        $shipSite = session('ship_site', 'ALL'); // ambil ShipSite dari session login
+            $shipSite = session('ship_site', 'ALL'); // ambil ShipSite dari session login
 
 
 
-    $query = DirectSuratJalan::where('is_used', true);
+            $query = DirectSuratJalan::where('is_used', true);
 
-    // Filter ShipSite: kalau bukan ALL, tampilkan hanya sesuai site-nya
+            // Filter ShipSite: kalau bukan ALL, tampilkan hanya sesuai site-nya
             if ($shipSite !== 'ALL') {
                 $query->where('ship_site', $shipSite);
             }
 
-    // filter shipsite sesuai login user
-    if (session('shipsite')) {
-        $query->where('shipsite', session('shipsite'));
-    }
+            // filter shipsite sesuai login user
+            if (session('shipsite')) {
+                $query->where('shipsite', session('shipsite'));
+            }
 
-    $allSj = $query->orderByDesc('uploaded_at')->get();
+            $allSj = $query->orderByDesc('uploaded_at')->get();
 
-    $fotoBaseUrl = url('/dsj/foto/__ID__');
+            $fotoBaseUrl = url('/dsj/foto/__ID__');
 
-    $allCompletedData = $allSj->map(function ($sj) use ($fotoBaseUrl) {
-        $fotoUrl = str_replace('__ID__', $sj->id, $fotoBaseUrl);
+            $allCompletedData = $allSj->map(function ($sj) use ($fotoBaseUrl) {
+                $fotoUrl = str_replace('__ID__', $sj->id, $fotoBaseUrl);
 
-        return [
-            'sj_id'         => $sj->id,
-            'delivery_no'   => $sj->delivery_no,
-            'foto_path'     => $sj->foto_path,
-            'foto_url'      => $sj->foto_path ? $fotoUrl : null,
-            'lokasi_nama'   => $sj->lokasi_nama,
-            'latitude'      => $sj->latitude,
-            'longitude'     => $sj->longitude,
-            'uploaded_at'   => $sj->uploaded_at
-                ? Carbon::parse($sj->uploaded_at)->format('d M Y|H:i')
-                : null,
-            'LICENSE_PLATE' => $sj->license_plate,
-            'DELIVERYDATE'  => $sj->delivery_date
-                ? Carbon::parse($sj->delivery_date)->format('d M Y')
-                : null,
-            'SONO'      => $sj->so_no,
-            'CUSTOMER'  => $sj->customer,
-            'ITEM'      => $sj->item,
-            'QTY'       => $sj->qty,
-            'ANGKUTAN'  => $sj->angkutan,
-            'SHIPSITE' => $sj->ship_site,
-            'DRIVER'    => $sj->driver,
-            'search'    => strtolower(implode(' ', [
-                $sj->delivery_no ?? '',
-                $sj->customer    ?? '',
-                $sj->driver      ?? '',
-                $sj->so_no       ?? '',
-                $sj->license_plate ?? '',
-            ])),
-        ];
-    })->values()->toArray();
+                return [
+                    'sj_id'         => $sj->id,
+                    'delivery_no'   => $sj->delivery_no,
+                    'foto_path'     => $sj->foto_path,
+                    'foto_url'      => $sj->foto_path ? $fotoUrl : null,
+                    'lokasi_nama'   => $sj->lokasi_nama,
+                    'latitude'      => $sj->latitude,
+                    'longitude'     => $sj->longitude,
+                    'uploaded_at'   => $sj->uploaded_at
+                        ? Carbon::parse($sj->uploaded_at)->format('d M Y|H:i')
+                        : null,
+                    'LICENSE_PLATE' => $sj->license_plate,
+                    'DELIVERYDATE'  => $sj->delivery_date
+                        ? Carbon::parse($sj->delivery_date)->format('d M Y')
+                        : null,
+                    'SONO'      => $sj->sono,
+                    'CUSTOMER'  => $sj->customer,
+                    'ITEM'      => $sj->item,
+                    'QTY'       => $sj->qty,
+                    'ANGKUTAN'  => $sj->angkutan,
+                    'SHIPSITE' => $sj->ship_site,
+                    'DRIVER'    => $sj->driver,
+                    'ADMINWRH' => $sj->admin_warehouse,
+                    'search'    => strtolower(implode(' ', [
+                        $sj->delivery_no ?? '',
+                        $sj->customer    ?? '',
+                        $sj->driver      ?? '',
+                        $sj->sono       ?? '',
+                        $sj->license_plate ?? '',
+                        $sj->ship_site ?? '',
+                        $sj->qty ?? '',
+                        $sj->angkutan ?? '',
+                        $sj->admin_warehouse ?? '',
+                        $sj->delivery_date ?? '',
 
-    $totalCompleted = count($allCompletedData);
+                    ])),
+                ];
+            })->values()->toArray();
 
-    return view('direct-surat-jalan.index', compact('tab', 'allCompletedData', 'totalCompleted'));
-}
+            $totalCompleted = count($allCompletedData);
+
+            return view('direct-surat-jalan.index', compact('tab', 'allCompletedData', 'totalCompleted'));
+        }
     }
 
     /**
@@ -292,15 +301,21 @@ class DirectSuratJalanController extends Controller
                 'latitude'    => $request->latitude,
                 'longitude'   => $request->longitude,
                 'lokasi_nama' => $request->lokasi_nama,
-                'license_plate' => $do?->LICENSE_PLATE,
-                'delivery_date' => $do?->DELIVERYDATE,
-                'sono' => $do?->SONO,
-                'customer' => $do?->CUSTOMER,
-                'item' => $do?->ITEM,
-                'qty' => $do?->QTY,
-                'ship_site' => $do?->SHIPSITE,
-                'angkutan' => $do?->ANGKUTAN,
-                'driver' => $do?->DRIVER
+                'license_plate'   => $do?->LICENSE_PLATE,
+                'delivery_date'   => $do?->DELIVERYDATE,
+                'sono'            => $do?->SONO,
+                'customer'        => $do?->CUSTOMER,
+                'item'            => $do?->ITEM,
+                'qty'             => $do?->QTY,
+                'ship_site'       => $do?->SHIPSITE,
+                'angkutan'        => $do?->ANGKUTAN,
+                'driver'          => $do?->DRIVER,
+                'pono'            => $do?->POCUSTBM,
+                'qty_zak'         => $do?->QTYZAK,
+                'item_desc'       => $do?->ITEMDESC,
+                'admin_warehouse' => $do?->ADMINWRH,
+                'ship_to_address' => $do?->SHIPTOADDRESS,
+                'warehouse'       => $do?->ADMINWRH,
             ]);
             return view('direct-surat-jalan.token-success', compact('sj', 'do'));
         } catch (\Exception $e) {

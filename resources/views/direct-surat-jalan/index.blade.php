@@ -215,6 +215,7 @@
                                 <th class="sortable" data-tab="active" data-key="QTY">Qty</th>
                                 <th class="sortable" data-tab="active" data-key="SHIPSITE">Shipsite</th>
                                 <th class="sortable" data-tab="active" data-key="ANGKUTAN">Carrier</th>
+                                <th class="sortable" data-tab="active" data-key="ADMINWRH">Warehouse Admin</th>
                                 <th class="sortable" data-tab="active" data-key="LICENSE_PLATE">Vehicle</th>
                                 <th class="sortable" data-tab="active" data-key="DRIVER">Driver</th>
                                 <th>Actions</th>
@@ -288,6 +289,7 @@
                                 <th class="sortable" data-tab="completed" data-key="LICENSE_PLATE">Vehicle</th>
                                 <th class="sortable" data-tab="completed" data-key="DRIVER">Driver</th>
                                 <th class="sortable" data-tab="completed" data-key="ANGKUTAN">Carrier</th>
+                                <th class="sortable" data-tab="completed" data-key="ADMINWRH">Warehouse Admin</th>
                                 <th class="sortable" data-tab="completed" data-key="lokasi_nama" style="min-width:160px">Location</th>
                                 <th class="sortable" data-tab="completed" data-key="uploaded_at">Received Date</th>
                                 <th>Photo</th>
@@ -510,6 +512,7 @@
                 <td class="text-gray-700 font-semibold">${esc(item.QTY) || '—'}</td>
                 <td class="text-gray-700">${esc(item.SHIPSITE) || '—'}</td>
                 <td class="text-gray-700">${esc(item.ANGKUTAN) || '—'}</td>
+                <td class="text-gray-700">${esc(item.ADMINWRH) || '—'}</td>
                 <td class="font-mono text-gray-700">${esc(item.LICENSE_PLATE) || '—'}</td>
                 <td class="text-gray-700">${esc(item.DRIVER) || '—'}</td>
                 <td><div class="flex items-center gap-1 flex-wrap">${qrBtn}${fotoBtn}</div></td>
@@ -559,6 +562,7 @@
                 <td class="font-mono text-gray-700">${esc(item.LICENSE_PLATE) || '—'}</td>
                 <td class="text-gray-700">${esc(item.DRIVER) || '—'}</td>
                 <td class="text-gray-700">${esc(item.ANGKUTAN) || '—'}</td>
+                <td class="text-gray-700">${esc(item.ADMINWRH) || '—'}</td>
                 <td class="max-w-[160px]">${locationCell}</td>
                 <td>${deliveredAt}</td>
                 <td>${fotoBtn}</td>
