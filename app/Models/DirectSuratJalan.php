@@ -28,6 +28,13 @@ class DirectSuratJalan extends Model
         'ship_site',
         'angkutan',
         'driver',
+        'pono',
+        'warehouse',
+        'license_plate',
+        'ship_to_address',
+        'qty_zak',
+        'item_desc',
+        'admin_warehouse'
     ];
 
     protected $casts = [
