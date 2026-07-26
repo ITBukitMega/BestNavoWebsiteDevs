@@ -207,7 +207,6 @@
                     <table class="compact-table" data-accent="blue">
                         <thead>
                             <tr id="activeHeaderRow">
-                                <th class="sortable" data-tab="active" data-key="LICENSE_PLATE">Vehicle</th>
                                 <th class="sortable" data-tab="active" data-key="DELIVERYNO">SJ Number</th>
                                 <th class="sortable" data-tab="active" data-key="DELIVERYDATE">Delivery Date</th>
                                 <th class="sortable" data-tab="active" data-key="SONO">SO Number</th>
@@ -216,10 +215,8 @@
                                 <th class="sortable" data-tab="active" data-key="QTY">Qty</th>
                                 <th class="sortable" data-tab="active" data-key="SHIPSITE">Shipsite</th>
                                 <th class="sortable" data-tab="active" data-key="ANGKUTAN">Carrier</th>
+                                <th class="sortable" data-tab="active" data-key="LICENSE_PLATE">Vehicle</th>
                                 <th class="sortable" data-tab="active" data-key="DRIVER">Driver</th>
-                                <th class="sortable" data-tab="active" data-key="is_used">Status</th>
-                                <th class="sortable" data-tab="active" data-key="lokasi_nama" style="min-width:140px">Location</th>
-                                <th class="sortable" data-tab="active" data-key="uploaded_at">Received Date</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -282,17 +279,17 @@
                         <thead>
                             <tr id="completedHeaderRow">
                                 <th class="sortable" data-tab="completed" data-key="delivery_no">SJ Number</th>
-                                <th class="sortable" data-tab="completed" data-key="LICENSE_PLATE">Vehicle</th>
-                                <th class="sortable" data-tab="completed" data-key="DELIVERYDATE">Received Date</th>
+                                <th class="sortable" data-tab="completed" data-key="DELIVERYDATE">Delivery Date</th>
                                 <th class="sortable" data-tab="completed" data-key="SONO">SO Number</th>
                                 <th class="sortable" data-tab="completed" data-key="CUSTOMER">Customer</th>
                                 <th class="sortable" data-tab="completed" data-key="SHIPSITE">Shipsite</th>
                                 <th class="sortable" data-tab="completed" data-key="ITEM" style="min-width:140px">Product</th>
                                 <th class="sortable" data-tab="completed" data-key="QTY">Qty</th>
+                                <th class="sortable" data-tab="completed" data-key="LICENSE_PLATE">Vehicle</th>
                                 <th class="sortable" data-tab="completed" data-key="DRIVER">Driver</th>
                                 <th class="sortable" data-tab="completed" data-key="ANGKUTAN">Carrier</th>
                                 <th class="sortable" data-tab="completed" data-key="lokasi_nama" style="min-width:160px">Location</th>
-                                <th class="sortable" data-tab="completed" data-key="uploaded_at">Delivered At</th>
+                                <th class="sortable" data-tab="completed" data-key="uploaded_at">Received Date</th>
                                 <th>Photo</th>
                             </tr>
                         </thead>
@@ -505,7 +502,6 @@
                 : '';
  
             return `<tr class="border-b border-gray-100 hover:bg-blue-50/30 transition-colors">
-                <td class="font-mono text-gray-700">${esc(item.LICENSE_PLATE) || '—'}</td>
                 <td class="font-bold text-gray-900">${esc(item.DELIVERYNO) || '—'}</td>
                 <td class="text-gray-600">${esc(item.DELIVERYDATE) || '—'}</td>
                 <td class="text-gray-600">${esc(item.SONO) || '—'}</td>
@@ -514,10 +510,8 @@
                 <td class="text-gray-700 font-semibold">${esc(item.QTY) || '—'}</td>
                 <td class="text-gray-700">${esc(item.SHIPSITE) || '—'}</td>
                 <td class="text-gray-700">${esc(item.ANGKUTAN) || '—'}</td>
+                <td class="font-mono text-gray-700">${esc(item.LICENSE_PLATE) || '—'}</td>
                 <td class="text-gray-700">${esc(item.DRIVER) || '—'}</td>
-                <td>${statusBadge}</td>
-                <td class="max-w-[150px]">${locationCell}</td>
-                <td class="text-gray-500 text-[10px]">${item.uploaded_at || '—'}</td>
                 <td><div class="flex items-center gap-1 flex-wrap">${qrBtn}${fotoBtn}</div></td>
             </tr>`;
         }
@@ -556,13 +550,13 @@
  
             return `<tr class="border-b border-gray-100 hover:bg-emerald-50/30 transition-colors">
                 <td class="font-bold text-gray-900">${esc(item.delivery_no) || '—'}</td>
-                <td class="font-mono text-gray-700">${esc(item.LICENSE_PLATE) || '—'}</td>
                 <td class="text-gray-600">${esc(item.DELIVERYDATE) || '—'}</td>
                 <td class="text-gray-600">${esc(item.SONO) || '—'}</td>
                 <td class="max-w-[180px]"><span class="block truncate" title="${esc(item.CUSTOMER)}">${esc(item.CUSTOMER) || '—'}</span></td>
                 <td class="text-gray-700">${esc(item.SHIPSITE) || '—'}</td>
                 <td class="max-w-[140px]"><span class="block truncate text-gray-600" title="${esc(item.ITEM)}">${esc(item.ITEM) || '—'}</span></td>
                 <td class="text-gray-700 font-semibold">${esc(item.QTY) || '—'}</td>
+                <td class="font-mono text-gray-700">${esc(item.LICENSE_PLATE) || '—'}</td>
                 <td class="text-gray-700">${esc(item.DRIVER) || '—'}</td>
                 <td class="text-gray-700">${esc(item.ANGKUTAN) || '—'}</td>
                 <td class="max-w-[160px]">${locationCell}</td>
