@@ -24,9 +24,13 @@ class ListDOValidated extends Model
       ,'CUSTOMER'
       ,'ITMCODE'
       ,'ITEM'
+      ,'ITEMDESC'
       ,'QTY'
+      ,'QTYZAK'
       ,'STATUS'
       ,'DRIVER'
       ,'PLATNO'
+      ,'ADMINWRH'
+      ,'SHIPTOADDRESS'
     ];
 }
