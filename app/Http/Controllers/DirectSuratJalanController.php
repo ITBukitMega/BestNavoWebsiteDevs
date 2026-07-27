@@ -107,6 +107,7 @@ class DirectSuratJalanController extends Controller
                     'ANGKUTAN'       => $do->ANGKUTAN       ?? null,
                     'ADMINWRH'       => $do->ADMINWRH       ?? null,
                     'DRIVER'         => $do->DRIVER         ?? null,
+                    'WAREHOUSE'      => $do->WAREHOUSE      ?? null,
                     // search index (lowercase semua field penting)
                     'search'         => strtolower(implode(' ', [
                         $do->DELIVERYNO ?? '',
@@ -184,7 +185,7 @@ class DirectSuratJalanController extends Controller
                     'ANGKUTAN'  => $sj->angkutan,
                     'SHIPSITE' => $sj->ship_site,
                     'DRIVER'    => $sj->driver,
-                    'ADMINWRH' => $sj->admin_warehouse,
+                    'ADMINWRH' => $sj->warehouse,
                     'search'    => strtolower(implode(' ', [
                         $sj->delivery_no ?? '',
                         $sj->customer    ?? '',
@@ -194,7 +195,7 @@ class DirectSuratJalanController extends Controller
                         $sj->ship_site ?? '',
                         $sj->qty ?? '',
                         $sj->angkutan ?? '',
-                        $sj->admin_warehouse ?? '',
+                        $sj->warehouse ?? '',
                         $sj->delivery_date ?? '',
 
                     ])),
@@ -315,7 +316,7 @@ class DirectSuratJalanController extends Controller
                 'item_desc'       => $do?->ITEMDESC,
                 'admin_warehouse' => $do?->ADMINWRH,
                 'ship_to_address' => $do?->SHIPTOADDRESS,
-                'warehouse'       => $do?->ADMINWRH,
+                'warehouse'       => $do?->WAREHOUSE,
             ]);
             return view('direct-surat-jalan.token-success', compact('sj', 'do'));
         } catch (\Exception $e) {

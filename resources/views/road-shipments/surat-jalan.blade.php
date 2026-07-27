@@ -391,7 +391,7 @@
                                 <th class="sortable" data-tab="completed" data-key="pengirim">Sender</th>
                                 <th class="sortable" data-tab="completed" data-key="site">Site</th>
                                 <th class="sortable" data-tab="completed" data-key="lokasi_nama" style="min-width:160px">Location</th>
-                                <th class="sortable" data-tab="completed" data-key="uploaded_at">Delivered At</th>
+                                <th class="sortable" data-tab="completed" data-key="uploaded_at">Received Date</th>
                                 <th>Photo</th>
                                 <th>Actions</th>
                             </tr>
