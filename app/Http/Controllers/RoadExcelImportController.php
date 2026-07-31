@@ -75,7 +75,7 @@ class RoadExcelImportController extends Controller
                 }
 
                 if (!empty($missing)) {
-                    $skippedRows[] = "Baris {$rowNum}: kolom kosong (" . implode(', ', $missing) . ")";
+                    $skippedRows[] = "Row {$rowNum}: wrong format/empty coloumn (" . implode(', ', $missing) . ")";
                     continue;
                 }
 
@@ -102,35 +102,34 @@ class RoadExcelImportController extends Controller
             Log::info("STEP 2 selesai - {$totalInserted} baris masuk ke DirectDeliveryOrder, " . count($skippedRows) . ' baris dilewati');
 
             // step 3 : susun pesan hasil import
-            $successMessage  = "Import Road Shipments berhasil!<br>";
-            $successMessage .= "{$totalInserted} dari " . count($rows) . " baris berhasil dibuatkan Surat Jalan lengkap dengan QR Code.<br>";
+            $successMessage  = "Import Road Shipments success! ";
+            $successMessage .= "{$totalInserted} of " . count($rows) . " rows successfully created with complete delivery orders (Surat Jalan) including QR Codes. ";
 
             if (!empty($skippedRows)) {
-                $successMessage .= count($skippedRows) . " baris dilewati karena data tidak lengkap:<br>";
-                $successMessage .= implode('<br>', array_slice($skippedRows, 0, 15));
+                $successMessage .= count($skippedRows) . " rows were skipped due to incomplete data: ";
+                $successMessage .= implode(' ', array_slice($skippedRows, 0, 15));
                 if (count($skippedRows) > 15) {
-                    $successMessage .= '<br>... dan ' . (count($skippedRows) - 15) . ' baris lainnya.';
+                    $successMessage .= '... and ' . (count($skippedRows) - 15) . ' other rows.';
                 }
             }
 
             if ($totalInserted === 0) {
-                return back()->withErrors(['file' => 'Tidak ada baris yang berhasil di-import. Periksa kembali format data pada file Excel.']);
+                return back()->withErrors(['file' => 'No rows were successfully imported. Please check the data format in your Excel file.']);
             }
 
             // Langsung arahkan ke halaman Surat Jalan (tab aktif) biar QR-nya langsung kelihatan
             return redirect()->route('road-shipments.surat-jalan.index')->with('success', $successMessage);
-
         } catch (\Exception $e) {
             Log::error('Road Excel Import error: ' . $e->getMessage());
             Log::error($e->getTraceAsString());
-            return back()->withErrors(['file' => 'Terjadi kesalahan saat memproses file. Pastikan format file sesuai template.']);
+            return back()->withErrors(['file' => 'An error occurred while processing the file. Please ensure the file format matches the template.']);
         }
     }
 
     // Download Template Excel khusus Road Shipments
     public function downloadTemplate()
     {
-        $filePath = public_path('templates/Road_Shipment_Template.xlsx');
+        $filePath = public_path('BEST_RoadExcelFix.xlsx');
 
         if (!file_exists($filePath)) {
             return back()->withErrors(['error' => 'Template file tidak ditemukan di server.']);

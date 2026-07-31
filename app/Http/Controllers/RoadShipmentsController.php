@@ -19,7 +19,6 @@ class RoadShipmentsController extends Controller
     }
 
     // Admin: List Surat Jalan
-    // Admin: List Surat Jalan
     public function suratJalanIndex(Request $request)
     {
         $tab = $request->get('tab', 'active');
@@ -105,6 +104,11 @@ class RoadShipmentsController extends Controller
     // Admin: Store Surat Jalan + Generate Token
     public function suratJalanStore(Request $request)
     {
+        // Viewer tidak boleh create Surat Jalan
+        if (session('is_viewer') && !session('is_admin') && !session('is_contributor')) {
+            return redirect()->back()->with('error', 'You do not have permission to create Surat Jalan.');
+        }
+
         $request->validate([
             'product' => 'required|string|max:100',
             'po_number' => 'required|string|max:100',
@@ -150,6 +154,11 @@ class RoadShipmentsController extends Controller
     // Admin: Delete
     public function suratJalanDelete($id)
     {
+        // Viewer tidak boleh delete Surat Jalan
+        if (session('is_viewer') && !session('is_admin') && !session('is_contributor')) {
+            return response()->json(['status' => 'error', 'message' => 'You do not have permission to delete Surat Jalan.'], 403);
+        }
+
         $sj = RoadSuratJalan::findOrFail($id);
         $bookingNumber = RoadSuratJalan::where('id', $id)->value('address');
         if ($sj->foto_path) {

@@ -1,6 +1,6 @@
 <!-- resources/views/components/sidebar.blade.php -->
 <div id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white/95 backdrop-blur-xl border-r border-white/20 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-out shadow-2xl">
- 
+
     <!-- Sidebar Header -->
     <div class="flex items-center justify-between h-20 px-6 border-b border-amber-200 bg-gradient-to-r from-emerald-700 via-emerald-600 to-amber-600">
         <div class="flex items-center space-x-3">
@@ -17,7 +17,7 @@
             </svg>
         </button>
     </div>
- 
+
     <!-- Navigation Menu -->
     @php $module = session('module', 'ALL'); @endphp
     <nav class="flex-1 px-6 py-8">
@@ -41,7 +41,7 @@
                     <span>Dashboard</span>
                 </a>
             </li>
- 
+
             <!-- Search Shipments -->
             <li>
                 <a href="{{ route('dashboard-db') }}"
@@ -61,7 +61,7 @@
                     <span>Search Shipments</span>
                 </a>
             </li>
- 
+
             <!-- Add Shipments with Submenu -->
             <li>
                 <button onclick="toggleSubmenu('add-shipments')"
@@ -88,13 +88,14 @@
                     </div>
                 </button>
                 <ul id="add-shipments-submenu" class="ml-6 mt-2 space-y-1 
-                    {{ request()->routeIs('ocean-shipments.combined') ? '' : 'hidden' }}">
+    {{ request()->routeIs('ocean-shipments.combined') || request()->routeIs('road-shipments.import.*') ? '' : 'hidden' }}">
+                    @if($module !== 'ROAD')
                     <li>
                         <a href="{{ route('ocean-shipments.combined')}}"
                             class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
-                            {{ request()->routeIs('ocean-shipments.combined') 
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
-                                : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
+            {{ request()->routeIs('ocean-shipments.combined') 
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
+                : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
                             <div class="w-4 h-4 {{ request()->routeIs('ocean-shipments.combined') ? 'text-emerald-600' : 'text-gray-400' }}">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -104,10 +105,28 @@
                             <span>Ocean Shipments</span>
                         </a>
                     </li>
+                    @endif
+                    @if($module !== 'OCEAN')
+                    <li>
+                        <a href="{{ route('road-shipments.import-excel.index')}}"
+                            class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
+            {{ request()->routeIs('road-shipments.import.*') 
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
+                : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
+                            <div class="w-4 h-4 {{ request()->routeIs('road-shipments.import.*') ? 'text-emerald-600' : 'text-gray-400' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0M1 1h4l2.68 13.39a2 2 0 001.98 1.61H17a2 2 0 001.98-1.71l1.38-9H6" />
+                                </svg>
+                            </div>
+                            <span>Road Shipments</span>
+                        </a>
+                    </li>
+                    @endif
                 </ul>
             </li>
             @endif
- 
+
             <!-- Shipments with Submenu -->
             <li>
                 <button onclick="toggleSubmenu('shipments')"
@@ -154,24 +173,24 @@
                     @endif
                     @if($module !== 'OCEAN')
                     <li>
-    <a href="{{ route('road-shipments') }}"
-        class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
+                        <a href="{{ route('road-shipments') }}"
+                            class="nav-link flex items-center space-x-3 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 border-l-2
         {{ request()->routeIs('road-shipments*') 
             ? 'bg-emerald-50 text-emerald-700 border-emerald-500 shadow-sm' 
             : 'text-gray-600 hover:bg-emerald-50 hover:text-emerald-600 border-gray-200 hover:border-emerald-300' }}">
-        <div class="w-4 h-4 {{ request()->routeIs('road-shipments*') ? 'text-emerald-600' : 'text-gray-400' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                    d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0M1 1h4l2.68 13.39a2 2 0 001.98 1.61H17a2 2 0 001.98-1.71l1.38-9H6"/>
-            </svg>
-        </div>
-        <span>Road Shipments</span>
-    </a>
-</li>
+                            <div class="w-4 h-4 {{ request()->routeIs('road-shipments*') ? 'text-emerald-600' : 'text-gray-400' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0M1 1h4l2.68 13.39a2 2 0 001.98 1.61H17a2 2 0 001.98-1.71l1.38-9H6" />
+                                </svg>
+                            </div>
+                            <span>Road Shipments</span>
+                        </a>
+                    </li>
                     @endif
                 </ul>
             </li>
- 
+
             @if($module !== 'ROAD')
             <!-- Calendar -->
             <li>
@@ -192,7 +211,7 @@
                     <span>Calendar</span>
                 </a>
             </li>
- 
+
             <!-- Reports with Submenu -->
             <li>
                 <button onclick="toggleSubmenu('reports')"
@@ -254,7 +273,7 @@
                 </ul>
             </li>
             @endif
- 
+
             <!-- Settings -->
             <li>
                 <a href="{{ route('settings') }}"
@@ -276,7 +295,7 @@
             </li>
         </ul>
     </nav>
- 
+
     <div class="px-6 pb-6">
         <!-- Logout Button -->
         <button onclick="confirmLogout()"
@@ -291,29 +310,29 @@
             </svg>
             <span>Logout</span>
         </button>
- 
+
         <!-- Version Info + Lebaran greeting -->
         <div class="mt-4 text-center select-none">
             <div class="flex items-center justify-center space-x-2 mb-1">
                 <span class="font-semibold tracking-wide text-gray-500 text-xs">BEST</span>
                 <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">v2.1</span>
             </div>
-            
+
             <p class="mt-2 text-[10px] text-gray-400">© {{ date('Y') }} BukitMega</p>
         </div>
     </div>
 </div>
- 
+
 <!-- Mobile Sidebar Backdrop -->
 <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden hidden transition-opacity duration-300" onclick="closeSidebar()"></div>
- 
+
 <!-- Mobile Sidebar Toggle Button -->
 <button onclick="openSidebar()" class="fixed top-6 left-6 z-30 lg:hidden bg-white/90 backdrop-blur-xl rounded-xl shadow-xl p-4 border border-white/20 hover:bg-white transition-all duration-300 pulse-glow">
     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
     </svg>
 </button>
- 
+
 <!-- User Greeting Header -->
 <div class="lg:pl-72 absolute top-0 right-0 z-20 w-auto">
     <div class="flex items-center justify-end p-6">
@@ -332,7 +351,7 @@
         </div>
     </div>
 </div>
- 
+
 <style>
     /* ========== KETUPAT PEEK ANIMATION ========== */
     #ketupat-container {
@@ -345,15 +364,15 @@
         overflow: visible;
         z-index: 20;
     }
- 
+
     .ketupat-wrap {
         position: absolute;
         left: -110px;
         bottom: 0;
         animation: peekKetupat 12s ease-in-out infinite;
-        filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.2));
     }
- 
+
     /* Mata/emoji overlay */
     .ketupat-eyes {
         position: absolute;
@@ -365,27 +384,71 @@
         line-height: 1;
         pointer-events: none;
     }
- 
+
     @keyframes peekKetupat {
+
         /* Diam */
-        0%   { left: -110px; transform: rotate(-5deg); }
+        0% {
+            left: -110px;
+            transform: rotate(-5deg);
+        }
+
         /* Ngintip pelan-pelan */
-        15%  { left: -20px;  transform: rotate(0deg); }
+        15% {
+            left: -20px;
+            transform: rotate(0deg);
+        }
+
         /* Goyang dikit */
-        20%  { left: -15px;  transform: rotate(8deg); }
-        25%  { left: -15px;  transform: rotate(-8deg); }
-        30%  { left: -15px;  transform: rotate(5deg); }
+        20% {
+            left: -15px;
+            transform: rotate(8deg);
+        }
+
+        25% {
+            left: -15px;
+            transform: rotate(-8deg);
+        }
+
+        30% {
+            left: -15px;
+            transform: rotate(5deg);
+        }
+
         /* Nongol lebih */
-        35%  { left: 5px;    transform: rotate(0deg); }
+        35% {
+            left: 5px;
+            transform: rotate(0deg);
+        }
+
         /* Goyang lagi */
-        40%  { left: 5px;    transform: rotate(10deg); }
-        45%  { left: 5px;    transform: rotate(-10deg); }
-        50%  { left: 5px;    transform: rotate(0deg); }
+        40% {
+            left: 5px;
+            transform: rotate(10deg);
+        }
+
+        45% {
+            left: 5px;
+            transform: rotate(-10deg);
+        }
+
+        50% {
+            left: 5px;
+            transform: rotate(0deg);
+        }
+
         /* Masuk lagi */
-        65%  { left: -110px; transform: rotate(-5deg); }
-        100% { left: -110px; transform: rotate(-5deg); }
+        65% {
+            left: -110px;
+            transform: rotate(-5deg);
+        }
+
+        100% {
+            left: -110px;
+            transform: rotate(-5deg);
+        }
     }
- 
+
     /* ========== FALLING STARS ========== */
     #sidebar-stars-container {
         position: absolute;
@@ -397,7 +460,7 @@
         z-index: 10;
         overflow: hidden;
     }
- 
+
     .sidebar-star {
         position: absolute;
         top: -20px;
@@ -406,20 +469,33 @@
         opacity: 0;
         animation: fallStar linear forwards;
     }
- 
+
     @keyframes fallStar {
-        0%   { transform: translateY(0)      rotate(0deg)   scale(0.6); opacity: 0; }
-        10%  { opacity: 1; }
-        80%  { opacity: 0.8; }
-        100% { transform: translateY(105vh)  rotate(720deg) scale(1);   opacity: 0; }
+        0% {
+            transform: translateY(0) rotate(0deg) scale(0.6);
+            opacity: 0;
+        }
+
+        10% {
+            opacity: 1;
+        }
+
+        80% {
+            opacity: 0.8;
+        }
+
+        100% {
+            transform: translateY(105vh) rotate(720deg) scale(1);
+            opacity: 0;
+        }
     }
- 
+
     /* ========== NAV LINKS ========== */
     .nav-link {
         position: relative;
         overflow: hidden;
     }
- 
+
     .nav-link::before {
         content: '';
         position: absolute;
@@ -430,43 +506,67 @@
         background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
         transition: left 0.5s;
     }
- 
+
     .nav-link:hover::before {
         left: 100%;
     }
- 
+
     /* Gold shimmer on active nav */
     .nav-link.bg-gradient-to-r {
         box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
     }
- 
+
     /* ========== MISC ========== */
     @keyframes pulse-glow {
-        0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
-        50%       { box-shadow: 0 0 30px rgba(16, 185, 129, 0.5); }
+
+        0%,
+        100% {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        50% {
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+        }
     }
- 
-    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
- 
+
+    .pulse-glow {
+        animation: pulse-glow 2s ease-in-out infinite;
+    }
+
     @keyframes slide-in-left {
-        from { transform: translateX(-100%); }
-        to   { transform: translateX(0); }
+        from {
+            transform: translateX(-100%);
+        }
+
+        to {
+            transform: translateX(0);
+        }
     }
- 
+
     @keyframes fade-in {
-        from { opacity: 0; }
-        to   { opacity: 1; }
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
     }
- 
-    .animate-slide-in-left { animation: slide-in-left 0.3s ease-out; }
-    .animate-fade-in       { animation: fade-in 0.3s ease-out; }
+
+    .animate-slide-in-left {
+        animation: slide-in-left 0.3s ease-out;
+    }
+
+    .animate-fade-in {
+        animation: fade-in 0.3s ease-out;
+    }
 </style>
- 
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     // ========== SIDEBAR TOGGLE ==========
     function openSidebar() {
-        const sidebar  = document.getElementById('sidebar');
+        const sidebar = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
         sidebar.classList.remove('-translate-x-full');
         backdrop.classList.remove('hidden');
@@ -474,9 +574,9 @@
         backdrop.classList.add('animate-fade-in');
         sidebar.classList.add('animate-slide-in-left');
     }
- 
+
     function closeSidebar() {
-        const sidebar  = document.getElementById('sidebar');
+        const sidebar = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
         sidebar.classList.add('-translate-x-full');
         backdrop.classList.add('hidden');
@@ -484,17 +584,20 @@
         backdrop.classList.remove('animate-fade-in');
         sidebar.classList.remove('animate-slide-in-left');
     }
- 
+
     function toggleSidebar() {
         const sidebar = document.getElementById('sidebar');
-        if (sidebar.classList.contains('-translate-x-full')) { openSidebar(); }
-        else { closeSidebar(); }
+        if (sidebar.classList.contains('-translate-x-full')) {
+            openSidebar();
+        } else {
+            closeSidebar();
+        }
     }
- 
+
     // ========== SUBMENU ==========
     function toggleSubmenu(menuId) {
         const submenu = document.getElementById(`${menuId}-submenu`);
-        const arrow   = document.getElementById(`${menuId}-arrow`);
+        const arrow = document.getElementById(`${menuId}-arrow`);
         if (submenu.classList.contains('hidden')) {
             submenu.classList.remove('hidden');
             arrow.style.transform = 'rotate(90deg)';
@@ -503,25 +606,31 @@
             arrow.style.transform = 'rotate(0deg)';
         }
     }
- 
+
     // ========== AUTO EXPAND ==========
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         const currentRoute = window.location.href;
-        if (currentRoute.includes('ocean-shipments') && !currentRoute.includes('combined') 
-    || currentRoute.includes('road-shipments')) {
-    const submenu = document.getElementById('shipments-submenu');
-    const arrow   = document.getElementById('shipments-arrow');
-    if (submenu && submenu.classList.contains('hidden')) submenu.classList.remove('hidden');
-    if (arrow) arrow.style.transform = 'rotate(90deg)';
-}
+        if (currentRoute.includes('ocean-shipments') && !currentRoute.includes('combined') ||
+            currentRoute.includes('road-shipments')) {
+            const submenu = document.getElementById('shipments-submenu');
+            const arrow = document.getElementById('shipments-arrow');
+            if (submenu && submenu.classList.contains('hidden')) submenu.classList.remove('hidden');
+            if (arrow) arrow.style.transform = 'rotate(90deg)';
+        }
         if (currentRoute.includes('ocean-shipments') && !currentRoute.includes('combined')) {
             const submenu = document.getElementById('shipments-submenu');
-            const arrow   = document.getElementById('shipments-arrow');
+            const arrow = document.getElementById('shipments-arrow');
+            if (submenu && submenu.classList.contains('hidden')) submenu.classList.remove('hidden');
+            if (arrow) arrow.style.transform = 'rotate(90deg)';
+        }
+        if (currentRoute.includes('road-shipments/import')) {
+            const submenu = document.getElementById('add-shipments-submenu');
+            const arrow = document.getElementById('add-shipments-arrow');
             if (submenu && submenu.classList.contains('hidden')) submenu.classList.remove('hidden');
             if (arrow) arrow.style.transform = 'rotate(90deg)';
         }
     });
- 
+
     // ========== LOGOUT ==========
     function confirmLogout() {
         Swal.fire({
@@ -555,8 +664,8 @@
                 form.method = 'POST';
                 form.action = '{{ route("logout") }}';
                 const csrfToken = document.createElement('input');
-                csrfToken.type  = 'hidden';
-                csrfToken.name  = '_token';
+                csrfToken.type = 'hidden';
+                csrfToken.name = '_token';
                 csrfToken.value = '{{ csrf_token() }}';
                 form.appendChild(csrfToken);
                 document.body.appendChild(form);
@@ -564,65 +673,65 @@
             }
         });
     }
- 
+
     // ========== MOBILE NAV CLOSE ==========
     document.querySelectorAll('.nav-link').forEach(link => {
         link.addEventListener('click', () => {
             if (window.innerWidth < 1024) closeSidebar();
         });
     });
- 
+
     window.addEventListener('resize', () => {
         if (window.innerWidth >= 1024) closeSidebar();
     });
- 
+
     // ========== ✨ FALLING STARS EFFECT ==========
-    (function () {
+    (function() {
         const container = document.getElementById('sidebar-stars-container');
         if (!container) return;
- 
+
         // Star shapes: unicode bintang & bulan sabit kecil
         const starChars = ['★', '✦', '✧', '⭐', '🌟', '✨', '💫'];
- 
+
         // Gold/amber color palette
         const colors = [
             '#f59e0b', '#fbbf24', '#fcd34d',
             '#d97706', '#f5d078', '#fff3cd',
             '#fffbeb'
         ];
- 
+
         function createStar() {
             const star = document.createElement('span');
             star.classList.add('sidebar-star');
- 
+
             // Random char
             star.textContent = starChars[Math.floor(Math.random() * starChars.length)];
- 
+
             // Position & style
-            const startX   = Math.random() * 288;           // sidebar width ~288px
-            const size      = Math.random() * 0.7 + 0.5;    // 0.5em – 1.2em
-            const duration  = Math.random() * 6 + 5;        // 5s – 11s
-            const delay     = Math.random() * 2;             // 0s – 2s
-            const color     = colors[Math.floor(Math.random() * colors.length)];
- 
-            star.style.left            = startX + 'px';
-            star.style.fontSize        = size + 'em';
-            star.style.color           = color;
-            star.style.textShadow      = `0 0 6px ${color}`;
+            const startX = Math.random() * 288; // sidebar width ~288px
+            const size = Math.random() * 0.7 + 0.5; // 0.5em – 1.2em
+            const duration = Math.random() * 6 + 5; // 5s – 11s
+            const delay = Math.random() * 2; // 0s – 2s
+            const color = colors[Math.floor(Math.random() * colors.length)];
+
+            star.style.left = startX + 'px';
+            star.style.fontSize = size + 'em';
+            star.style.color = color;
+            star.style.textShadow = `0 0 6px ${color}`;
             star.style.animationDuration = duration + 's';
-            star.style.animationDelay  = delay + 's';
- 
+            star.style.animationDelay = delay + 's';
+
             container.appendChild(star);
- 
+
             // Remove setelah animasi selesai
             setTimeout(() => {
                 if (star.parentNode) star.remove();
             }, (duration + delay) * 1000 + 200);
         }
- 
+
         // Spawn star setiap 600ms
         setInterval(createStar, 600);
- 
+
         // Langsung spawn beberapa bintang pertama
         for (let i = 0; i < 4; i++) {
             setTimeout(createStar, i * 150);

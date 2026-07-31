@@ -11,13 +11,14 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OceanShipmentsController;
 use App\Http\Controllers\OceanShipmentsManualController;
 use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\RoadExcelImportController;
 use App\Http\Controllers\RoadShipmentsController;
 use App\Http\Controllers\SearatesApiController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TestingBryanController;
 use App\Http\Controllers\UserTestingController;
-use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\CheckModuleAccess;
+use App\Http\Middleware\ForcePasswordChange;
 use Illuminate\Support\Facades\Route;
  
 Route::get('/', [LoginController::class, 'index'])->name('login_form');
@@ -56,6 +57,12 @@ Route::get('/road-shipments/surat-jalan', [RoadShipmentsController::class, 'sura
 Route::post('/road-shipments/surat-jalan/store', [RoadShipmentsController::class, 'suratJalanStore'])->name('road-shipments.surat-jalan.store');
 Route::get('/road-shipments/surat-jalan/{id}/qr', [RoadShipmentsController::class, 'showQr'])->name('road-shipments.surat-jalan.qr');
 Route::delete('/road-shipments/surat-jalan/{id}', [RoadShipmentsController::class, 'suratJalanDelete'])->name('road-shipments.surat-jalan.delete');
+
+// Road Shipments - Excel Import
+// Road Shipments - Excel Import
+Route::get('/road-shipments/import', [RoadExcelImportController::class, 'index'])->name('road-shipments.import-excel.index');
+Route::post('/road-shipments/import', [RoadExcelImportController::class, 'store'])->name('road-shipments.import-excel.store');
+Route::get('/road-shipments/import/template', [RoadExcelImportController::class, 'downloadTemplate'])->name('road-shipments.download-template');
  
     // Dashboard routes
     Route::get('/dashboard', [DashboardSearatesAPI::class, 'index'])->name('dashboard');
