@@ -61,6 +61,7 @@
                     <span>Search Shipments</span>
                 </a>
             </li>
+            @endif
 
             <!-- Add Shipments with Submenu -->
             <li>
@@ -125,7 +126,6 @@
                     @endif
                 </ul>
             </li>
-            @endif
 
             <!-- Shipments with Submenu -->
             <li>
