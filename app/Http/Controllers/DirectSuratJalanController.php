@@ -304,6 +304,7 @@ class DirectSuratJalanController extends Controller
                 'lokasi_nama' => $request->lokasi_nama,
                 'license_plate'   => $do?->LICENSE_PLATE,
                 'delivery_date'   => $do?->DELIVERYDATE,
+                'shipment_date'   => $do?->SHIPMENTDATE,
                 'sono'            => $do?->SONO,
                 'customer'        => $do?->CUSTOMER,
                 'item'            => $do?->ITEM,

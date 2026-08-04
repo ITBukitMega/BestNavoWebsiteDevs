@@ -62,7 +62,18 @@ class RoadExcelImportController extends Controller
             // step 2 : validasi tiap baris & insert + generate token unik per baris
             $now           = Carbon::now('Asia/Jakarta');
             $totalInserted = 0;
-            $skippedRows   = [];
+            $skippedIncomplete = [];
+            $skippedDuplicate  = [];
+            $skippedInvalid    = [];
+
+            // tarik po_number yg udah ada sekali di awal aja, drpd query tiap baris
+            $existingPoNumbers = RoadSuratJalan::pluck('po_number')
+                ->filter()
+                ->map(fn ($po) => trim((string) $po))
+                ->flip()
+                ->all();
+
+            $seenInFile = [];
 
             foreach ($rows as $i => $row) {
                 $rowNum = $i + 2; // +2 karena baris 1 excel = header
@@ -75,46 +86,81 @@ class RoadExcelImportController extends Controller
                 }
 
                 if (!empty($missing)) {
-                    $skippedRows[] = "Row {$rowNum}: wrong format/empty coloumn (" . implode(', ', $missing) . ")";
+                    $poLabel = !empty($row['po_number']) ? trim((string) $row['po_number']) : '(kosong)';
+                    // pesan ini ditampilkan sebagai HTML mentah di halaman surat jalan, jadi data dari excel wajib di-escape dulu
+                    $skippedIncomplete[] = "Row {$rowNum} (PO: " . e($poLabel) . "): kolom kosong/tidak sesuai format (" . implode(', ', $missing) . ")";
                     continue;
                 }
 
-                RoadSuratJalan::create([
-                    'token'             => Str::random(10), // token unik per baris, langsung siap di-QR
-                    'po_number'         => $row['po_number'],
-                    'product'           => $row['product'],
-                    'delivery_date'     => $row['delivery_date'],
-                    'qty'               => strtoupper($row['qty']),
-                    'pengirim'          => $row['pengirim'],
-                    'site'              => $row['site'],
-                    'pt_tujuan'         => $row['pt_tujuan'],
-                    'address'           => $row['address'],
-                    'created_by_emp_id' => session('EmpID'),
-                    'created_by_name'   => session('EmpName'),
-                    'is_used'           => 0,
-                    'created_at'        => $now,
-                    'updated_at'        => $now,
-                ]);
+                $poNumber = trim((string) $row['po_number']);
 
-                $totalInserted++;
+                // po number harus unik, skip kalau udah ada di DB atau udah muncul di baris lain di file ini
+                if (isset($existingPoNumbers[$poNumber]) || isset($seenInFile[$poNumber])) {
+                    $skippedDuplicate[] = "Row {$rowNum} (PO: " . e($poNumber) . "): PO Number sudah ada / duplikat";
+                    continue;
+                }
+
+                // insert per baris, biar kalau ada 1 baris yg ditolak DB baris lain ttp lanjut
+                try {
+                    RoadSuratJalan::create([
+                        'token'             => Str::random(10), // token unik per baris, langsung siap di-QR
+                        'po_number'         => $poNumber,
+                        'product'           => $row['product'],
+                        'delivery_date'     => $row['delivery_date'],
+                        'qty'               => strtoupper($row['qty']),
+                        'pengirim'          => $row['pengirim'],
+                        'site'              => $row['site'],
+                        'pt_tujuan'         => $row['pt_tujuan'],
+                        'address'           => $row['address'],
+                        'created_by_emp_id' => session('EmpID'),
+                        'created_by_name'   => session('EmpName'),
+                        'is_used'           => 0,
+                        'created_at'        => $now,
+                        'updated_at'        => $now,
+                    ]);
+
+                    $seenInFile[$poNumber] = true;
+                    $totalInserted++;
+                } catch (\Throwable $e) {
+                    Log::error("Road Excel Import - gagal insert Row {$rowNum} (PO: {$poNumber}): " . $e->getMessage());
+                    $skippedInvalid[] = "Row {$rowNum} (PO: " . e($poNumber) . "): ditolak database, cek format data (kemungkinan Qty/Delivery Date tidak sesuai tipe kolom)";
+                }
             }
 
-            Log::info("STEP 2 selesai - {$totalInserted} baris masuk ke DirectDeliveryOrder, " . count($skippedRows) . ' baris dilewati');
+            $totalSkipped = count($skippedIncomplete) + count($skippedDuplicate) + count($skippedInvalid);
+            Log::info("STEP 2 selesai - {$totalInserted} baris masuk ke DirectDeliveryOrder, {$totalSkipped} baris dilewati "
+                . '(' . count($skippedIncomplete) . ' incomplete, ' . count($skippedDuplicate) . ' duplicate, ' . count($skippedInvalid) . ' invalid)');
 
             // step 3 : susun pesan hasil import
-            $successMessage  = "Import Road Shipments success! ";
-            $successMessage .= "{$totalInserted} of " . count($rows) . " rows successfully created with complete delivery orders (Surat Jalan) including QR Codes. ";
+            $successMessage  = "Import Road Shipments selesai!<br>";
+            $successMessage .= "✅ {$totalInserted} dari " . count($rows) . " baris berhasil dimasukkan (Surat Jalan + QR Code sudah tersedia).<br>";
 
-            if (!empty($skippedRows)) {
-                $successMessage .= count($skippedRows) . " rows were skipped due to incomplete data: ";
-                $successMessage .= implode(' ', array_slice($skippedRows, 0, 15));
-                if (count($skippedRows) > 15) {
-                    $successMessage .= '... and ' . (count($skippedRows) - 15) . ' other rows.';
+            if (!empty($skippedIncomplete)) {
+                $successMessage .= "<br>⚠️ " . count($skippedIncomplete) . " baris tidak masuk karena format/kolom kosong:<br>";
+                $successMessage .= implode('<br>', array_slice($skippedIncomplete, 0, 30));
+                if (count($skippedIncomplete) > 30) {
+                    $successMessage .= '<br>... dan ' . (count($skippedIncomplete) - 30) . ' baris lainnya.';
+                }
+            }
+
+            if (!empty($skippedDuplicate)) {
+                $successMessage .= "<br>⚠️ " . count($skippedDuplicate) . " baris tidak masuk karena PO Number duplikat:<br>";
+                $successMessage .= implode('<br>', array_slice($skippedDuplicate, 0, 30));
+                if (count($skippedDuplicate) > 30) {
+                    $successMessage .= '<br>... dan ' . (count($skippedDuplicate) - 30) . ' baris lainnya.';
+                }
+            }
+
+            if (!empty($skippedInvalid)) {
+                $successMessage .= "<br>⚠️ " . count($skippedInvalid) . " baris tidak masuk karena ditolak database (format data tidak sesuai):<br>";
+                $successMessage .= implode('<br>', array_slice($skippedInvalid, 0, 30));
+                if (count($skippedInvalid) > 30) {
+                    $successMessage .= '<br>... dan ' . (count($skippedInvalid) - 30) . ' baris lainnya.';
                 }
             }
 
             if ($totalInserted === 0) {
-                return back()->withErrors(['file' => 'No rows were successfully imported. Please check the data format in your Excel file.']);
+                return back()->withErrors(['file' => 'No rows were successfully imported. Please check PO Number duplicates and required columns in your Excel file.']);
             }
 
             // Langsung arahkan ke halaman Surat Jalan (tab aktif) biar QR-nya langsung kelihatan

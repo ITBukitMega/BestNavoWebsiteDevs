@@ -21,6 +21,7 @@ class DirectSuratJalan extends Model
         'uploaded_at',
         'expired_at',
         'delivery_date',
+        'shipment_date',
         'sono',
         'customer',
         'item',

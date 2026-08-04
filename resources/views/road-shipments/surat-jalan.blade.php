@@ -250,7 +250,7 @@
 
             @if(session('success'))
             <div class="mb-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700 text-sm font-medium">
-                {{ session('success') }}
+                {!! session('success') !!}
             </div>
             @endif
 
