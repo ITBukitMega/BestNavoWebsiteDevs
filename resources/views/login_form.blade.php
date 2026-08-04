@@ -318,7 +318,10 @@
                     <span>Secure login powered by IT BM</span>
                 </div>
                 <p class="text-xs text-gray-400">
-                    © 2025 BukitMega Logistics. All rights reserved.
+                    © 2025-2026 BukitMega Logistics. All rights reserved.
+                </p>
+                <p class="text-xs text-gray-400 text-black">
+                    V2.2.0
                 </p>
             </div>
         </div>
