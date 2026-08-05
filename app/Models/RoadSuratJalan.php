@@ -11,7 +11,7 @@ class RoadSuratJalan extends Model
     protected $fillable = [
         'token',
         'address',
-        'po_number',
+        'po/so_number',
         'delivery_date',
         'qty',
         'pengirim',

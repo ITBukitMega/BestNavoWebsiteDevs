@@ -37,10 +37,10 @@
         <!-- Info Card -->
         <div class="bg-white rounded-2xl shadow border border-gray-100 p-4 mb-4">
             <div class="space-y-2.5 text-sm">
-                @if($sj->po_number)
+                @if($sj['po/so_number'])
                 <div class="flex justify-between gap-2">
-                    <span class="text-gray-500 flex-shrink-0">PO Number</span>
-                    <span class="font-bold text-gray-900">{{ $sj->po_number }}</span>
+                    <span class="text-gray-500 flex-shrink-0">PO/SO Number</span>
+                    <span class="font-bold text-gray-900">{{ $sj['po/so_number'] }}</span>
                 </div>
                 @endif
                 @if($sj->delivery_date)

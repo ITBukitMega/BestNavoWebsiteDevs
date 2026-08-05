@@ -66,8 +66,8 @@ class RoadExcelImportController extends Controller
             $skippedDuplicate  = [];
             $skippedInvalid    = [];
 
-            // tarik po_number yg udah ada sekali di awal aja, drpd query tiap baris
-            $existingPoNumbers = RoadSuratJalan::pluck('po_number')
+            // tarik po/so number yg udah ada sekali di awal aja, drpd query tiap baris
+            $existingPoNumbers = RoadSuratJalan::pluck('po/so_number')
                 ->filter()
                 ->map(fn ($po) => trim((string) $po))
                 ->flip()
@@ -88,15 +88,15 @@ class RoadExcelImportController extends Controller
                 if (!empty($missing)) {
                     $poLabel = !empty($row['po_number']) ? trim((string) $row['po_number']) : '(kosong)';
                     // pesan ini ditampilkan sebagai HTML mentah di halaman surat jalan, jadi data dari excel wajib di-escape dulu
-                    $skippedIncomplete[] = "Row {$rowNum} (PO: " . e($poLabel) . "): kolom kosong/tidak sesuai format (" . implode(', ', $missing) . ")";
+                    $skippedIncomplete[] = "Row {$rowNum} (PO/SO: " . e($poLabel) . "): kolom kosong/tidak sesuai format (" . implode(', ', $missing) . ")";
                     continue;
                 }
 
                 $poNumber = trim((string) $row['po_number']);
 
-                // po number harus unik, skip kalau udah ada di DB atau udah muncul di baris lain di file ini
+                // po/so number harus unik, skip kalau udah ada di DB atau udah muncul di baris lain di file ini
                 if (isset($existingPoNumbers[$poNumber]) || isset($seenInFile[$poNumber])) {
-                    $skippedDuplicate[] = "Row {$rowNum} (PO: " . e($poNumber) . "): PO Number sudah ada / duplikat";
+                    $skippedDuplicate[] = "Row {$rowNum} (PO/SO: " . e($poNumber) . "): PO/SO Number sudah ada / duplikat";
                     continue;
                 }
 
@@ -104,7 +104,7 @@ class RoadExcelImportController extends Controller
                 try {
                     RoadSuratJalan::create([
                         'token'             => Str::random(10), // token unik per baris, langsung siap di-QR
-                        'po_number'         => $poNumber,
+                        'po/so_number'      => $poNumber,
                         'product'           => $row['product'],
                         'delivery_date'     => $row['delivery_date'],
                         'qty'               => strtoupper($row['qty']),
@@ -123,7 +123,7 @@ class RoadExcelImportController extends Controller
                     $totalInserted++;
                 } catch (\Throwable $e) {
                     Log::error("Road Excel Import - gagal insert Row {$rowNum} (PO: {$poNumber}): " . $e->getMessage());
-                    $skippedInvalid[] = "Row {$rowNum} (PO: " . e($poNumber) . "): ditolak database, cek format data (kemungkinan Qty/Delivery Date tidak sesuai tipe kolom)";
+                    $skippedInvalid[] = "Row {$rowNum} (PO/SO: " . e($poNumber) . "): ditolak database, cek format data (kemungkinan Qty/Delivery Date tidak sesuai tipe kolom)";
                 }
             }
 
@@ -144,7 +144,7 @@ class RoadExcelImportController extends Controller
             }
 
             if (!empty($skippedDuplicate)) {
-                $successMessage .= "<br>⚠️ " . count($skippedDuplicate) . " baris tidak masuk karena PO Number duplikat:<br>";
+                $successMessage .= "<br>⚠️ " . count($skippedDuplicate) . " baris tidak masuk karena PO/SO Number duplikat:<br>";
                 $successMessage .= implode('<br>', array_slice($skippedDuplicate, 0, 30));
                 if (count($skippedDuplicate) > 30) {
                     $successMessage .= '<br>... dan ' . (count($skippedDuplicate) - 30) . ' baris lainnya.';
@@ -160,7 +160,9 @@ class RoadExcelImportController extends Controller
             }
 
             if ($totalInserted === 0) {
-                return back()->withErrors(['file' => 'No rows were successfully imported. Please check PO Number duplicates and required columns in your Excel file.']);
+                // dulu pesan detailnya (skippedIncomplete/Duplicate/Invalid) kebuang diganti pesan generik,
+                // sekarang tetap ditampilkan biar ketauan baris mana & alasan apa yg bikin gagal semua
+                return back()->withErrors(['file' => $successMessage]);
             }
 
             // Langsung arahkan ke halaman Surat Jalan (tab aktif) biar QR-nya langsung kelihatan

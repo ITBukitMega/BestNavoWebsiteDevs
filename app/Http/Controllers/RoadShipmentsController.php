@@ -35,7 +35,8 @@ class RoadShipmentsController extends Controller
                     'id'            => $item->id,
                     'address'         => $item->address,
                     'delivery_date' => $item->delivery_date ? Carbon::parse($item->delivery_date)->format('d M Y') : null,
-                    'po_number'     => $item->po_number,
+                    // kolom di DB namanya po/so_number (ada tanda "/"), jadi wajib akses pakai ['...'] bukan ->
+                    'po_number'     => $item['po/so_number'],
                     'product'    => $item->product,
                     'qty'     => $item->qty,
                     'pt_tujuan'     => $item->pt_tujuan,
@@ -49,7 +50,7 @@ class RoadShipmentsController extends Controller
                     'qr_url'        => route('road-shipments.surat-jalan.qr', $item->id),
                     'search'        => strtolower(implode(' ', [
                         $item->address ?? '',
-                        $item->po_number ?? '',
+                        $item['po/so_number'] ?? '',
                         $item->product ?? '',
                         $item->qty ?? '',
                         $item->pt_tujuan ?? '',
@@ -74,7 +75,7 @@ class RoadShipmentsController extends Controller
                 'id'            => $item->id,
                 'address'         => $item->address,
                 'delivery_date' => $item->delivery_date ? Carbon::parse($item->delivery_date)->format('d M Y') : null,
-                'po_number'     => $item->po_number,
+                'po_number'     => $item['po/so_number'],
                 'product'    => $item->product,
                 'qty'     => $item->qty,
                 'pt_tujuan'     => $item->pt_tujuan,
@@ -88,7 +89,7 @@ class RoadShipmentsController extends Controller
                 'foto_url'      => $item->foto_path ? route('road-shipments.foto', $item->id) : null,
                 'search'        => strtolower(implode(' ', [
                     $item->address ?? '',
-                    $item->po_number ?? '',
+                    $item['po/so_number'] ?? '',
                     $item->product ?? '',
                     $item->qty ?? '',
                     $item->pt_tujuan ?? '',
@@ -111,7 +112,7 @@ class RoadShipmentsController extends Controller
 
         $request->validate([
             'product' => 'required|string|max:100',
-            'po_number' => 'required|string|max:100',
+            'po/so_number' => 'required|string|max:100',
             'pengirim'  => 'required|string|max:100',
             'site'      => 'required|string|max:100',
             'delivery_date' => 'required|date',
@@ -126,7 +127,8 @@ class RoadShipmentsController extends Controller
             'token'              => $token,
             'product'         => $request->product,
             'delivery_date'         => $request->delivery_date,
-            'po_number'          => $request->po_number,
+            // ada "/" di nama field-nya, ga bisa pake $request->po_number langsung
+            'po/so_number'       => $request->input('po/so_number'),
             'pengirim'           => $request->pengirim,
             'site'               => $request->site,
             'qty'          => strtoupper($request->qty),

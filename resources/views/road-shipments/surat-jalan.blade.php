@@ -316,7 +316,7 @@
                         <thead>
                             <tr>
                                 <th class="sortable" data-tab="active" data-key="delivery_date">Delivery Date</th>
-                                <th class="sortable" data-tab="active" data-key="po_number">PO Number</th>
+                                <th class="sortable" data-tab="active" data-key="po_number">PO/SO Number</th>
                                 <th class="sortable" data-tab="active" data-key="product">Product</th>
                                 <th class="sortable" data-tab="active" data-key="qty">Qty (MT)</th>
                                 <th class="sortable" data-tab="active" data-key="pt_tujuan" style="min-width:150px">Customer</th>
@@ -383,7 +383,7 @@
                         <thead>
                             <tr>
                                 <th class="sortable" data-tab="completed" data-key="delivery_date">Delivery Date</th>
-                                <th class="sortable" data-tab="completed" data-key="po_number">PO Number</th>
+                                <th class="sortable" data-tab="completed" data-key="po_number">PO/SO Number</th>
                                 <th class="sortable" data-tab="completed" data-key="product">Product</th>
                                 <th class="sortable" data-tab="completed" data-key="qty">Qty (MT)</th>
                                 <th class="sortable" data-tab="completed" data-key="pt_tujuan" style="min-width:150px">Customer</th>
@@ -436,8 +436,8 @@
                         <input type="date" name="delivery_date" class="edit-input" required>
                     </div>
                     <div>
-                        <label class="edit-label">PO Number *</label>
-                        <input type="text" name="po_number" class="edit-input" placeholder="Full PO Number" required>
+                        <label class="edit-label">PO/SO Number *</label>
+                        <input type="text" name="po/so_number" class="edit-input" placeholder="Full PO/SO Number" required>
                     </div>
                     <div>
                         <label class="edit-label">Pengirim *</label>
