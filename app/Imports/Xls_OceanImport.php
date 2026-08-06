@@ -77,6 +77,7 @@ class FirstSheetImport implements ToCollection, WithHeadingRow
                     'promised_etd' => $this->parseDate($row['promised_etd'] ?? null),
                     'promised_eta' => $this->parseDate($row['promised_eta'] ?? null),
                     'for' => $this->convertToString($row['for'] ?? null),
+                    'note' => $this->convertToString($row['note'] ?? null),
                 ];
 
                 // Simpan ke memory

@@ -42,7 +42,8 @@ class OceanShipmentsController extends Controller
                     "{$tableName}.atd",
                     "{$tableName}.created_at",
                     'MstTracking.status as tracking_status',
-                    "{$tableName}.status_BM as status_bm"
+                    "{$tableName}.status_BM as status_bm",
+                    "{$tableName}.note"
                 )
                 ->selectRaw('
                     MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
@@ -104,7 +105,8 @@ class OceanShipmentsController extends Controller
                 "{$tableName}.atd",
                 "{$tableName}.created_at",
                 'MstTracking.status',
-                "{$tableName}.status_BM"
+                "{$tableName}.status_BM",
+                "{$tableName}.note"
             );
 
             // Pagination 50 per page

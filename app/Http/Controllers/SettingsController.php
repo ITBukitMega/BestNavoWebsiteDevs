@@ -33,9 +33,21 @@ class SettingsController extends Controller
         $mustChangePassword = session('must_change_password', false);
         $forcePasswordChange = session('force_password_change', false);
 
+        // auto_refresh_time selalu tepat 2 jadwal per hari (fixed, tidak bisa nambah/kurang)
+        $defaultRefreshTimes = ['08:00', '15:00'];
+        $refreshTimes = Settings::get('auto_refresh_time', $defaultRefreshTimes);
+        if (!is_array($refreshTimes)) {
+            $refreshTimes = [$refreshTimes]; // jaga2 data lama masih format string tunggal
+        }
+        // Kunci ke tepat 2 elemen: potong kalau data lama lebih dari 2, isi default kalau kurang
+        for ($i = count($refreshTimes); $i < 2; $i++) {
+            $refreshTimes[] = $defaultRefreshTimes[$i] ?? '08:00';
+        }
+        $refreshTimes = array_slice($refreshTimes, 0, 2);
+
         $settings = [
             'auto_refresh_enabled' => Settings::get('auto_refresh_enabled', false),
-            'auto_refresh_time' => Settings::get('auto_refresh_time', '09:00'),
+            'auto_refresh_time' => $refreshTimes,
             'last_refresh_at' => Settings::get('last_refresh_at'),
             'last_refresh_status' => Settings::get('last_refresh_status', 'pending'),
             'last_refresh_summary' => Settings::get('last_refresh_summary', []),
@@ -151,11 +163,13 @@ class SettingsController extends Controller
         try {
             $request->validate([
                 'auto_refresh_enabled' => 'required|boolean',
-                'auto_refresh_time' => 'required|date_format:H:i'
+                // Selalu tepat 2 jadwal refresh per hari, tidak boleh kurang/lebih
+                'auto_refresh_time'    => 'required|array|size:2',
+                'auto_refresh_time.*'  => 'required|date_format:H:i',
             ]);
 
             Settings::set('auto_refresh_enabled', $request->auto_refresh_enabled);
-            Settings::set('auto_refresh_time', $request->auto_refresh_time);
+            Settings::set('auto_refresh_time', array_values($request->auto_refresh_time));
             Settings::set('refresh_delay_seconds', 0.2);
             Settings::set('max_concurrent_refresh', 100);
 

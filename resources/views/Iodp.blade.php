@@ -368,6 +368,7 @@
                                     <th class="col-for sticky-header">For</th>
                                     <th class="col-atd sticky-header">ATD</th>
                                     <th class="col-ata sticky-header">ATA</th>
+                                    <th class="col-note sticky-header">Note</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -389,10 +390,11 @@
                                     <td>{{ $shipment->for ?? '-' }}</td>
                                     <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
                                     <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
+                                    <td>{{ $shipment->note ?? '-' }}</td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="16" class="text-center py-10 px-4 border-b">
+                                    <td colspan="17" class="text-center py-10 px-4 border-b">
                                         <div class="flex flex-col items-center justify-center space-y-3">
                                             <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                                                 <svg class="h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -489,6 +491,10 @@
                                 <input type="checkbox" id="col-ata" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
                                 <label for="col-ata" class="ml-2 text-sm text-gray-700">ATA</label>
                             </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="col-note" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
+                                <label for="col-note" class="ml-2 text-sm text-gray-700">Note</label>
+                            </div>
                         </div>
                         <div class="flex justify-between">
                             <button 
@@ -542,6 +548,7 @@
                 <th>For</th>
                 <th>ATD</th>
                 <th>ATA</th>
+                <th>Note</th>
             </tr>
         </thead>
         <tbody>
@@ -563,6 +570,7 @@
                 <td>{{ $shipment->for }}</td>
                 <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
                 <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
+                <td>{{ $shipment->note }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -659,10 +667,10 @@ function exportToExcel() {
     setTimeout(() => {
         try {
             const headers = [
-                'Booking Number', 'PO Date', 'PO Number', 'Supplier Name', 
+                'Booking Number', 'PO Date', 'PO Number', 'Supplier Name',
                 'Ocean Line', 'Lot Month', 'Lot Intake', 'Grade',
                 'Product Description', 'Product Quantity', 'Site',
-                'Promised ETD', 'Promised ETA', 'For', 'ATD', 'ATA'
+                'Promised ETD', 'Promised ETA', 'For', 'ATD', 'ATA', 'Note'
             ];
             
             // Helper function to parse date from "28 Dec 2025" format to Excel date
@@ -733,6 +741,7 @@ function exportToExcel() {
                 { wch: 12 },  // For
                 { wch: 12 },  // ATD
                 { wch: 12 },  // ATA
+                { wch: 30 },  // Note
             ];
             ws['!cols'] = colWidths;
             

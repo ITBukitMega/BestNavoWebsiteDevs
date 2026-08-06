@@ -33,6 +33,7 @@ class Xls_OceanShipmentFix extends Model
         'MR_Date',
         'status_BM',
         'team_names',
+        'note',
         'created_at',
         'updated_at'
     ];

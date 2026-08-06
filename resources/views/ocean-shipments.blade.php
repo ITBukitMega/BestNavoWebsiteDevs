@@ -123,6 +123,7 @@
         .compact-table .col-for { min-width: 70px; }
         .compact-table .col-atd { min-width: 85px; }
         .compact-table .col-ata { min-width: 85px; }
+        .compact-table .col-note { min-width: 120px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: normal; }
         .compact-table .col-actions { min-width: 110px; }
 
         /* Checkbox Styling */
@@ -297,6 +298,7 @@
                                     <th class="col-for">For</th>
                                     <th class="col-atd">ATD</th>
                                     <th class="col-ata">ATA</th>
+                                    <th class="col-note">Note</th>
                                     <th class="col-actions bg-gray-100">Actions</th>
                                 </tr>
                             </thead>
@@ -353,6 +355,7 @@
                                         <td class="col-for">{{ $shipment->for ?? '-' }}</td>
                                         <td class="col-atd">{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
                                         <td class="col-ata">{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
+                                        <td class="col-note" title="{{ $shipment->note ?? '-' }}">{{ $shipment->note ?? '-' }}</td>
                                         <td class="col-actions" onclick="event.stopPropagation()">
                                             @if(session('is_admin') || session('is_contributor'))
                                             {{-- Admin/Contributor: Edit + Delete --}}
@@ -384,7 +387,7 @@
                                         </td>
                                     </tr>
                                     <tr id="container-section-{{ $shipment->booking_number }}" class="container-section hidden">
-                                        <td colspan="18" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
+                                        <td colspan="19" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
                                             <div class="px-4 py-3">
                                                 <div class="flex items-center space-x-2 mb-2">
                                                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -396,7 +399,7 @@
                                     </tr>
                                     @endforeach
                                 @else
-                                    <tr><td colspan="18" class="px-6 py-10 text-center">
+                                    <tr><td colspan="19" class="px-6 py-10 text-center">
                                         <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
                                         @if(request('search'))
                                         <h3 class="text-lg font-semibold text-gray-900 mb-1">No Results Found</h3>

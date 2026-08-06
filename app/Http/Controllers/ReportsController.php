@@ -34,7 +34,8 @@ class ReportsController extends Controller
                 "{$tableName}.promised_etd",
                 "{$tableName}.for",
                 "{$tableName}.ata",
-                "{$tableName}.atd"
+                "{$tableName}.atd",
+                "{$tableName}.note"
             )
             ->selectRaw('
                 MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
@@ -79,7 +80,8 @@ class ReportsController extends Controller
                 "{$tableName}.promised_etd",
                 "{$tableName}.for",
                 "{$tableName}.ata",
-                "{$tableName}.atd"
+                "{$tableName}.atd",
+                "{$tableName}.note"
             )
             ->orderBy("{$tableName}.po_date", 'desc');
         
@@ -129,7 +131,8 @@ class ReportsController extends Controller
                 "{$tableName}.promised_etd",
                 "{$tableName}.for",
                 "{$tableName}.ata",
-                "{$tableName}.atd"
+                "{$tableName}.atd",
+                "{$tableName}.note"
             )
             ->selectRaw('
                 MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
@@ -185,7 +188,8 @@ class ReportsController extends Controller
             "{$tableName}.promised_etd",
             "{$tableName}.for",
             "{$tableName}.ata",
-            "{$tableName}.atd"
+            "{$tableName}.atd",
+            "{$tableName}.note"
         );
         
         // Get distinct values for filter dropdowns

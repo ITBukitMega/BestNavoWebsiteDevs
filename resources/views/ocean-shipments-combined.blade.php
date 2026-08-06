@@ -416,6 +416,14 @@
                                         @if(isset($isViewer) && $isViewer) disabled @endif>
                                 </div>
 
+                                <div class="form-group">
+                                    <label for="note" class="block text-sm font-semibold text-gray-700 mb-2">Note</label>
+                                    <textarea id="note" name="note" rows="3"
+                                        class="form-input w-full px-4 py-3 rounded-xl bg-gray-50 focus:bg-white focus:outline-none"
+                                        placeholder="Enter Note (optional)"
+                                        @if(isset($isViewer) && $isViewer) disabled @endif>{{ old('note') }}</textarea>
+                                </div>
+
                             </div>
 
                             <!-- tombol reset dan submit manual entry -->

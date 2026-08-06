@@ -177,14 +177,17 @@ class RoadExcelImportController extends Controller
     // Download Template Excel khusus Road Shipments
     public function downloadTemplate()
     {
-        $filePath = public_path('BEST_RoadExcelFixx.xlsx');
+        $filePath = public_path('BEST_RoadExcelFix.xlsx');
 
         if (!file_exists($filePath)) {
             return back()->withErrors(['error' => 'Template file tidak ditemukan di server.']);
         }
 
         return response()->download($filePath, 'Road_Shipment_Import_Template.xlsx', [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Type'  => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'Pragma'        => 'no-cache',
+            'Expires'       => '0',
         ]);
     }
 }

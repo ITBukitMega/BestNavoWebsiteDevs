@@ -418,17 +418,23 @@
                                 </label>
                             </div>
 
-                            <!-- Refresh Time -->
+                            <!-- Refresh Times: selalu tepat 2 jadwal tetap per hari, admin cuma bisa ubah jamnya -->
                             <div>
-                                <label for="auto_refresh_time" class="block text-sm font-semibold text-gray-900 mb-3">
-                                    Scheduled Refresh Time (WIB)
+                                <label class="block text-sm font-semibold text-gray-900 mb-3">
+                                    Scheduled Refresh Times (WIB)
                                 </label>
-                                <input type="time" 
-                                       id="auto_refresh_time" 
-                                       name="auto_refresh_time"
-                                       value="{{ $settings['auto_refresh_time'] }}"
-                                       {{ $isAdmin ? '' : 'disabled' }}
-                                       class="time-input w-full px-6 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all bg-gradient-to-br from-emerald-50 to-green-50">
+                                <div id="refreshTimesList" class="space-y-3">
+                                    @foreach($settings['auto_refresh_time'] as $index => $time)
+                                    <div class="flex items-center gap-2 refresh-time-row">
+                                        <span class="text-xs font-semibold text-gray-500 w-16 shrink-0">Jadwal {{ $index + 1 }}</span>
+                                        <input type="time"
+                                               name="auto_refresh_time[]"
+                                               value="{{ $time }}"
+                                               {{ $isAdmin ? '' : 'disabled' }}
+                                               class="time-input flex-1 px-6 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all bg-gradient-to-br from-emerald-50 to-green-50">
+                                    </div>
+                                    @endforeach
+                                </div>
                             </div>
 
                             <!-- Save Button -->
@@ -742,9 +748,13 @@
             `;
 
             try {
+                const times = Array.from(document.querySelectorAll('input[name="auto_refresh_time[]"]'))
+                    .map(input => input.value)
+                    .filter(v => v);
+
                 const formData = {
                     auto_refresh_enabled: document.getElementById('auto_refresh_enabled').checked,
-                    auto_refresh_time: document.getElementById('auto_refresh_time').value
+                    auto_refresh_time: times
                 };
 
                 const response = await fetch('/settings/update', {
