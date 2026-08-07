@@ -83,14 +83,29 @@ class ReportsController extends Controller
                 "{$tableName}.atd",
                 "{$tableName}.note"
             )
-            ->orderBy("{$tableName}.po_date", 'desc');
-        
+            // Urutan: grup PO "BI" dulu (asc), lalu grup PO "BM" (asc), baru sisanya (lot_intake asc)
+            ->orderByRaw("
+                CASE
+                    WHEN {$tableName}.po_number LIKE 'BI%' THEN 1
+                    WHEN {$tableName}.po_number LIKE 'BM%' THEN 2
+                    ELSE 3
+                END ASC
+            ")
+            ->orderByRaw("
+                CASE
+                    WHEN {$tableName}.po_number LIKE 'BI%' THEN TRY_CAST(SUBSTRING({$tableName}.po_number, 3, LEN({$tableName}.po_number)) AS BIGINT)
+                    WHEN {$tableName}.po_number LIKE 'BM%' THEN TRY_CAST(SUBSTRING({$tableName}.po_number, 3, LEN({$tableName}.po_number)) AS BIGINT)
+                    ELSE NULL
+                END ASC
+            ")
+            ->orderBy("{$tableName}.lot_intake", 'asc');
+
         // Get all data for export
         $allShipments = $query->get();
-        
+
         // Execute query with pagination
         $shipments = $query->paginate(50);
-        
+
         return view('Iodp', [
             'shipments' => $shipments,
             'allShipments' => $allShipments
@@ -190,8 +205,24 @@ class ReportsController extends Controller
             "{$tableName}.ata",
             "{$tableName}.atd",
             "{$tableName}.note"
-        );
-        
+        )
+        // Urutan: grup PO "BI" dulu (asc), lalu grup PO "BM" (asc), baru sisanya (lot_intake asc)
+        ->orderByRaw("
+            CASE
+                WHEN {$tableName}.po_number LIKE 'BI%' THEN 1
+                WHEN {$tableName}.po_number LIKE 'BM%' THEN 2
+                ELSE 3
+            END ASC
+        ")
+        ->orderByRaw("
+            CASE
+                WHEN {$tableName}.po_number LIKE 'BI%' THEN TRY_CAST(SUBSTRING({$tableName}.po_number, 3, LEN({$tableName}.po_number)) AS BIGINT)
+                WHEN {$tableName}.po_number LIKE 'BM%' THEN TRY_CAST(SUBSTRING({$tableName}.po_number, 3, LEN({$tableName}.po_number)) AS BIGINT)
+                ELSE NULL
+            END ASC
+        ")
+        ->orderBy("{$tableName}.lot_intake", 'asc');
+
         // Get distinct values for filter dropdowns
         $sites = Xls_OceanShipmentFix::select('site')
             ->distinct()
