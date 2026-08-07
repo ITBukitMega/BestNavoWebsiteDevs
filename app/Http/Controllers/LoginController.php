@@ -56,7 +56,8 @@ class LoginController extends Controller
                 'is_viewer' => $user->Viewer == 1,
                 'must_change_password' => $isDefaultPassword,
                 'module' => $module,
-                'ship_site' => $shipSite
+                'ship_site' => $shipSite,
+                'last_activity_at' => now(),
             ]);
  
             // Redirect to settings if using default password, otherwise to dashboard

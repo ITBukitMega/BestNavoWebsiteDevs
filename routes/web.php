@@ -17,22 +17,26 @@ use App\Http\Controllers\SearatesApiController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TestingBryanController;
 use App\Http\Controllers\UserTestingController;
+use App\Http\Middleware\AuthenticateUser;
 use App\Http\Middleware\CheckModuleAccess;
 use App\Http\Middleware\ForcePasswordChange;
 use Illuminate\Support\Facades\Route;
- 
+
 Route::get('/', [LoginController::class, 'index'])->name('login_form');
 Route::post('/', [LoginController::class, 'login'])->name('login.process');
- 
+
 // Logout route
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
- 
-// Settings Routes (accessible even with force password change)
-Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
-Route::post('/settings/update', [SettingsController::class, 'update'])->name('settings.update');
-Route::post('/settings/manual-refresh', [SettingsController::class, 'manualRefresh'])->name('settings.manual-refresh');
-Route::get('/settings/refresh-status', [SettingsController::class, 'getRefreshStatus'])->name('settings.refresh-status');
-Route::post('/settings/change-password', [SettingsController::class, 'changePassword'])->name('settings.change-password');
+
+// Settings Routes (wajib login, tapi di luar ForcePasswordChange biar tidak infinite redirect
+// saat user memang harus ganti password default)
+Route::middleware([AuthenticateUser::class])->group(function () {
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
+    Route::post('/settings/update', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/settings/manual-refresh', [SettingsController::class, 'manualRefresh'])->name('settings.manual-refresh');
+    Route::get('/settings/refresh-status', [SettingsController::class, 'getRefreshStatus'])->name('settings.refresh-status');
+    Route::post('/settings/change-password', [SettingsController::class, 'changePassword'])->name('settings.change-password');
+});
  
 // Driver Routes
 Route::get('/supir', [DriverController::class, 'index'])->name('driver.login_form');
@@ -49,7 +53,7 @@ Route::post('/upload/{token}', [RoadShipmentsController::class, 'tokenUploadStor
  
 Route::get('/direct-upload/{token}', [DirectSuratJalanController::class, 'tokenUploadForm'])->name('direct.token.form');
 Route::post('/direct-upload/{token}', [DirectSuratJalanController::class, 'tokenUploadStore'])->name('direct.token.store');
-Route::middleware([ForcePasswordChange::class, CheckModuleAccess::class])->group(function () {
+Route::middleware([AuthenticateUser::class, ForcePasswordChange::class, CheckModuleAccess::class])->group(function () {
  
 Route::get('/road-shipments/surat-jalan/foto/{id}', [RoadShipmentsController::class, 'lihatFoto'])->name('road-shipments.foto');
 // Road Shipments - Admin
