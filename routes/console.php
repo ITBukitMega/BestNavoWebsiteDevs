@@ -29,6 +29,7 @@ Schedule::call(function () {
         Artisan::call('shipments:refresh');
     }
 })
+    ->name('auto-refresh-shipments-scheduler')
     ->everyMinute()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping()
