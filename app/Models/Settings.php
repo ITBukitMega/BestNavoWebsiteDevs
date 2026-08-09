@@ -67,6 +67,7 @@ class Settings extends Model
 
         $setting->update([
             'value' => $storedValue,
+            'type' => $type,
             'updated_at' => now(),
         ]);
 
