@@ -255,27 +255,37 @@
             @endif
 
             {{-- ── TAB SWITCHER ── --}}
-            <div class="flex items-center gap-2 mb-5 p-1.5 bg-white border border-gray-200 rounded-xl shadow-sm w-fit">
-                <a href="{{ route('road-shipments.surat-jalan.index', ['tab' => 'active']) }}"
-                    class="tab-btn {{ $tab === 'active' ? 'active-tab-blue' : 'inactive-tab' }}">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-2 p-1.5 bg-white border border-gray-200 rounded-xl shadow-sm w-fit">
+                    <a href="{{ route('road-shipments.surat-jalan.index', ['tab' => 'active']) }}"
+                        class="tab-btn {{ $tab === 'active' ? 'active-tab-blue' : 'inactive-tab' }}">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                        </svg>
+                        Active DOs
+                        <span class="inline-flex items-center justify-center w-5 h-5 {{ $tab === 'active' ? 'bg-white/25 text-white' : 'bg-blue-100 text-blue-700' }} text-[10px] font-bold rounded-full" id="badgeActive">
+                            {{ $tab === 'active' ? $totalActive : '' }}
+                        </span>
+                    </a>
+                    <a href="{{ route('road-shipments.surat-jalan.index', ['tab' => 'completed']) }}"
+                        class="tab-btn {{ $tab === 'completed' ? 'active-tab-emerald' : 'inactive-tab' }}">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Completed
+                        <span class="inline-flex items-center justify-center w-5 h-5 {{ $tab === 'completed' ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-700' }} text-[10px] font-bold rounded-full" id="badgeCompleted">
+                            {{ $tab === 'completed' ? $totalCompleted : '' }}
+                        </span>
+                    </a>
+                </div>
+
+                <a href="{{ route('road-shipments.surat-jalan.export', ['tab' => $tab]) }}"
+                    class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg shadow-sm hover:shadow transition-all duration-300 flex items-center text-sm font-semibold">
+                    <svg class="h-4 w-4 mr-1.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
                     </svg>
-                    Active DOs
-                    <span class="inline-flex items-center justify-center w-5 h-5 {{ $tab === 'active' ? 'bg-white/25 text-white' : 'bg-blue-100 text-blue-700' }} text-[10px] font-bold rounded-full" id="badgeActive">
-                        {{ $tab === 'active' ? $totalActive : '' }}
-                    </span>
-                </a>
-                <a href="{{ route('road-shipments.surat-jalan.index', ['tab' => 'completed']) }}"
-                    class="tab-btn {{ $tab === 'completed' ? 'active-tab-emerald' : 'inactive-tab' }}">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Completed
-                    <span class="inline-flex items-center justify-center w-5 h-5 {{ $tab === 'completed' ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-700' }} text-[10px] font-bold rounded-full" id="badgeCompleted">
-                        {{ $tab === 'completed' ? $totalCompleted : '' }}
-                    </span>
+                    Export Excel
                 </a>
             </div>
 

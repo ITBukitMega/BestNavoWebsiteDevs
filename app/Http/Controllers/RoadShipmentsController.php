@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\RoadSuratJalanExport;
 use App\Models\RoadSuratJalan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use App\Models\Log as LogModel;
+use Maatwebsite\Excel\Facades\Excel;
 
 class RoadShipmentsController extends Controller
 {
@@ -100,6 +102,15 @@ class RoadShipmentsController extends Controller
         })->values()->toArray();
 
         return view('road-shipments.surat-jalan', compact('tab', 'allCompletedData', 'totalCompleted'));
+    }
+
+    // Admin: Export Surat Jalan (Active/Completed) to Excel, termasuk link QR Code per baris
+    public function suratJalanExport(Request $request)
+    {
+        $tab = $request->get('tab', 'active') === 'completed' ? 'completed' : 'active';
+        $filename = 'direct-delivery-order-' . $tab . '-' . now('Asia/Jakarta')->format('Ymd_His') . '.xlsx';
+
+        return Excel::download(new RoadSuratJalanExport($tab), $filename);
     }
 
     // Admin: Store Surat Jalan + Generate Token

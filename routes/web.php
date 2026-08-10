@@ -58,6 +58,7 @@ Route::middleware([AuthenticateUser::class, ForcePasswordChange::class, CheckMod
 Route::get('/road-shipments/surat-jalan/foto/{id}', [RoadShipmentsController::class, 'lihatFoto'])->name('road-shipments.foto');
 // Road Shipments - Admin
 Route::get('/road-shipments/surat-jalan', [RoadShipmentsController::class, 'suratJalanIndex'])->name('road-shipments.surat-jalan.index');
+Route::get('/road-shipments/surat-jalan/export', [RoadShipmentsController::class, 'suratJalanExport'])->name('road-shipments.surat-jalan.export');
 Route::post('/road-shipments/surat-jalan/store', [RoadShipmentsController::class, 'suratJalanStore'])->name('road-shipments.surat-jalan.store');
 Route::get('/road-shipments/surat-jalan/{id}/qr', [RoadShipmentsController::class, 'showQr'])->name('road-shipments.surat-jalan.qr');
 Route::delete('/road-shipments/surat-jalan/{id}', [RoadShipmentsController::class, 'suratJalanDelete'])->name('road-shipments.surat-jalan.delete');
