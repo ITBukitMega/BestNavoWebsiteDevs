@@ -221,6 +221,7 @@
                                 <th class="sortable" data-tab="active" data-key="DELIVERYDATE">Delivery Date</th>
                                 <th class="sortable" data-tab="active" data-key="SONO">SO Number</th>
                                 <th class="sortable" data-tab="active" data-key="CUSTOMER">Customer</th>
+                                <th class="sortable" data-tab="active" data-key="SALES">Sales</th>
                                 <th class="sortable" data-tab="active" data-key="ITEM" style="min-width:140px">Product</th>
                                 <th class="sortable" data-tab="active" data-key="QTY">Qty</th>
                                 <th class="sortable" data-tab="active" data-key="SHIPSITE">Shipsite</th>
@@ -294,6 +295,7 @@
                                 <th class="sortable" data-tab="completed" data-key="SONO">SO Number</th>
                                 <th class="sortable" data-tab="completed" data-key="CUSTOMER">Customer</th>
                                 <th class="sortable" data-tab="completed" data-key="SHIPSITE">Shipsite</th>
+                                <th class="sortable" data-tab="completed" data-key="SALES">Sales</th>
                                 <th class="sortable" data-tab="completed" data-key="ITEM" style="min-width:140px">Product</th>
                                 <th class="sortable" data-tab="completed" data-key="QTY">Qty</th>
                                 <th class="sortable" data-tab="completed" data-key="LICENSE_PLATE">Vehicle</th>
@@ -518,6 +520,7 @@
                 <td class="text-gray-600">${esc(item.DELIVERYDATE) || '—'}</td>
                 <td class="text-gray-600">${esc(item.SONO) || '—'}</td>
                 <td class="max-w-[270px]"><span class="block truncate" title="${esc(item.CUSTOMER)}">${esc(item.CUSTOMER) || '—'}</span></td>
+                <td class="text-gray-600">${esc(item.SALES) || '—'}</td>
                 <td class="max-w-[200px]"><span class="block truncate text-gray-600" title="${esc(item.ITEM)}">${esc(item.ITEM) || '—'}</span></td>
                 <td class="text-gray-700 font-semibold">${esc(item.QTY) || '—'}</td>
                 <td class="text-gray-700">${esc(item.SHIPSITE) || '—'}</td>
@@ -567,6 +570,7 @@
                 <td class="text-gray-600">${esc(item.SONO) || '—'}</td>
                 <td class="max-w-[180px]"><span class="block truncate" title="${esc(item.CUSTOMER)}">${esc(item.CUSTOMER) || '—'}</span></td>
                 <td class="text-gray-700">${esc(item.SHIPSITE) || '—'}</td>
+                <td class="text-gray-600">${esc(item.SALES) || '—'}</td>
                 <td class="max-w-[140px]"><span class="block truncate text-gray-600" title="${esc(item.ITEM)}">${esc(item.ITEM) || '—'}</span></td>
                 <td class="text-gray-700 font-semibold">${esc(item.QTY) || '—'}</td>
                 <td class="font-mono text-gray-700">${esc(item.LICENSE_PLATE) || '—'}</td>

@@ -79,7 +79,7 @@ class RoadExcelImportController extends Controller
                 $rowNum = $i + 2; // +2 karena baris 1 excel = header
 
                 $missing = [];
-                foreach (['po_number', 'product', 'delivery_date', 'qty', 'pengirim', 'site', 'pt_tujuan', 'address'] as $field) {
+                foreach (['po_number', 'sales', 'product', 'delivery_date', 'qty', 'pengirim', 'site', 'pt_tujuan', 'address'] as $field) {
                     if (empty($row[$field])) {
                         $missing[] = $field;
                     }
@@ -105,6 +105,7 @@ class RoadExcelImportController extends Controller
                     RoadSuratJalan::create([
                         'token'             => Str::random(10), // token unik per baris, langsung siap di-QR
                         'po/so_number'      => $poNumber,
+                        'sales'             => $row['sales'],
                         'product'           => $row['product'],
                         'delivery_date'     => $row['delivery_date'],
                         'qty'               => strtoupper($row['qty']),
@@ -177,7 +178,7 @@ class RoadExcelImportController extends Controller
     // Download Template Excel khusus Road Shipments
     public function downloadTemplate()
     {
-        $filePath = public_path('BEST_RoadExcelFixx.xlsx');
+        $filePath = public_path('BEST_RoadExcelFix.xlsx');
 
         if (!file_exists($filePath)) {
             return back()->withErrors(['error' => 'Template file tidak ditemukan di server.']);

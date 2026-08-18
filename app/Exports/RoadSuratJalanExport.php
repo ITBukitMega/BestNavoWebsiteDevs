@@ -31,14 +31,14 @@ class RoadSuratJalanExport implements FromCollection, WithHeadings, WithMapping,
     {
         if ($this->tab === 'completed') {
             return [
-                'Delivery Date', 'PO/SO Number', 'Product', 'Qty (MT)', 'Customer',
+                'Delivery Date', 'PO/SO Number', 'Sales', 'Product', 'Qty (MT)', 'Customer',
                 'Address', 'Sender', 'Site', 'Location', 'Received Date',
                 'Photo Link', 'QR Code Link',
             ];
         }
 
         return [
-            'Delivery Date', 'PO/SO Number', 'Product', 'Qty (MT)', 'Customer',
+            'Delivery Date', 'PO/SO Number', 'Sales', 'Product', 'Qty (MT)', 'Customer',
             'Address', 'Sender', 'Site', 'Status', 'Location', 'Created Date',
             'QR Code Link',
         ];
@@ -52,6 +52,7 @@ class RoadSuratJalanExport implements FromCollection, WithHeadings, WithMapping,
             return [
                 $sj->delivery_date ? Carbon::parse($sj->delivery_date)->format('d M Y') : '-',
                 $sj['po/so_number'],
+                $sj->sales,
                 $sj->product,
                 $sj->qty,
                 $sj->pt_tujuan,
@@ -68,6 +69,7 @@ class RoadSuratJalanExport implements FromCollection, WithHeadings, WithMapping,
         return [
             $sj->delivery_date ? Carbon::parse($sj->delivery_date)->format('d M Y') : '-',
             $sj['po/so_number'],
+            $sj->sales,
             $sj->product,
             $sj->qty,
             $sj->pt_tujuan,

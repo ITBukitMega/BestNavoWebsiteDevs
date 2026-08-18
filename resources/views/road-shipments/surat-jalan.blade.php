@@ -316,7 +316,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
-                            <input type="text" id="searchActive" class="search-input" placeholder="Search SJ, PO, product, qty..." oninput="handleSearch('active')">
+                            <input type="text" id="searchActive" class="search-input" placeholder="Search SJ, PO, Sales,  product, qty..." oninput="handleSearch('active')">
                         </div>
                     </div>
                 </div>
@@ -327,6 +327,7 @@
                             <tr>
                                 <th class="sortable" data-tab="active" data-key="delivery_date">Delivery Date</th>
                                 <th class="sortable" data-tab="active" data-key="po_number">PO/SO Number</th>
+                                <th class="sortable" data-tab="active" data-key="sales">Sales</th>
                                 <th class="sortable" data-tab="active" data-key="product">Product</th>
                                 <th class="sortable" data-tab="active" data-key="qty">Qty (MT)</th>
                                 <th class="sortable" data-tab="active" data-key="pt_tujuan" style="min-width:150px">Customer</th>
@@ -383,7 +384,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
-                            <input type="text" id="searchCompleted" class="search-input" placeholder="Search SJ, PO, product, Qty..." oninput="handleSearch('completed')">
+                            <input type="text" id="searchCompleted" class="search-input" placeholder="Search SJ, PO, Sales, product, Qty..." oninput="handleSearch('completed')">
                         </div>
                     </div>
                 </div>
@@ -394,6 +395,7 @@
                             <tr>
                                 <th class="sortable" data-tab="completed" data-key="delivery_date">Delivery Date</th>
                                 <th class="sortable" data-tab="completed" data-key="po_number">PO/SO Number</th>
+                                <th class="sortable" data-tab="completed" data-key="sales">Sales</th>
                                 <th class="sortable" data-tab="completed" data-key="product">Product</th>
                                 <th class="sortable" data-tab="completed" data-key="qty">Qty (MT)</th>
                                 <th class="sortable" data-tab="completed" data-key="pt_tujuan" style="min-width:150px">Customer</th>
@@ -472,6 +474,10 @@
                             <option value="Surabaya">Surabaya</option>
                             <option value="Medan">Medan</option>
                         </select>
+                    </div>
+                    <div>
+                        <label class="edit-label">Sales *</label>
+                        <input type="text" name="sales" class="edit-input" placeholder="Sales name" required>
                     </div>
                     <div>
                         <label class="edit-label">Product *</label>
@@ -651,6 +657,7 @@
                 return `<tr class="border-b border-gray-100 hover:bg-blue-50/30 transition-colors">
                 <td class="text-gray-600">${esc(item.delivery_date) || '—'}</td>
                 <td class="text-gray-600">${esc(item.po_number) || '—'}</td>
+                <td class="text-gray-600">${esc(item.sales) || '—'}</td>
                 <td class="text-gray-700">${esc(item.product) || '—'}</td>
                 <td class="font-mono text-gray-700">${esc(item.qty) || '—'}</td>
                 <td class="max-w-[200px]"><span class="block truncate" title="${esc(item.pt_tujuan)}">${esc(item.pt_tujuan) || '—'}</span></td>
@@ -710,6 +717,7 @@
                 return `<tr class="border-b border-gray-100 hover:bg-emerald-50/30 transition-colors">
                 <td class="text-gray-600">${esc(item.delivery_date) || '—'}</td>
                 <td class="text-gray-600">${esc(item.po_number) || '—'}</td>
+                <td class="text-gray-600">${esc(item.sales) || '—'}</td>
                 <td class="text-gray-700">${esc(item.product) || '—'}</td>
                 <td class="font-mono text-gray-700">${esc(item.qty) || '—'}</td>
                 <td class="max-w-[180px]"><span class="block truncate" title="${esc(item.pt_tujuan)}">${esc(item.pt_tujuan) || '—'}</span></td>

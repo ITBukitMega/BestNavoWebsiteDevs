@@ -321,7 +321,7 @@
                     © 2025-2026 BukitMega Logistics. All rights reserved.
                 </p>
                 <p class="text-xs text-gray-400 text-black">
-                    V2.2.5
+                    V2.2.6
                 </p>
             </div>
         </div>

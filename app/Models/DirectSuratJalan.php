@@ -30,6 +30,7 @@ class DirectSuratJalan extends Model
         'angkutan',
         'driver',
         'pono',
+        'sales',
         'warehouse',
         'license_plate',
         'ship_to_address',

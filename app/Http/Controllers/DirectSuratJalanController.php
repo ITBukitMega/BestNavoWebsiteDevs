@@ -137,6 +137,7 @@ class DirectSuratJalanController extends Controller
                 'SONO'           => $do->SONO           ?? null,
                 'CUSTOMER'       => $do->CUSTOMER       ?? null,
                 'ITEM'           => $do->ITEM           ?? null,
+                'SALES'          => $do->SALES          ?? null,
                 'QTY'            => number_format($do->QTY, 0, '.', ',')            ?? null,
                 'SHIPSITE'       => $do->SHIPSITE       ?? null,
                 'ANGKUTAN'       => $do->ANGKUTAN       ?? null,
@@ -156,6 +157,7 @@ class DirectSuratJalanController extends Controller
                     $do->ITEM ?? '',
                     $do->ANGKUTAN ?? '',
                     $do->ADMINWRH ?? '',
+                    $do->SALES ?? '',
                 ])),
             ];
         })
@@ -210,6 +212,7 @@ class DirectSuratJalanController extends Controller
                 'ANGKUTAN'  => $sj->angkutan,
                 'SHIPSITE' => $sj->ship_site,
                 'DRIVER'    => $sj->driver,
+                'SALES'    => $sj->sales,
                 'ADMINWRH' => $sj->warehouse,
                 'search'    => strtolower(implode(' ', [
                     $sj->delivery_no ?? '',
@@ -222,6 +225,7 @@ class DirectSuratJalanController extends Controller
                     $sj->angkutan ?? '',
                     $sj->warehouse ?? '',
                     $sj->delivery_date ?? '',
+                    $sj->sales ?? '',
 
                 ])),
             ];
@@ -329,6 +333,7 @@ class DirectSuratJalanController extends Controller
                 'customer'        => $do?->CUSTOMER,
                 'item'            => $do?->ITEM,
                 'qty'             => $do?->QTY,
+                'sales'           => $do?->SALES,
                 'ship_site'       => $do?->SHIPSITE,
                 'angkutan'        => $do?->ANGKUTAN,
                 'driver'          => $do?->DRIVER,

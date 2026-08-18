@@ -48,6 +48,7 @@ class RoadShipmentsController extends Controller
                     'lokasi_nama'   => $item->lokasi_nama,
                     'latitude'      => $item->latitude,
                     'longitude'     => $item->longitude,
+                    'sales'         => $item->sales,
                     'created_at'    => $item->created_at ? Carbon::parse($item->created_at)->format('d M Y H:i') : null,
                     'qr_url'        => route('road-shipments.surat-jalan.qr', $item->id),
                     'search'        => strtolower(implode(' ', [
@@ -58,6 +59,7 @@ class RoadShipmentsController extends Controller
                         $item->pt_tujuan ?? '',
                         $item->pengirim ?? '',
                         $item->site ?? '',
+                        $item->sales ?? '',
                     ])),
                 ];
             })->values()->toArray();
@@ -86,6 +88,7 @@ class RoadShipmentsController extends Controller
                 'lokasi_nama'   => $item->lokasi_nama,
                 'latitude'      => $item->latitude,
                 'longitude'     => $item->longitude,
+                'sales'         => $item->sales,
                 'uploaded_at'   => $item->uploaded_at ? Carbon::parse($item->uploaded_at)->format('d M Y|H:i') : null,
                 'foto_path'     => $item->foto_path,
                 'foto_url'      => $item->foto_path ? route('road-shipments.foto', $item->id) : null,
@@ -97,6 +100,7 @@ class RoadShipmentsController extends Controller
                     $item->pt_tujuan ?? '',
                     $item->pengirim ?? '',
                     $item->site ?? '',
+                    $item->sales ?? '',
                 ])),
             ];
         })->values()->toArray();
@@ -130,6 +134,7 @@ class RoadShipmentsController extends Controller
             'qty'  => 'required|string|max:20',
             'pt_tujuan'  => 'required|string|max:255',
             'address'      => 'required|string|max:100',
+            'sales'        => 'required|string|max:100',
         ]);
 
         $token = Str::random(10); // Token aman, unik
@@ -145,6 +150,7 @@ class RoadShipmentsController extends Controller
             'qty'          => strtoupper($request->qty),
             'pt_tujuan'          => $request->pt_tujuan,
             'address'              => $request->address,
+            'sales'             => $request->sales,
             'created_by_emp_id'  => session('EmpID'),
             'created_by_name'    => session('EmpName'),
             'is_used'            => 0,

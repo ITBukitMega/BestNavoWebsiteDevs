@@ -25,6 +25,7 @@ class RoadShipmentImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
             $this->importedData[] = [
                 // header "PO/SO Number" abis di-slug jadi "poso_number" (tanda "/" nya kehapus, bukan jadi underscore)
                 'po_number'     => $this->cleanString($row['poso_number'] ?? $row['po_so_number'] ?? $row['po_number'] ?? null),
+                'sales'         => $this->cleanString($row['sales'] ?? null),
                 'product'       => $this->cleanString($row['product'] ?? null),
                 'delivery_date' => $this->parseDate($row['delivery_date'] ?? null),
                 'qty'           => $this->cleanString($row['qty'] ?? null),

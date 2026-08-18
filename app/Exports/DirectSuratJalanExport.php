@@ -25,14 +25,14 @@ class DirectSuratJalanExport implements FromArray, WithHeadings, WithMapping, Sh
     {
         if ($this->tab === 'completed') {
             return [
-                'SJ Number', 'Delivery Date', 'Vehicle', 'SO Number', 'Customer',
+                'SJ Number', 'Delivery Date', 'Vehicle', 'SO Number', 'Customer', 'Sales',
                 'Product', 'Qty', 'Shipsite', 'Carrier', 'Driver', 'Warehouse',
                 'Location', 'Received Date', 'Photo Link',
             ];
         }
 
         return [
-            'SJ Number', 'Delivery Date', 'Vehicle', 'SO Number', 'Customer',
+            'SJ Number', 'Delivery Date', 'Vehicle', 'SO Number', 'Customer', 'Sales',
             'Product', 'Qty', 'Shipsite', 'Carrier', 'Driver', 'Warehouse',
             'Status', 'QR Code Link',
         ];
@@ -47,6 +47,7 @@ class DirectSuratJalanExport implements FromArray, WithHeadings, WithMapping, Sh
                 $row['LICENSE_PLATE'] ?: '-',
                 $row['SONO'] ?: '-',
                 $row['CUSTOMER'] ?: '-',
+                $row['SALES']?: '-',
                 $row['ITEM'] ?: '-',
                 $row['QTY'] ?: '-',
                 $row['SHIPSITE'] ?: '-',
@@ -65,6 +66,7 @@ class DirectSuratJalanExport implements FromArray, WithHeadings, WithMapping, Sh
             $row['LICENSE_PLATE'] ?: '-',
             $row['SONO'] ?: '-',
             $row['CUSTOMER'] ?: '-',
+            $row['SALES']?: '-',
             $row['ITEM'] ?: '-',
             $row['QTY'] ?: '-',
             $row['SHIPSITE'] ?: '-',

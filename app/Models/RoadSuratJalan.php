@@ -29,6 +29,7 @@ class RoadSuratJalan extends Model
         'latitude',
         'longitude',
         'lokasi_nama',
+        'sales'
     ];
 
     protected $casts = [
