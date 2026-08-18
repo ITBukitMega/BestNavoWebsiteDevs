@@ -123,6 +123,7 @@ Route::get('/road-shipments/import/template', [RoadExcelImportController::class,
  
     //Direct Surat jalan BM
     Route::get('/dsj', [DirectSuratJalanController::class, 'index'])->name('dsj.index');
+Route::get('/dsj/export', [DirectSuratJalanController::class, 'export'])->name('dsj.export');
 Route::get('/dsj/{id}/qr', [DirectSuratJalanController::class, 'showQr'])->name('dsj.qr');
 Route::post('/dsj/{id}/reset-token', [DirectSuratJalanController::class, 'resetToken'])->name('dsj.reset-token');
 Route::get('/dsj/foto/{id}', [DirectSuratJalanController::class, 'lihatFoto'])->name('dsj.foto');
