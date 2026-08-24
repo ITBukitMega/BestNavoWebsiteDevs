@@ -39,9 +39,10 @@ class ReportsController extends Controller
             )
             ->selectRaw('
                 MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
-                MAX(CASE WHEN pod.route_type = ? THEN 
-                    COALESCE(pod.date, pod.predictive_eta) 
-                END) as pod_date
+                MAX(CASE WHEN pod.route_type = ? THEN
+                    COALESCE(pod.date, pod.predictive_eta)
+                END) as pod_date,
+                MAX(depart_deportation.description) as depart_deportation_description
             ', ['pol', 'pod'])
             ->leftJoin('API_Route as pol', function($join) use ($tableName) {
                 $join->on("{$tableName}.booking_number", '=', 'pol.blnumber')
@@ -50,6 +51,12 @@ class ReportsController extends Controller
             ->leftJoin('API_Route as pod', function($join) use ($tableName) {
                 $join->on("{$tableName}.booking_number", '=', 'pod.blnumber')
                      ->where('pod.route_type', '=', 'pod');
+            })
+            // Depart Deportation: description dari event yang event_code-nya DEPA dan status-nya VDT
+            ->leftJoin('API_Events as depart_deportation', function($join) use ($tableName) {
+                $join->on("{$tableName}.booking_number", '=', 'depart_deportation.blnumber')
+                     ->where('depart_deportation.event_code', '=', 'DEPA')
+                     ->where('depart_deportation.status', '=', 'VDT');
             })
             ->leftJoin('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber')
             // PRIORITY 1: status_BM must be NULL

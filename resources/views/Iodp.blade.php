@@ -159,6 +159,7 @@
         .report-table .col-for { width: 100px; }
         .report-table .col-ata { width: 100px; white-space: nowrap; }
         .report-table .col-atd { width: 100px; white-space: nowrap; }
+        .report-table .col-depart-deportation { width: 180px; white-space: nowrap; }
         
         /* Responsive table */
         @media (max-width: 1024px) {
@@ -367,6 +368,7 @@
                                     <th class="col-eta sticky-header">Promised ETA</th>
                                     <th class="col-for sticky-header">For</th>
                                     <th class="col-atd sticky-header">ATD</th>
+                                    <th class="col-depart-deportation sticky-header">Depart Transhipment</th>
                                     <th class="col-ata sticky-header">ATA</th>
                                     <th class="col-note sticky-header">Note</th>
                                 </tr>
@@ -389,12 +391,13 @@
                                     <td>{{ $shipment->promised_eta ? $shipment->promised_eta->format('d M Y') : '-' }}</td>
                                     <td>{{ $shipment->for ?? '-' }}</td>
                                     <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
+                                    <td>{{ $shipment->depart_deportation_description ?: '-' }}</td>
                                     <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                                     <td>{{ $shipment->note ?? '-' }}</td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="17" class="text-center py-10 px-4 border-b">
+                                    <td colspan="18" class="text-center py-10 px-4 border-b">
                                         <div class="flex flex-col items-center justify-center space-y-3">
                                             <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                                                 <svg class="h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -488,6 +491,10 @@
                                 <label for="col-atd" class="ml-2 text-sm text-gray-700">ATD</label>
                             </div>
                             <div class="flex items-center">
+                                <input type="checkbox" id="col-depart-deportation" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
+                                <label for="col-depart-deportation" class="ml-2 text-sm text-gray-700">Depart Transhipment</label>
+                            </div>
+                            <div class="flex items-center">
                                 <input type="checkbox" id="col-ata" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
                                 <label for="col-ata" class="ml-2 text-sm text-gray-700">ATA</label>
                             </div>
@@ -547,6 +554,7 @@
                 <th>Promised ETA</th>
                 <th>For</th>
                 <th>ATD</th>
+                <th>Depart Transhipment</th>
                 <th>ATA</th>
                 <th>Note</th>
             </tr>
@@ -569,6 +577,7 @@
                 <td>{{ $shipment->promised_eta ? $shipment->promised_eta->format('d M Y') : '-' }}</td>
                 <td>{{ $shipment->for }}</td>
                 <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
+                <td>{{ $shipment->depart_deportation_description ?: '-' }}</td>
                 <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                 <td>{{ $shipment->note }}</td>
             </tr>
@@ -670,7 +679,7 @@ function exportToExcel() {
                 'Booking Number', 'PO Date', 'PO Number', 'Supplier Name',
                 'Ocean Line', 'Lot Month', 'Lot Intake', 'Grade',
                 'Product Description', 'Product Quantity', 'Site',
-                'Promised ETD', 'Promised ETA', 'For', 'ATD', 'ATA', 'Note'
+                'Promised ETD', 'Promised ETA', 'For', 'ATD', 'Depart Transhipment', 'ATA', 'Note'
             ];
             
             // Helper function to parse date from "28 Dec 2025" format to Excel date
@@ -705,8 +714,9 @@ function exportToExcel() {
                 const rowData = [];
                 cells.forEach((cell, index) => {
                     const text = cell.textContent.trim();
-                    // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), ATA(15)
-                    if ([1, 11, 12, 14, 15].includes(index)) {
+                    // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), ATA(16)
+                    // (Depart Deportation(15) is plain text, not a date)
+                    if ([1, 11, 12, 14, 16].includes(index)) {
                         const excelDate = parseDate(text);
                         rowData.push(excelDate !== null ? excelDate : text);
                     }else if ( index == [9]) {
@@ -740,6 +750,7 @@ function exportToExcel() {
                 { wch: 14 },  // Promised ETA
                 { wch: 12 },  // For
                 { wch: 12 },  // ATD
+                { wch: 24 },  // Depart Transhipment
                 { wch: 12 },  // ATA
                 { wch: 30 },  // Note
             ];
@@ -799,8 +810,8 @@ function exportToExcel() {
                         // Header row
                         ws[cellAddress].s = headerStyle;
                     } else {
-                        // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), ATA(15)
-                        const isDateColumn = [1, 11, 12, 14, 15].includes(C);
+                        // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), ATA(16)
+                        const isDateColumn = [1, 11, 12, 14, 16].includes(C);
                         const isAltRow = R % 2 === 0;
                         
                         if (isDateColumn) {
