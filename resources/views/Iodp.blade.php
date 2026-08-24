@@ -391,7 +391,7 @@
                                     <td>{{ $shipment->promised_eta ? $shipment->promised_eta->format('d M Y') : '-' }}</td>
                                     <td>{{ $shipment->for ?? '-' }}</td>
                                     <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
-                                    <td>{{ $shipment->depart_deportation_description ?: '-' }}</td>
+                                    <td>{{ $shipment->depart_deportation_description ? date('d M Y', strtotime($shipment->depart_deportation_description)) : '-' }}</td>
                                     <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                                     <td>{{ $shipment->note ?? '-' }}</td>
                                 </tr>
@@ -577,7 +577,7 @@
                 <td>{{ $shipment->promised_eta ? $shipment->promised_eta->format('d M Y') : '-' }}</td>
                 <td>{{ $shipment->for }}</td>
                 <td>{{ $shipment->pol_date ? date('d M Y', strtotime($shipment->pol_date)) : '-' }}</td>
-                <td>{{ $shipment->depart_deportation_description ?: '-' }}</td>
+                <td>{{ $shipment->depart_deportation_description ? date('d M Y', strtotime($shipment->depart_deportation_description)) : '-' }}</td>
                 <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                 <td>{{ $shipment->note }}</td>
             </tr>
@@ -714,9 +714,8 @@ function exportToExcel() {
                 const rowData = [];
                 cells.forEach((cell, index) => {
                     const text = cell.textContent.trim();
-                    // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), ATA(16)
-                    // (Depart Deportation(15) is plain text, not a date)
-                    if ([1, 11, 12, 14, 16].includes(index)) {
+                    // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), Depart Transhipment(15) ATA(16)
+                    if ([1, 11, 12, 14, 15, 16].includes(index)) {
                         const excelDate = parseDate(text);
                         rowData.push(excelDate !== null ? excelDate : text);
                     }else if ( index == [9]) {
@@ -810,8 +809,8 @@ function exportToExcel() {
                         // Header row
                         ws[cellAddress].s = headerStyle;
                     } else {
-                        // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), ATA(16)
-                        const isDateColumn = [1, 11, 12, 14, 16].includes(C);
+                        // Date columns: PO Date(1), Promised ETD(11), Promised ETA(12), ATD(14), Depart Transhipment (15), ATA(16)
+                        const isDateColumn = [1, 11, 12, 14, 15, 16].includes(C);
                         const isAltRow = R % 2 === 0;
                         
                         if (isDateColumn) {

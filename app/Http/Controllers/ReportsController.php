@@ -42,7 +42,7 @@ class ReportsController extends Controller
                 MAX(CASE WHEN pod.route_type = ? THEN
                     COALESCE(pod.date, pod.predictive_eta)
                 END) as pod_date,
-                MAX(depart_deportation.description) as depart_deportation_description
+                MAX(depart_deportation.date) as depart_deportation_description
             ', ['pol', 'pod'])
             ->leftJoin('API_Route as pol', function($join) use ($tableName) {
                 $join->on("{$tableName}.booking_number", '=', 'pol.blnumber')
