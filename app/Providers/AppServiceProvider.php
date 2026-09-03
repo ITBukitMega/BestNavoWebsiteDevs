@@ -21,4 +21,17 @@ class AppServiceProvider extends ServiceProvider
     {
         //
     }
+
+    /**
+     * Bikin URL asset publik yang otomatis berubah tiap kali file-nya diganti,
+     * supaya browser user tidak nyimpen versi lama di cache (cache-busting).
+     * Kalau file-nya tidak ketemu, tetap balikin URL asset biasa tanpa error.
+     */
+    public static function versionedAsset(string $relativePath): string
+    {
+        $fullPath = public_path($relativePath);
+        $version = file_exists($fullPath) ? filemtime($fullPath) : time();
+
+        return asset($relativePath) . '?v=' . $version;
+    }
 }

@@ -78,6 +78,7 @@ class FirstSheetImport implements ToCollection, WithHeadingRow
                     'promised_eta' => $this->parseDate($row['promised_eta'] ?? null),
                     'for' => $this->convertToString($row['for'] ?? null),
                     'note' => $this->convertToString($row['note'] ?? null),
+                    'price' => $this->parsePrice($row['price'] ?? null),
                 ];
 
                 // Simpan ke memory
@@ -154,6 +155,89 @@ class FirstSheetImport implements ToCollection, WithHeadingRow
             ]);
             return null;
         }
+    }
+
+    /**
+     * Parse price from various formats (native Excel number, "50000", "50.000",
+     * "50,000", "Rp 50.000", "50.000,50", "50,000.50", etc.)
+     */
+    private function parsePrice($value)
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        // Sudah numeric asli dari Excel (bukan string) - langsung dipakai apa adanya,
+        // JANGAN pakai is_numeric() di sini karena string seperti "50.000" juga lolos
+        // is_numeric() padahal maksudnya 50 ribu (pemisah ribuan), bukan desimal 50.0
+        if (is_int($value) || is_float($value)) {
+            return (float) $value;
+        }
+
+        if (!is_string($value)) {
+            return null;
+        }
+
+        // Buang simbol mata uang & spasi
+        $clean = trim($value);
+        $clean = preg_replace('/\s+/', '', $clean);
+        $clean = preg_replace('/(rp\.?|idr)/i', '', $clean);
+
+        // Notasi umum "Rp 50.000,-" (koma-strip di akhir = bulat, tanpa sen) - normalisasi
+        // dulu SEBELUM validasi karakter, supaya tidak dianggap format tidak valid
+        $clean = preg_replace('/,-$/', '', $clean);
+
+        if ($clean === '' || $clean === '-') {
+            return null;
+        }
+
+        // Kalau masih ada karakter selain digit/titik/koma/minus setelah dibersihkan dari
+        // simbol mata uang, berarti bukan format angka yang bisa dipercaya (mis. notasi
+        // ilmiah "5E+07") - TOLAK, jangan diam-diam di-strip karena itu bisa mengubah nilai
+        // (mis. "5E+07" jadi "507" kalau huruf E dan tanda + dibuang begitu saja).
+        if (!preg_match('/^-?[0-9.,]+$/', $clean)) {
+            Log::warning("Failed to parse price value (karakter tidak dikenali): {$value}");
+            return null;
+        }
+
+        $hasDot = str_contains($clean, '.');
+        $hasComma = str_contains($clean, ',');
+
+        if ($hasDot && $hasComma) {
+            // Separator paling kanan dianggap desimal, sisanya pemisah ribuan
+            $lastDot = strrpos($clean, '.');
+            $lastComma = strrpos($clean, ',');
+
+            if ($lastComma > $lastDot) {
+                // format Indonesia: 50.000,50
+                $clean = str_replace('.', '', $clean);
+                $clean = str_replace(',', '.', $clean);
+            } else {
+                // format US: 50,000.50
+                $clean = str_replace(',', '', $clean);
+            }
+        } elseif ($hasComma) {
+            // Cuma koma: satu koma diikuti 1-2 digit di akhir = desimal, selain itu pemisah ribuan
+            if (preg_match('/,\d{1,2}$/', $clean) && substr_count($clean, ',') === 1) {
+                $clean = str_replace(',', '.', $clean);
+            } else {
+                $clean = str_replace(',', '', $clean);
+            }
+        } elseif ($hasDot) {
+            // Cuma titik: satu titik diikuti 1-2 digit di akhir = desimal, selain itu pemisah ribuan
+            if (preg_match('/\.\d{1,2}$/', $clean) && substr_count($clean, '.') === 1) {
+                // biarkan sebagai desimal
+            } else {
+                $clean = str_replace('.', '', $clean);
+            }
+        }
+
+        if (!is_numeric($clean)) {
+            Log::warning("Failed to parse price value: {$value}");
+            return null;
+        }
+
+        return (float) $clean;
     }
 
     /**

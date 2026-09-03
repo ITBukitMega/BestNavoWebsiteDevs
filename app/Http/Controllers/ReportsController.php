@@ -35,7 +35,8 @@ class ReportsController extends Controller
                 "{$tableName}.for",
                 "{$tableName}.ata",
                 "{$tableName}.atd",
-                "{$tableName}.note"
+                "{$tableName}.note",
+                "{$tableName}.price"
             )
             ->selectRaw('
                 MAX(CASE WHEN pol.route_type = ? THEN pol.date END) as pol_date,
@@ -88,7 +89,8 @@ class ReportsController extends Controller
                 "{$tableName}.for",
                 "{$tableName}.ata",
                 "{$tableName}.atd",
-                "{$tableName}.note"
+                "{$tableName}.note",
+                "{$tableName}.price"
             )
             // Urutan: grup PO "BI" dulu (asc), lalu grup PO "BM" (asc), baru sisanya (lot_intake asc)
             ->orderByRaw("
@@ -113,9 +115,13 @@ class ReportsController extends Controller
         // Execute query with pagination
         $shipments = $query->paginate(50);
 
+        // Hanya user dengan Contributor = 1 yang boleh lihat kolom Price (termasuk di export excel)
+        $canViewPrice = (bool) session('is_contributor');
+
         return view('Iodp', [
             'shipments' => $shipments,
-            'allShipments' => $allShipments
+            'allShipments' => $allShipments,
+            'canViewPrice' => $canViewPrice
         ]);
     }
 

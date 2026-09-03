@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="{{ asset('bm-nobg.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ \App\Providers\AppServiceProvider::versionedAsset('bm-nobg.ico') }}">
     <title>Dashboard Driver | BM Logistics</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -160,7 +160,7 @@
         <div class="flex items-center justify-between h-20 px-6 border-b border-blue-200 bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500">
             <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 bg-gray-50 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                    <img src="{{ asset('bukitmega_logo.png') }}" alt="BM Logo" class="w-8 h-8 object-contain">
+                    <img src="{{ \App\Providers\AppServiceProvider::versionedAsset('bukitmega_logo.png') }}" alt="BM Logo" class="w-8 h-8 object-contain">
                 </div>
                 <div>
                     <span class="text-white font-black text-xl tracking-tight">BEST</span>

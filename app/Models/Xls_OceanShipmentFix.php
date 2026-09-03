@@ -34,6 +34,7 @@ class Xls_OceanShipmentFix extends Model
         'status_BM',
         'team_names',
         'note',
+        'price',
         'created_at',
         'updated_at'
     ];
@@ -46,6 +47,7 @@ class Xls_OceanShipmentFix extends Model
         'ata' => 'date',
         'atd' => 'date',
         'sppbdate' => 'date',
+        'price' => 'decimal:2',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

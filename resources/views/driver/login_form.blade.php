@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="{{ asset('bm-nobg.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ \App\Providers\AppServiceProvider::versionedAsset('bm-nobg.ico') }}">
     <title>Login Driver | BM Logistics</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -120,7 +120,7 @@
             <!-- Header -->
             <div class="text-center space-y-3 mb-6">
                 <div class="inline-flex items-center justify-center w-16 h-16 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg">
-                    <img src="{{ asset('bukitmega_logo.png') }}" alt="">
+                    <img src="{{ \App\Providers\AppServiceProvider::versionedAsset('bukitmega_logo.png') }}" alt="">
                 </div>
                 <div class="space-y-1">
                     <h1 class="text-3xl font-black text-gray-900 tracking-tight">

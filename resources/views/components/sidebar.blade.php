@@ -5,7 +5,7 @@
     <div class="flex items-center justify-between h-20 px-6 border-b border-amber-200 bg-gradient-to-r from-emerald-700 via-emerald-600 to-amber-600">
         <div class="flex items-center space-x-3">
             <div class="w-10 h-10 bg-gray-50 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                <img src="{{ asset('bukitmega_logo.png') }}" alt="BM Logo">
+                <img src="{{ \App\Providers\AppServiceProvider::versionedAsset('bukitmega_logo.png') }}" alt="BM Logo">
             </div>
             <div>
                 <span class="text-white font-black text-xl tracking-tight">BEST</span>
@@ -315,7 +315,7 @@
         <div class="mt-4 text-center select-none">
             <div class="flex items-center justify-center space-x-2 mb-1">
                 <span class="font-semibold tracking-wide text-gray-500 text-xs">BEST</span>
-                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">v2.2.8</span>
+                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-mono text-gray-600">v2.3.0</span>
             </div>
 
             <p class="mt-2 text-[10px] text-gray-400">© {{ date('Y') }} BukitMega</p>

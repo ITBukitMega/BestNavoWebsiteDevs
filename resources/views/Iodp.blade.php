@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="{{ asset('bm-nobg.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ \App\Providers\AppServiceProvider::versionedAsset('bm-nobg.ico') }}">
     <title>IODP Reports | BM Logistics</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -160,6 +160,7 @@
         .report-table .col-ata { width: 100px; white-space: nowrap; }
         .report-table .col-atd { width: 100px; white-space: nowrap; }
         .report-table .col-depart-deportation { width: 180px; white-space: nowrap; }
+        .report-table .col-price { width: 130px; text-align: right; }
         
         /* Responsive table */
         @media (max-width: 1024px) {
@@ -371,6 +372,9 @@
                                     <th class="col-depart-deportation sticky-header">Depart Transhipment</th>
                                     <th class="col-ata sticky-header">ATA</th>
                                     <th class="col-note sticky-header">Note</th>
+                                    @if($canViewPrice)
+                                    <th class="col-price sticky-header">Price</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody>
@@ -394,10 +398,13 @@
                                     <td>{{ $shipment->depart_deportation_description ? date('d M Y', strtotime($shipment->depart_deportation_description)) : '-' }}</td>
                                     <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                                     <td>{{ $shipment->note ?? '-' }}</td>
+                                    @if($canViewPrice)
+                                    <td class="text-right">{{ $shipment->price !== null ? number_format((float) $shipment->price, 2, ',', '.') : '-' }}</td>
+                                    @endif
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="18" class="text-center py-10 px-4 border-b">
+                                    <td colspan="{{ $canViewPrice ? 19 : 18 }}" class="text-center py-10 px-4 border-b">
                                         <div class="flex flex-col items-center justify-center space-y-3">
                                             <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                                                 <svg class="h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -502,6 +509,12 @@
                                 <input type="checkbox" id="col-note" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
                                 <label for="col-note" class="ml-2 text-sm text-gray-700">Note</label>
                             </div>
+                            @if($canViewPrice)
+                            <div class="flex items-center">
+                                <input type="checkbox" id="col-price" class="column-toggle h-4 w-4 text-emerald-600 rounded border-gray-300" checked>
+                                <label for="col-price" class="ml-2 text-sm text-gray-700">Price</label>
+                            </div>
+                            @endif
                         </div>
                         <div class="flex justify-between">
                             <button 
@@ -557,6 +570,9 @@
                 <th>Depart Transhipment</th>
                 <th>ATA</th>
                 <th>Note</th>
+                @if($canViewPrice)
+                <th>Price</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -580,6 +596,9 @@
                 <td>{{ $shipment->depart_deportation_description ? date('d M Y', strtotime($shipment->depart_deportation_description)) : '-' }}</td>
                 <td>{{ $shipment->pod_date ? date('d M Y', strtotime($shipment->pod_date)) : '-' }}</td>
                 <td>{{ $shipment->note }}</td>
+                @if($canViewPrice)
+                <td>{{ $shipment->price ?? '' }}</td>
+                @endif
             </tr>
             @endforeach
         </tbody>
@@ -675,12 +694,14 @@ function exportToExcel() {
     
     setTimeout(() => {
         try {
+            const canViewPrice = @json($canViewPrice);
             const headers = [
                 'Booking Number', 'PO Date', 'PO Number', 'Supplier Name',
                 'Ocean Line', 'Lot Month', 'Lot Intake', 'Grade',
                 'Product Description', 'Product Quantity', 'Site',
                 'Promised ETD', 'Promised ETA', 'For', 'ATD', 'Depart Transhipment', 'ATA', 'Note'
             ];
+            if (canViewPrice) headers.push('Price');
             
             // Helper function to parse date from "28 Dec 2025" format to Excel date
             function parseDate(dateStr) {
@@ -721,6 +742,9 @@ function exportToExcel() {
                     }else if ( index == [9]) {
                             const qty = parseDecimal(text);
                             rowData.push( qty != null ? qty : text);
+                    } else if ([18].includes(index)) {
+                            const price = parseDecimal(text);
+                            rowData.push( price != null ? price : text);
                     } else {
                         rowData.push(text);
                     }
@@ -753,6 +777,7 @@ function exportToExcel() {
                 { wch: 12 },  // ATA
                 { wch: 30 },  // Note
             ];
+            if (canViewPrice) colWidths.push({ wch: 14 }); // Price
             ws['!cols'] = colWidths;
             
             // Style for header row
