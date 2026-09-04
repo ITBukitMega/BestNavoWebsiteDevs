@@ -115,8 +115,8 @@ class ReportsController extends Controller
         // Execute query with pagination
         $shipments = $query->paginate(50);
 
-        // Hanya user dengan Contributor = 1 yang boleh lihat kolom Price (termasuk di export excel)
-        $canViewPrice = (bool) session('is_contributor');
+        // Hanya user dengan Contributor = 1 ATAU Admin = 1 yang boleh lihat kolom Price (termasuk di export excel)
+        $canViewPrice = (bool) (session('is_contributor') || session('is_admin'));
 
         return view('Iodp', [
             'shipments' => $shipments,
