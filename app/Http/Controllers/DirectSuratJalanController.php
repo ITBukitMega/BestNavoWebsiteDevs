@@ -114,6 +114,7 @@ class DirectSuratJalanController extends Controller
 
             $qrUrl   = $sj ? str_replace('__ID__', $sj->id, $qrBaseUrl)   : null;
             $fotoUrl = $sj ? str_replace('__ID__', $sj->id, $fotoBaseUrl) : null;
+            $uploadUrl = $sj ? route('direct.token.form', $sj->token) : null;
 
             return [
                 'sj_id'       => $sj?->id,
@@ -127,6 +128,7 @@ class DirectSuratJalanController extends Controller
                 'latitude'    => $sj?->latitude,
                 'longitude'   => $sj?->longitude,
                 'qr_url'      => $qrUrl,
+                'upload_url'  => $uploadUrl,
                 'foto_url'    => ($sj?->is_used && $sj?->foto_path) ? $fotoUrl : null,
                 // DO fields
                 'LICENSE_PLATE'  => $do->LICENSE_PLATE  ?? null,

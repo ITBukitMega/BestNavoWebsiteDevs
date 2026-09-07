@@ -40,15 +40,15 @@ class RoadSuratJalanExport implements FromCollection, WithHeadings, WithMapping,
         return [
             'Delivery Date', 'PO/SO Number', 'Sales', 'Product', 'Qty (MT)', 'Customer',
             'Address', 'Sender', 'Site', 'Status', 'Location', 'Created Date',
-            'QR Code Link',
+            'Upload Link',
         ];
     }
 
     public function map($sj): array
     {
-        $qrUrl = route('road-shipments.surat-jalan.qr', $sj->id);
-
         if ($this->tab === 'completed') {
+            $qrUrl = route('road-shipments.surat-jalan.qr', $sj->id);
+
             return [
                 $sj->delivery_date ? Carbon::parse($sj->delivery_date)->format('d M Y') : '-',
                 $sj['po/so_number'],
@@ -66,6 +66,9 @@ class RoadSuratJalanExport implements FromCollection, WithHeadings, WithMapping,
             ];
         }
 
+        //tab pending/active tetap pakai link qr code asli, kalau sudah completed baru pakai yang dari admin
+        $uploadUrl = route('road.token.form', $sj->token);
+
         return [
             $sj->delivery_date ? Carbon::parse($sj->delivery_date)->format('d M Y') : '-',
             $sj['po/so_number'],
@@ -79,7 +82,7 @@ class RoadSuratJalanExport implements FromCollection, WithHeadings, WithMapping,
             'Pending',
             $sj->lokasi_nama ?: '-',
             $sj->created_at ? Carbon::parse($sj->created_at)->format('d M Y H:i') : '-',
-            $qrUrl,
+            $uploadUrl,
         ];
     }
 

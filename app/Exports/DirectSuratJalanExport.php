@@ -34,7 +34,7 @@ class DirectSuratJalanExport implements FromArray, WithHeadings, WithMapping, Sh
         return [
             'SJ Number', 'Delivery Date', 'Vehicle', 'SO Number', 'Customer', 'Sales',
             'Product', 'Qty', 'Shipsite', 'Carrier', 'Driver', 'Warehouse',
-            'Status', 'QR Code Link',
+            'Status', 'Upload Link',
         ];
     }
 
@@ -74,7 +74,7 @@ class DirectSuratJalanExport implements FromArray, WithHeadings, WithMapping, Sh
             $row['DRIVER'] ?: '-',
             $row['WAREHOUSE'] ?: '-',
             $row['is_used'] ? 'Completed' : 'Pending',
-            $row['qr_url'] ?: '-',
+            $row['upload_url'] ?: '-',
         ];
     }
 
