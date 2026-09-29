@@ -499,8 +499,8 @@
                         <div class="step-dot w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 transition-all duration-500">
                             <span class="step-number text-blue-600 text-xs font-bold">3</span>
                         </div>
-                        <span class="text-sm text-gray-700">Mengecek status tracking via API...</span>
-                        <span class="text-xs text-gray-400">(proses terlama)</span>
+                        <span class="text-sm text-gray-700">Mendaftarkan BL baru ke ShipsGo...</span>
+                        <span class="text-xs text-gray-400">(±1 detik per BL baru)</span>
                     </div>
 
                 </div>
@@ -686,7 +686,7 @@
                 if (secondsElapsed === 2)  activateStep(step1El);
                 // step 2 aktif di detik ke-8 (baca dan insert excel)
                 if (secondsElapsed === 8)  activateStep(step2El);
-                // step 3 aktif di detik ke-14 (mulai hit API, ini yang lama)
+                // step 3 aktif di detik ke-14 (daftar BL baru ke ShipsGo, jeda 1 detik per BL)
                 if (secondsElapsed === 14) activateStep(step3El);
             }, 1000);
         }

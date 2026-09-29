@@ -32,9 +32,6 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 // saat user memang harus ganti password default)
 Route::middleware([AuthenticateUser::class])->group(function () {
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
-    Route::post('/settings/update', [SettingsController::class, 'update'])->name('settings.update');
-    Route::post('/settings/manual-refresh', [SettingsController::class, 'manualRefresh'])->name('settings.manual-refresh');
-    Route::get('/settings/refresh-status', [SettingsController::class, 'getRefreshStatus'])->name('settings.refresh-status');
     Route::post('/settings/change-password', [SettingsController::class, 'changePassword'])->name('settings.change-password');
 });
  

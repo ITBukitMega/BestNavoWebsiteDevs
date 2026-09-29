@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Xls_OceanShipment;
 use App\Models\API_Container;
+use App\Models\API_Route;
 use App\Models\MstTracking;
 use App\Models\Xls_OceanShipmentFix;
 use Illuminate\Http\Request;
@@ -42,6 +43,7 @@ class OceanShipmentsController extends Controller
                     "{$tableName}.atd",
                     "{$tableName}.created_at",
                     'MstTracking.status as tracking_status',
+                    'MstTracking.shipsgo_id as shipsgo_id',
                     "{$tableName}.status_BM as status_bm",
                     "{$tableName}.note"
                 )
@@ -60,9 +62,7 @@ class OceanShipmentsController extends Controller
                 ->leftJoin('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber');
 
             // Apply status filter
-            if ($request->filled('status') && $request->status != 'ALL') {
-                $query->where('MstTracking.status', $request->status);
-            }
+            $this->applyStatusBucketFilter($query, $request->input('status'));
 
             // ============================================
             // GLOBAL SEARCH - Search across all columns
@@ -105,6 +105,7 @@ class OceanShipmentsController extends Controller
                 "{$tableName}.atd",
                 "{$tableName}.created_at",
                 'MstTracking.status',
+                'MstTracking.shipsgo_id',
                 "{$tableName}.status_BM",
                 "{$tableName}.note"
             );
@@ -115,10 +116,52 @@ class OceanShipmentsController extends Controller
             // Get status counts
             $statusCounts = $this->getStatusCounts();
 
-            return view('ocean-shipments', compact('oceanShipments', 'statusCounts'));
+            // [ShipsGo] Booking di halaman ini yang data rutenya sudah masuk (API_Route sudah
+            // ke-backfill) - dasar badge "Completed" di kolom Status. Dicek dari data rute,
+            // bukan dari status, karena status INPROGRESS/UNTRACKED bisa saja belum punya
+            // data sama sekali. Key di-uppercase karena isset() PHP case-sensitive.
+            $routeReadyBookings = API_Route::whereIn('blnumber', $oceanShipments->pluck('booking_number')->filter()->all())
+                ->distinct()
+                ->pluck('blnumber')
+                ->mapWithKeys(fn($b) => [strtoupper(trim($b)) => true])
+                ->all();
+
+            return view('ocean-shipments', compact('oceanShipments', 'statusCounts', 'routeReadyBookings'));
         } catch (\Exception $e) {
             LogFacade::error("Error fetching ocean shipments: " . $e->getMessage());
             return view('ocean-shipments')->with('error', 'Failed to load ocean shipments data.');
+        }
+    }
+
+    /**
+     * [ShipsGo] Terapkan filter status ke query, dibucket ke 3 kategori umum (bukan cocokkan
+     * literal string) - supaya klik "Completed" juga nangkep booking ShipsGo yang statusnya
+     * DISCHARGED, bukan cuma yang literal 'DELIVERED' dari SeaRates lama. Dipakai bareng di
+     * index() dan search() biar dua-duanya konsisten.
+     */
+    private function applyStatusBucketFilter($query, ?string $status): void
+    {
+        if (!$status || $status === 'ALL') {
+            return;
+        }
+
+        if ($status === 'DELIVERED') {
+            $query->whereIn('MstTracking.status', MstTracking::DELIVERED_STATUSES);
+        } elseif ($status === 'IN_TRANSIT') {
+            $query->whereIn('MstTracking.status', MstTracking::IN_TRANSIT_STATUSES);
+        } elseif ($status === 'PLANNED') {
+            // Bucket PLANNED = "bukan DELIVERED dan bukan IN_TRANSIT" (termasuk status asing
+            // yang belum dikenal seperti UNTRACKED, atau NULL) - mirror persis fallback logic
+            // di MstTracking::statusBucket().
+            $query->where(function ($q) {
+                $q->whereNotIn('MstTracking.status', array_merge(
+                    MstTracking::DELIVERED_STATUSES,
+                    MstTracking::IN_TRANSIT_STATUSES
+                ))->orWhereNull('MstTracking.status');
+            });
+        } else {
+            // Fallback: status lain yang belum dikenal, cocokkan literal apa adanya
+            $query->where('MstTracking.status', $status);
         }
     }
 
@@ -129,7 +172,7 @@ class OceanShipmentsController extends Controller
     {
         try {
             $tableName = (new Xls_OceanShipmentFix)->getTable();
-            
+
             $counts = Xls_OceanShipmentFix::leftJoin('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber')
                 ->select('MstTracking.status', DB::raw('count(*) as total'))
                 ->groupBy('MstTracking.status')
@@ -138,11 +181,18 @@ class OceanShipmentsController extends Controller
 
             $total = Xls_OceanShipmentFix::count();
 
+            // [ShipsGo] Bucket tiap raw status (SeaRates & ShipsGo vocab sekaligus) ke 3
+            // kategori umum, supaya badge filter ini akurat juga buat booking ShipsGo.
+            $buckets = ['IN_TRANSIT' => 0, 'DELIVERED' => 0, 'PLANNED' => 0];
+            foreach ($counts as $status => $count) {
+                $buckets[MstTracking::statusBucket($status)] += $count;
+            }
+
             return [
                 'ALL' => $total,
-                'IN_TRANSIT' => $counts['IN_TRANSIT'] ?? 0,
-                'DELIVERED' => $counts['DELIVERED'] ?? 0,
-                'PLANNED' => $counts['PLANNED'] ?? 0,
+                'IN_TRANSIT' => $buckets['IN_TRANSIT'],
+                'DELIVERED' => $buckets['DELIVERED'],
+                'PLANNED' => $buckets['PLANNED'],
             ];
         } catch (\Exception $e) {
             LogFacade::error("Error getting status counts: " . $e->getMessage());
@@ -183,9 +233,7 @@ class OceanShipmentsController extends Controller
                 ->leftJoin('MstTracking', "{$tableName}.booking_number", '=', 'MstTracking.blnumber');
 
             // Apply status filter
-            if ($request->filled('status') && $request->status != 'ALL') {
-                $query->where('MstTracking.status', $request->status);
-            }
+            $this->applyStatusBucketFilter($query, $request->input('status'));
 
             if ($request->filled('booking_number')) {
                 $query->where("{$tableName}.booking_number", 'like', '%' . $request->booking_number . '%');

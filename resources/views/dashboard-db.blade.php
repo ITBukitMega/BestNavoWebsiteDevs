@@ -384,16 +384,23 @@
             }
         }
 
-        // Get status color gradient based on shipment status (matching ocean-shipments)
+        // Get status color gradient based on shipment status
+        // (SeaRates: DELIVERED/IN_TRANSIT/PLANNED, ShipsGo: NEW/BOOKED/INPROGRESS/SAILING/DISCHARGED
+        //  - status masih raw/belum ditranslasi, jadi dua vocabulary ini sengaja ditangani sekaligus)
         function getStatusGradient(status) {
             switch(status) {
                 case 'DELIVERED':
-                    return 'from-green-600 to-green-500'; // Green for delivered
+                case 'DISCHARGED':
+                    return 'from-green-600 to-green-500'; // Green for delivered/discharged
                 case 'IN_TRANSIT':
+                case 'SAILING':
                     return 'from-blue-600 to-blue-500'; // Blue for in transit
                 case 'PLANNED':
                 case 'PENDING':
-                    return 'from-amber-600 to-amber-500'; // Amber/Orange for planned/pending
+                case 'BOOKED':
+                case 'NEW':
+                case 'INPROGRESS': // ShipsGo masih ngumpulin data (route/containers biasanya masih kosong), bukan lagi berlayar
+                    return 'from-amber-600 to-amber-500'; // Amber/Orange for planned/pending/new
                 case 'UNKNOWN':
                     return 'from-gray-600 to-gray-500'; // Gray for unknown
                 default:
@@ -401,43 +408,41 @@
             }
         }
 
-        // Enhanced renderRouteOverview function with proper performance calculation
+        // [ShipsGo] renderRouteOverview - pakai route.port_of_loading/port_of_discharge
+        // langsung (location & tanggal sudah inline di objeknya, tidak perlu lookup by id lagi)
         function renderRouteOverview() {
             const container = document.getElementById('routeOverview');
+            const route = trackingData?.route;
+            const pol = route?.port_of_loading;
+            const pod = route?.port_of_discharge;
 
-            if (trackingData?.route?.pol && trackingData?.route?.pod && trackingData?.locations?.length > 0) {
-                const polLocation = getLocationById(trackingData.route.pol.location);
-                const podLocation = getLocationById(trackingData.route.pod.location);
+            if (pol && pod) {
+                const polLocation = pol.location || {};
+                const podLocation = pod.location || {};
 
-                // Get shipment status
-                const shipmentStatus = trackingData?.metadata?.status || 'IN_TRANSIT';
+                const shipmentStatus = trackingData?.metadata?.status || 'UNKNOWN';
                 const statusGradient = getStatusGradient(shipmentStatus);
 
-                // Get actual dates (raw format for calculation)
-                const polDateRaw = trackingData.route.pol.date || null;
-                const podDateRaw = trackingData.route.pod.date || trackingData.route.pod.predictive_eta || null;
+                // Tanggal aktual (ShipsGo belum kasih flag "actual" eksplisit terpisah,
+                // date_of_loading/date_of_discharge sudah dianggap tanggal terbaru yg diketahui)
+                const polDateRaw = pol.date_of_loading || null;
+                const podDateRaw = pod.date_of_discharge || pod.date_of_discharge_predicted || null;
 
-                // Format for display
                 const polDate = polDateRaw ? formatDateShort(polDateRaw) : 'N/A';
-                let podDate = 'N/A';
-                let podLabel = 'ETA';
+                const polLabel = 'ATD/ETD';
 
-                // UPDATED: Use route_details from controller for accurate ATD/ETD and ATA/ETA
-                const polLabel = trackingData.route_details?.pol_type || 'ETD';
-                
-                if (trackingData.route.pod.date) {
-                    podDate = formatDateShort(trackingData.route.pod.date);
-                    podLabel = trackingData.route_details?.pod_type || 'ETA';
-                } else if (trackingData.route.pod.predictive_eta) {
-                    podDate = formatDateShort(trackingData.route.pod.predictive_eta);
+                let podDate = 'N/A';
+                let podLabel = 'ATA/ETA';
+                if (pod.date_of_discharge) {
+                    podDate = formatDateShort(pod.date_of_discharge);
+                } else if (pod.date_of_discharge_predicted) {
+                    podDate = formatDateShort(pod.date_of_discharge_predicted);
                     podLabel = 'ETA (Predictive)';
                 }
 
-                // Get promised dates
                 const promisedETD = trackingData.promised_dates?.promised_etd || null;
                 const promisedETA = trackingData.promised_dates?.promised_eta || null;
 
-                // Calculate performance
                 const etdPerformance = calculateDaysDifference(promisedETD, polDateRaw);
                 const etaPerformance = calculateDaysDifference(promisedETA, podDateRaw);
 
@@ -446,14 +451,14 @@
                 <!-- Main Route Line with Dynamic Color -->
                 <div class="relative">
                     <div class="absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r ${statusGradient} transform -translate-y-1/2 rounded-full"></div>
-                    
+
                     <!-- Origin and Destination -->
                     <div class="flex justify-between items-center relative z-10">
                         <!-- Origin -->
                         <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-lg max-w-xs">
                             <div class="flex items-center space-x-3 mb-3">
                                 <div class="w-4 h-4 bg-emerald-600 rounded-full"></div>
-                                <h3 class="font-bold text-gray-900">${polLocation.name}${polLocation.country_code ? ', ' + polLocation.country_code : ''}</h3>
+                                <h3 class="font-bold text-gray-900">${polLocation.name || 'Unknown'}${polLocation.country?.code ? ', ' + polLocation.country.code : ''}</h3>
                             </div>
                             <p class="text-sm text-gray-600 font-medium">${polLabel}</p>
                             <p class="text-emerald-600 font-bold">${polDate}</p>
@@ -465,12 +470,12 @@
                                 </div>
                             ` : ''}
                         </div>
-                        
+
                         <!-- Destination -->
                         <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-lg max-w-xs">
                             <div class="flex items-center space-x-3 mb-3">
                                 <div class="w-4 h-4 bg-emerald-600 rounded-full"></div>
-                                <h3 class="font-bold text-gray-900">${podLocation.name}${podLocation.country_code ? ', ' + podLocation.country_code : ''}</h3>
+                                <h3 class="font-bold text-gray-900">${podLocation.name || 'Unknown'}${podLocation.country?.code ? ', ' + podLocation.country.code : ''}</h3>
                             </div>
                             <p class="text-sm text-gray-600 font-medium">${podLabel}</p>
                             <p class="text-emerald-600 font-bold">${podDate}</p>
@@ -531,16 +536,25 @@
             }
         }
 
-        // Get location by ID
-        function getLocationById(id) {
-            if (!trackingData?.locations) return {
-                name: 'Unknown',
-                country_code: ''
-            };
-            return trackingData.locations.find(loc => loc.id === id) || {
-                name: 'Unknown',
-                country_code: ''
-            };
+        // [ShipsGo] Label event/movement code -> teks yang gampang dibaca
+        const SHIPSGO_EVENT_LABELS = {
+            EMSH: 'Empty to Shipper',
+            GTIN: 'Gate In',
+            LOAD: 'Loaded',
+            DEPA: 'Departed',
+            ARRV: 'Arrived',
+            DISC: 'Discharged',
+            GTOT: 'Gate Out',
+            EMRT: 'Empty Return',
+        };
+
+        function shipsgoEventLabel(code) {
+            return SHIPSGO_EVENT_LABELS[code] || code || 'Event';
+        }
+
+        function shipsgoLocationName(location) {
+            if (!location) return 'Unknown';
+            return `${location.name || 'Unknown'}${location.country?.code ? ', ' + location.country.code : ''}`;
         }
 
         // Show message
@@ -649,8 +663,12 @@
             }
         }
 
+        // [ShipsGo] renderRouteContent - pakai containers[0].movements (location & vessel
+        // sudah inline di tiap movement, tidak perlu lookup tabel locations/vessels lagi)
         function renderRouteContent(container) {
-            if (!trackingData?.containers?.[0]?.events?.length) {
+            const movements = trackingData?.containers?.[0]?.movements;
+
+            if (!movements?.length) {
                 container.innerHTML = `
                     <div class="text-center py-20">
                         <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -665,16 +683,15 @@
                 return;
             }
 
-            // Group events by location similar to searates.com
+            // Group movements by location
             const eventsByLocation = {};
-            trackingData.containers[0].events.forEach(event => {
-                const location = getLocationById(event.location);
-                const locationName = `${location.name}${location.country_code ? ', ' + location.country_code : ''}`;
+            movements.forEach(movement => {
+                const locationName = shipsgoLocationName(movement.location);
 
                 if (!eventsByLocation[locationName]) {
                     eventsByLocation[locationName] = [];
                 }
-                eventsByLocation[locationName].push(event);
+                eventsByLocation[locationName].push(movement);
             });
 
             let html = '<div class="space-y-6">';
@@ -697,14 +714,15 @@
                                 <div class="space-y-3">
                 `;
 
-                events.forEach((event, eventIndex) => {
+                events.forEach((event) => {
                     html += `
                         <div class="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
                             <div class="flex-1">
-                                <p class="font-semibold text-gray-900">${event.description || 'Event'}</p>
+                                <p class="font-semibold text-gray-900">${shipsgoEventLabel(event.event)}</p>
+                                ${event.vessel ? `<p class="text-xs text-gray-500">${event.vessel.name}${event.voyage ? ' - Voy. ' + event.voyage : ''}</p>` : ''}
                             </div>
                             <div class="text-right ml-4">
-                                <p class="font-bold text-gray-900">${formatDate(event.date)}</p>
+                                <p class="font-bold text-gray-900">${formatDate(event.timestamp)}</p>
                             </div>
                         </div>
                     `;
@@ -723,8 +741,13 @@
         }
 
         // Render Map Content
+        // [ShipsGo] Peta sekarang bisa jalan dari dua sumber: trackingData.geojson (ShipsGo,
+        // real lat/lng dari endpoint /geojson terpisah) atau trackingData.locations (SeaRates lama).
         function renderMapContent(container) {
-            if (!trackingData?.locations?.length) {
+            const hasGeoJSON = !!trackingData?.geojson?.features?.length;
+            const hasLegacyLocations = !!trackingData?.locations?.length;
+
+            if (!hasGeoJSON && !hasLegacyLocations) {
                 container.innerHTML = `
             <div class="text-center py-20">
                 <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -771,8 +794,146 @@
     `;
         }
 
+        // [ShipsGo] initializeMapFromGeoJSON - render peta pakai geojson asli dari endpoint
+        // /ocean/shipments/{id}/geojson ShipsGo (persis kayak peta "Live Position" di web
+        // ShipsGo sendiri). Pakai L.geoJSON() bawaan Leaflet supaya konversi koordinat
+        // [lng, lat] (urutan GeoJSON) -> [lat, lng] (urutan Leaflet) otomatis, tidak perlu
+        // ditukar manual seperti jalur SeaRates lama.
+        function initializeMapFromGeoJSON() {
+            const features = trackingData?.geojson?.features;
+            if (!features?.length) return;
+
+            if (map) {
+                map.remove();
+                map = null;
+            }
+            markers = [];
+
+            const mapContainer = document.getElementById('mapContainer');
+            if (!mapContainer) return;
+
+            map = L.map(mapContainer, { zoomControl: true, attributionControl: true });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 18,
+                attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            // Point pertama = origin, terakhir = destination, sisanya transit (transhipment port)
+            const pointFeatures = features.filter(f => f.geometry?.type === 'Point');
+
+            function pointRole(feature) {
+                const index = pointFeatures.indexOf(feature);
+                if (index === 0) return { color: '#10b981', title: 'Origin', badge: 'bg-green-500' };
+                if (index === pointFeatures.length - 1) return { color: '#ef4444', title: 'Destination', badge: 'bg-red-500' };
+                return { color: '#3b82f6', title: 'Transit', badge: 'bg-emerald-500' };
+            }
+
+            const geoLayer = L.geoJSON(trackingData.geojson, {
+                // Warna leg pelayaran berdasarkan status dari ShipsGo sendiri: PAST = sudah
+                // dilewati (hijau solid), CURRENT = leg yang sedang dijalani kapal (biru solid
+                // tebal), FUTURE = belum dijalani (abu-abu putus-putus)
+                style: feature => {
+                    const status = feature.properties?.status;
+                    if (status === 'PAST') return { color: '#059669', weight: 3, opacity: 0.85 };
+                    if (status === 'CURRENT') return { color: '#2563eb', weight: 4, opacity: 0.95 };
+                    return { color: '#9ca3af', weight: 3, opacity: 0.7, dashArray: '10, 5' };
+                },
+                pointToLayer: (feature, latlng) => {
+                    const role = pointRole(feature);
+                    const locName = feature.properties?.location?.name || 'Unknown';
+                    const icon = L.divIcon({
+                        className: 'custom-location-marker',
+                        html: `
+                            <div class="flex flex-col items-center">
+                                <div class="mb-1 px-3 py-1 ${role.badge} text-white text-xs font-semibold rounded-full whitespace-nowrap shadow-lg">
+                                    ${locName}
+                                </div>
+                                <div style="width: 20px; height: 20px; background-color: ${role.color}; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>
+                                <div style="width: 1px; height: 8px; background-color: ${role.color}; margin-top: -2px;"></div>
+                            </div>
+                        `,
+                        iconSize: [150, 40],
+                        iconAnchor: [75, 40]
+                    });
+                    const marker = L.marker(latlng, { icon });
+                    markers.push(marker);
+                    return marker;
+                },
+                onEachFeature: (feature, layer) => {
+                    const props = feature.properties || {};
+                    if (feature.geometry?.type === 'Point') {
+                        const loc = props.location || {};
+                        const role = pointRole(feature);
+                        layer.bindPopup(`
+                            <div class="text-center">
+                                <div class="font-bold text-gray-900 text-lg">${loc.name || 'Unknown'}</div>
+                                <div class="text-sm text-gray-600">${loc.country?.name || ''}${loc.country?.code ? ' (' + loc.country.code + ')' : ''}</div>
+                                ${loc.code ? `<div class="text-xs text-emerald-600 mt-1">LOCODE: ${loc.code}</div>` : ''}
+                                <div class="inline-block px-2 py-1 ${role.badge} text-white text-xs font-semibold rounded-full mt-2">${role.title}</div>
+                            </div>
+                        `, { closeButton: false, className: 'custom-popup' });
+                    } else if (feature.geometry?.type === 'LineString' && props.vessel) {
+                        const dep = props.events?.DEPA;
+                        const arr = props.events?.ARRV;
+                        layer.bindPopup(`
+                            <div class="text-center">
+                                <div class="font-bold text-gray-900">${props.vessel.name || 'Unknown Vessel'}</div>
+                                <div class="text-xs text-gray-600">Voyage ${props.voyage || '-'}</div>
+                                ${dep ? `<div class="text-xs text-gray-600 mt-1">Depart: ${shipsgoLocationName(dep.location)} — ${formatDate(dep.timestamp)}</div>` : ''}
+                                ${arr ? `<div class="text-xs text-gray-600">Arrive: ${shipsgoLocationName(arr.location)} — ${formatDate(arr.timestamp)}</div>` : ''}
+                            </div>
+                        `, { closeButton: false, className: 'custom-popup' });
+                    }
+                }
+            }).addTo(map);
+
+            // Live position marker - persis "Live Position" di web ShipsGo: titik posisi kapal
+            // saat ini di tengah leg yang statusnya CURRENT (kalau ada)
+            features.forEach(feature => {
+                const current = feature.properties?.current;
+                if (feature.geometry?.type === 'LineString' && current?.coordinates) {
+                    const [lng, lat] = current.coordinates;
+                    L.marker([lat, lng], {
+                        icon: L.divIcon({
+                            className: 'custom-location-marker',
+                            html: `<div style="width: 16px; height: 16px; background: #2563eb; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 0 4px rgba(37,99,235,0.3);"></div>`,
+                            iconSize: [16, 16],
+                            iconAnchor: [8, 8]
+                        })
+                    }).bindPopup('📍 Live Position', { closeButton: false, className: 'custom-popup' }).addTo(map);
+                }
+            });
+
+            const bounds = geoLayer.getBounds();
+            if (bounds.isValid()) {
+                map.fitBounds(bounds, { padding: [20, 20] });
+            } else {
+                map.setView([0, 0], 2);
+            }
+
+            // Route summary pakai fungsi yang sama dengan jalur SeaRates, tinggal normalisasi
+            // bentuk location dari geojson (properties.location) ke bentuk yang diharapkan
+            const summaryLocations = pointFeatures.map(f => {
+                const loc = f.properties?.location || {};
+                return {
+                    name: loc.name || 'Unknown',
+                    country: loc.country?.name || '',
+                    country_code: loc.country?.code || '',
+                    locode: loc.code || '',
+                };
+            });
+            updateRouteSummary(summaryLocations);
+        }
+
         // Initialize Map
+        // [ShipsGo] Prioritaskan geojson kalau ada (real koordinat dari ShipsGo), baru fallback
+        // ke jalur lama SeaRates (locations[] + lat/lng manual) kalau tidak ada.
         function initializeMap() {
+            if (trackingData?.geojson?.features?.length) {
+                initializeMapFromGeoJSON();
+                return;
+            }
+
             if (!trackingData?.locations?.length) return;
 
             // Destroy existing map if it exists
@@ -1064,10 +1225,14 @@
             summaryContainer.innerHTML = summaryHtml;
         }
 
-        //Simple Logic Vessel, cuma core logic (theme nya biru!!!!!)
-        //Simple Logic Vessel dengan promised dates comparison
+        // [ShipsGo] renderVesselContent - vessel tidak ada daftar terpisah di ShipsGo,
+        // jadi diambil dari movement yang punya field vessel terisi (biasanya LOAD/DEPA/ARRV/DISC),
+        // dikelompokkan per kombinasi nama vessel + voyage.
         function renderVesselContent(container) {
-            if (!trackingData?.vessels?.length) {
+            const movements = trackingData?.containers?.[0]?.movements || [];
+            const vesselMovements = movements.filter(m => m.vessel && m.vessel.name);
+
+            if (!vesselMovements.length) {
                 container.innerHTML = `
             <div class="text-center py-20">
                 <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -1082,88 +1247,32 @@
                 return;
             }
 
+            // Kelompokkan movement per vessel+voyage
+            const vesselGroups = {};
+            vesselMovements.forEach(m => {
+                const key = `${m.vessel.name}|${m.voyage || ''}`;
+                if (!vesselGroups[key]) {
+                    vesselGroups[key] = { name: m.vessel.name, imo: m.vessel.imo, voyage: m.voyage, movements: [] };
+                }
+                vesselGroups[key].movements.push(m);
+            });
+
+            const promisedETD = trackingData.promised_dates?.promised_etd || null;
+            const promisedETA = trackingData.promised_dates?.promised_eta || null;
+
+            const groups = Object.values(vesselGroups);
             let html = '<div class="space-y-8">';
 
-            // Get vessel info from events - STRICT vessel-event mapping
-            const vesselEvents = {};
-            if (trackingData.containers?.[0]?.events) {
-                trackingData.containers[0].events.forEach(event => {
-                    if (event.vessel && event.voyage) {
-                        if (!vesselEvents[event.vessel]) {
-                            vesselEvents[event.vessel] = {
-                                voyages: new Set(),
-                                events: []
-                            };
-                        }
-                        vesselEvents[event.vessel].voyages.add(event.voyage);
-                        vesselEvents[event.vessel].events.push(event);
-                    }
-                });
-            }
+            groups.forEach((vessel, index) => {
+                const sorted = [...vessel.movements].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                const loadEvent = sorted.find(e => ['LOAD', 'DEPA'].includes(e.event));
+                const dischargeEvent = [...sorted].reverse().find(e => ['DISC', 'ARRV'].includes(e.event));
 
-            trackingData.vessels.forEach((vessel, index) => {
-                const vesselEventData = vesselEvents[vessel.id] || {
-                    voyages: new Set(),
-                    events: []
-                };
-                const voyages = Array.from(vesselEventData.voyages);
-                const events = vesselEventData.events;
+                const loadingPort = loadEvent ? shipsgoLocationName(loadEvent.location) : 'N/A';
+                const dischargePort = dischargeEvent ? shipsgoLocationName(dischargeEvent.location) : 'N/A';
+                const atdRaw = loadEvent?.timestamp || null;
+                const ataRaw = dischargeEvent?.timestamp || null;
 
-                // Simple vessel logic - NO FALLBACK TO ROUTE DATA
-                let loadingPort = 'N/A';
-                let dischargePort = 'N/A';
-                let atd = 'N/A';
-                let ata = 'N/A';
-                let atdRaw = null; // Raw date for calculation
-                let ataRaw = null; // Raw date for calculation
-
-                // STRICT: Only use events that specifically belong to this vessel
-                if (events.length > 0) {
-                    // Sort events by order_id to get chronological order
-                    const sortedEvents = events.sort((a, b) => a.order_id - b.order_id);
-
-                    // Get unique locations in order of occurrence for THIS SPECIFIC VESSEL
-                    const vesselLocations = [];
-                    sortedEvents.forEach(event => {
-                        if (!vesselLocations.includes(event.location)) {
-                            vesselLocations.push(event.location);
-                        }
-                    });
-
-                    // ATD: Find departure event at first location for this vessel
-                    if (vesselLocations.length > 0) {
-                        const firstLocation = vesselLocations[0];
-                        const eventsAtFirstLocation = sortedEvents.filter(e => e.location === firstLocation);
-                        const departureEvent = eventsAtFirstLocation.reverse().find(e => ['LOAD', 'VDL', 'DEPA'].includes(e.event_code) || e.type === 'sea');
-
-                        if (departureEvent) {
-                            atd = formatDateShort(departureEvent.date);
-                            atdRaw = departureEvent.date;
-                            const loadLocation = getLocationById(firstLocation);
-                            loadingPort = `${loadLocation.name}${loadLocation.country_code ? ', ' + loadLocation.country_code : ''}`;
-                        }
-                    }
-
-                    // ATA: Find arrival event at next location for this vessel
-                    if (vesselLocations.length > 1) {
-                        const nextLocation = vesselLocations[1];
-                        const eventsAtNextLocation = sortedEvents.filter(e => e.location === nextLocation);
-                        const arrivalEvent = eventsAtNextLocation.find(e => ['DISC', 'VAD', 'VAT', 'ARRI'].includes(e.event_code) || e.type === 'sea');
-
-                        if (arrivalEvent) {
-                            ata = formatDateShort(arrivalEvent.date);
-                            ataRaw = arrivalEvent.date;
-                            const discLocation = getLocationById(nextLocation);
-                            dischargePort = `${discLocation.name}${discLocation.country_code ? ', ' + discLocation.country_code : ''}`;
-                        }
-                    }
-                }   
-
-                // Get promised dates
-                const promisedETD = trackingData.promised_dates?.promised_etd || null;
-                const promisedETA = trackingData.promised_dates?.promised_eta || null;
-
-                // Calculate performance
                 const etdPerformance = calculateDaysDifference(promisedETD, atdRaw);
                 const etaPerformance = calculateDaysDifference(promisedETA, ataRaw);
 
@@ -1178,17 +1287,17 @@
                     </div>
                     <div>
                         <p class="text-2xl font-bold text-emerald-600">${vessel.name || 'Unknown'}</p>
+                        ${vessel.imo ? `<p class="text-xs text-gray-500">IMO ${vessel.imo}</p>` : ''}
                     </div>
                 </div>
-                
+
                 <!-- Vessel Details Grid with Performance -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <!-- Left Column: Basic Info -->
                     <div class="space-y-6">
                         <div class="grid grid-cols-2 gap-6">
                             <div class="space-y-2">
                                 <p class="text-sm font-medium text-gray-600">Voyage</p>
-                                <p class="text-2xl font-bold text-gray-900">${voyages.length > 0 ? voyages[0] : 'N/A'}</p>
+                                <p class="text-2xl font-bold text-gray-900">${vessel.voyage || 'N/A'}</p>
                             </div>
                             <div class="space-y-2">
                                 <p class="text-sm font-medium text-gray-600">Loading Port</p>
@@ -1200,18 +1309,27 @@
                             </div>
                         </div>
                     </div>
-                    
-                    
                 </div>
             </div>
-            
-            ${index < trackingData.vessels.length - 1 ? '<hr class="border-gray-200 my-8">' : ''}
+
+            ${index < groups.length - 1 ? '<hr class="border-gray-200 my-8">' : ''}
         `;
             });
 
             html += '</div>';
             container.innerHTML = html;
         }
+
+        // [ShipsGo] renderContainerContent - ditampilkan sebagai tabel per container dgn
+        // kolom milestone (Empty to Shipper/Gate In/Gate Out/Empty Return), mengikuti tampilan
+        // native tab "CONTAINERS" ShipsGo sendiri, karena struktur movements-nya sudah beda
+        // total dari events SeaRates (tidak lagi 1 timeline umum, tapi per-container milestone).
+        const SHIPSGO_MILESTONE_COLUMNS = [
+            { code: 'EMSH', label: 'Empty to Shipper' },
+            { code: 'GTIN', label: 'Gate In' },
+            { code: 'GTOT', label: 'Gate Out' },
+            { code: 'EMRT', label: 'Empty Return' },
+        ];
 
         function renderContainerContent(container) {
             if (!trackingData?.containers?.length) {
@@ -1229,112 +1347,43 @@
                 return;
             }
 
-            let html = '<div class="space-y-12">';
+            const rows = trackingData.containers.map(c => {
+                const movementByCode = {};
+                (c.movements || []).forEach(m => { movementByCode[m.event] = m; });
 
-            trackingData.containers.forEach((containerData, containerIndex) => {
-                html += `
-                    <div class="space-y-8">
-                        <!-- Container Header -->
-                        <div class="flex items-center space-x-4 p-6 bg-gray-50 rounded-2xl">
-                            <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center">
-                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-medium text-gray-700">Container</h3>
-                                <p class="text-2xl font-bold text-emerald-600">${containerData.number || 'Unknown'}</p>
-                            </div>
-                        </div>
+                const sizeType = (c.size || c.type) ? `${c.size ?? ''} ${c.type ?? ''}`.trim() : '-';
+
+                const milestoneCells = SHIPSGO_MILESTONE_COLUMNS.map(col => {
+                    const m = movementByCode[col.code];
+                    return `<td class="px-4 py-3 text-gray-700 whitespace-nowrap">${m ? formatDateShort(m.timestamp) : '-'}</td>`;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="font-semibold text-gray-900">${c.number || 'Unknown'}</span>
+                            <span class="ml-2 inline-block px-2 py-0.5 bg-gray-800 text-white text-xs font-bold rounded">${sizeType}</span>
+                        </td>
+                        ${milestoneCells}
+                    </tr>
                 `;
+            }).join('');
 
-                // Add container events timeline if available
-                if (containerData.events && containerData.events.length > 0) {
-                    // Group events by location
-                    const eventsByLocation = {};
-                    containerData.events.forEach(event => {
-                        const location = getLocationById(event.location);
-                        const locationName = `${location.name}${location.country_code ? ', ' + location.country_code : ''}`;
-
-                        if (!eventsByLocation[locationName]) {
-                            eventsByLocation[locationName] = [];
-                        }
-                        eventsByLocation[locationName].push(event);
-                    });
-
-                    html += `
-                        <!-- Container Events Timeline -->
-                        <div class="border-t border-gray-200 pt-8">
-                            <h4 class="text-xl font-bold text-gray-900 mb-6">Container Events Timeline</h4>
-                            <div class="space-y-6">
-                    `;
-
-                    Object.entries(eventsByLocation).forEach(([locationName, events], index) => {
-                        const isLast = index === Object.entries(eventsByLocation).length - 1;
-
-                        html += `
-                            <div class="relative">
-                                ${!isLast ? '<div class="absolute left-6 top-16 bottom-0 w-0.5 bg-gray-300"></div>' : ''}
-                                <div class="flex items-start space-x-6">
-                                    <div class="flex-shrink-0 w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center shadow-lg z-10 relative">
-                                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        </svg>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <h3 class="text-xl font-bold text-gray-900 mb-4">${locationName}</h3>
-                                        <div class="space-y-3">
-                        `;
-
-                        events.forEach((event, eventIndex) => {
-                            html += `
-                                <div class="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
-                                    <div class="flex-1">
-                                        <p class="font-semibold text-gray-900">${event.description || 'Event'}</p>
-                                    </div>
-                                    <div class="text-right ml-4">
-                                        <p class="font-bold text-gray-900">${formatDate(event.date)}</p>
-                                    </div>
-                                </div>
-                            `;
-                        });
-
-                        html += `
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
-
-                    html += `
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    html += `
-                        <div class="border-t border-gray-200 pt-8">
-                            <div class="text-center py-12">
-                                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                                    </svg>
-                                </div>
-                                <p class="text-gray-500">No events available for this container</p>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                html += `
-                    </div>
-                    ${containerIndex < trackingData.containers.length - 1 ? '<hr class="border-gray-200 my-12">' : ''}
-                `;
-            });
-
-            html += '</div>';
-            container.innerHTML = html;
+            container.innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Container</th>
+                                ${SHIPSGO_MILESTONE_COLUMNS.map(col => `<th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">${col.label}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            ${rows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
         }
 
         function renderExceptionsContent(container) {
@@ -1362,7 +1411,11 @@
             const dataSourceBadge = document.getElementById('dataSourceBadge');
             const apiWarningMessage = document.getElementById('apiWarningMessage');
             
-            if (window.trackingDataSource === 'api') {
+            // [ShipsGo] searchFromAPI() balikin data_source 'shipsgo' (dulu 'api' pas masih
+            // SeaRates) - cek "bukan database" biar badge/warning "Live from API" ini tetap
+            // muncul buat data yang barusan di-fetch live, bukan cuma dicek '=== api' doang
+            // yang sekarang tidak akan pernah cocok lagi.
+            if (window.trackingDataSource && window.trackingDataSource !== 'database') {
                 dataSourceBadge.innerHTML = `
                     <span class="bg-yellow-500 text-white text-xs font-bold px-3 py-1 rounded-full inline-flex items-center">
                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -1378,11 +1431,12 @@
                 apiWarningMessage.classList.add('hidden'); // Hide warning
             }
 
-            // Count containers by size_type
+            // [ShipsGo] Count containers by size+type (dulu size_type satu field, sekarang
+            // ShipsGo pisah jadi size (angka) + type (string, mis. "DC"))
             let containerCounts = {};
             if (data.containers && data.containers.length > 0) {
                 data.containers.forEach(container => {
-                    const sizeType = container.size_type || 'Unknown';
+                    const sizeType = (container.size || container.type) ? `${container.size ?? ''} ${container.type ?? ''}`.trim() : 'Unknown';
                     if (!containerCounts[sizeType]) {
                         containerCounts[sizeType] = 1;
                     } else {
@@ -1394,12 +1448,10 @@
             // Format teks info container
             const containerInfo = data.containers?.length > 0 ?
                 (() => {
-                    // Ambil size_type dari container pertama
-                    const firstSizeType = data.containers[0].size_type || 'Container';
-                    // Hitung jumlah container dengan tipe yang sama
+                    const c0 = data.containers[0];
+                    const firstSizeType = (c0.size || c0.type) ? `${c0.size ?? ''} ${c0.type ?? ''}`.trim() : 'Container';
                     const count = containerCounts[firstSizeType] || 1;
 
-                    // Tampilin format "jumlah x tipe" untuk semua container
                     return `${count} x ${firstSizeType}`;
                 })() :
                 ''; // String kosong jika tidak ada container
@@ -1456,9 +1508,15 @@
                     window.trackingDataSource = result.data_source || 'database';
                     
                     displayTrackingData(result.data);
-                    
-                    // Show appropriate message based on data source
-                    if (result.data_source === 'api') {
+
+                    // [ShipsGo] Status yang artinya data belum/tidak ada - kasih pesan jelas,
+                    // jangan "loaded successfully" padahal semua tab kosong
+                    const shipsgoStatus = result.data?.metadata?.status;
+                    if (shipsgoStatus === 'NEW' || shipsgoStatus === 'INPROGRESS') {
+                        showMessage('info', `BL ${blNumber} sudah terdaftar di ShipsGo, tapi datanya masih dikumpulkan. Coba cari lagi beberapa menit lagi — data juga akan terisi otomatis lewat auto refresh (tiap 30 menit).`);
+                    } else if (shipsgoStatus === 'UNTRACKED') {
+                        showMessage('error', `ShipsGo tidak dapat melacak BL ${blNumber} (UNTRACKED). Periksa kembali nomor BL / booking-nya.`);
+                    } else if (result.data_source && result.data_source !== 'database') {
                         showMessage('success', `⚡ Tracking data loaded successfully from LIVE API for BL ${blNumber}!`);
                     } else {
                         showMessage('success', `📦 Tracking data loaded successfully from database for BL ${blNumber}!`);

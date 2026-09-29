@@ -58,7 +58,14 @@ class RefreshShipments extends Command
         $this->info("Start time: " . $startTime->format('Y-m-d H:i:s'));
 
         // Get all BL numbers that need refresh (FIXED query)
+        // [ShipsGo] whereNull('shipsgo_id') WAJIB ADA - booking yang sudah ber-shipsgo_id
+        // ditangani cron shipsgo:refresh (RefreshShipsgoShipments), BUKAN command ini lagi.
+        // updateTrackingData() di bawah delete()+create() ulang row MstTracking tanpa
+        // shipsgo_id, jadi kalau tidak di-exclude di sini, booking ShipsGo yang statusnya
+        // masih SeaRates-incompatible (bukan literal "DELIVERED") bakal ke-unlink diam-diam
+        // dari ShipsGo tiap command ini jalan.
         $blNumbers = MstTracking::select('blnumber')
+            ->whereNull('shipsgo_id')
             ->where(function($query) {
                 $query->where('status', '!=', 'DELIVERED')
                       ->orWhereNull('status');
@@ -250,6 +257,14 @@ class RefreshShipments extends Command
             if (!$data || !isset($data['metadata'])) {
                 Log::warning("Invalid API response structure for BL: {$blNumber}");
                 return false;
+            }
+
+            // [ShipsGo] Cek ulang tepat sebelum delete+create - list BL di atas diambil di awal,
+            // dan selama command ini jalan (lama, ada sleep rate limit) BL-nya bisa keburu dapat
+            // shipsgo_id dari import Excel / Dashboard DB. Kalau lanjut, shipsgo_id-nya kehapus.
+            if (MstTracking::where('blnumber', $blNumber)->whereNotNull('shipsgo_id')->exists()) {
+                Log::info("BL {$blNumber} sudah terhubung ke ShipsGo, dilewati (tidak ditimpa data SeaRates)");
+                return true;
             }
 
             DB::transaction(function () use ($data, $blNumber) {

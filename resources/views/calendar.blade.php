@@ -1343,12 +1343,12 @@
                     <div class="flex items-center gap-3 flex-wrap">
                         <p class="text-sm font-bold text-gray-900 font-mono">${container.container_number}</p>
                         ${container.size_type ? `
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-200 text-gray-800">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getSizeTypeColor(container.size_type)}">
                                 ${container.size_type}
                             </span>
                         ` : ''}
                         ${container.status ? `
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getStatusColor(container.status)}">
                                 ${container.status}
                             </span>
                         ` : ''}
@@ -1463,7 +1463,7 @@
         function getSizeTypeColor(sizeType) {
             if (!sizeType) return 'bg-gray-100 text-gray-800';
 
-            const type = sizeType.toLowerCase();
+            const type = String(sizeType).toLowerCase();
             if (type.includes('20')) return 'bg-blue-100 text-blue-800';
             if (type.includes('40')) return 'bg-green-100 text-green-800';
             if (type.includes('45')) return 'bg-purple-100 text-purple-800';
@@ -1474,7 +1474,7 @@
         function getStatusColor(status) {
             if (!status) return 'bg-gray-100 text-gray-800';
 
-            const statusLower = status.toLowerCase();
+            const statusLower = String(status).toLowerCase();
             if (statusLower.includes('empty')) return 'bg-yellow-100 text-yellow-800';
             if (statusLower.includes('full') || statusLower.includes('loaded')) return 'bg-green-100 text-green-800';
             if (statusLower.includes('discharged')) return 'bg-blue-100 text-blue-800';

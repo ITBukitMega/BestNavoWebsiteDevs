@@ -4,34 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Imports\Xls_OceanImport;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Models\API_Container;
-use App\Models\API_Events;
-use App\Models\API_Locations;
-use App\Models\API_Route;
-use App\Models\API_Vessel;
 use App\Models\MstTracking;
 use App\Models\Xls_OceanShipmentFix;
+use App\Services\ShipsgoTrackingService;
 use Illuminate\Http\Request as HttpRequest;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use Carbon\Carbon;
 
 class ExcelImportController extends Controller
 {
-    // SeaRates API credentials
-    private string $apiKey  = 'K-829DE0E6-4A19-4555-B774-7E88FCA5C640';
-    private string $baseUrl = 'https://tracking.searates.com/tracking';
-
-    // rate limit Searates : 100 req per 20 detik
-    // pakai 1 req per detik (no limit docs)
-    // tunggu 65 detik kalau ratelimit - coba lagi no skip
-    private int $requestDelaySec   = 1;   // jeda antar request (detik)
-    private int $rateLimitDelaySec = 65;  // tunggu kalau kena rate limit
-    private int $maxRetries        = 3;   // maksimal retry per booking
-
-
     public function index()
     {
         $isViewer = session('is_viewer') && !session('is_admin') && !session('is_contributor');
@@ -153,9 +134,13 @@ class ExcelImportController extends Controller
                 ->values()
                 ->toArray();
 
+            // [ShipsGo] whereIn ke DELIVERED_STATUSES (bukan literal 'DELIVERED' doang) - biar
+            // booking ShipsGo yang sudah DISCHARGED juga ke-skip, bukan cuma yang literal
+            // 'DELIVERED' dari SeaRates lama.
             $deliveredBookings = MstTracking::whereIn('blnumber', $allBookingNumbers)
-                ->where('status', 'DELIVERED')
+                ->whereIn('status', MstTracking::DELIVERED_STATUSES)
                 ->pluck('blnumber')
+                ->map(fn($b) => strtoupper(trim((string) $b)))
                 ->toArray();
 
             $bookingsToProcess = array_values(array_diff($allBookingNumbers, $deliveredBookings));
@@ -168,8 +153,11 @@ class ExcelImportController extends Controller
                 Log::info('  Daftar skip: ' . implode(', ', $deliveredBookings));
             }
 
-            // step 4 : hit api satu2 , 1 detik delay per req
-            // semua ke proses , gada ketinggalan lagi
+            // step 4 : [ShipsGo] daftarkan (POST) tiap booking baru ke ShipsGo - TIDAK ambil
+            // detail (GET) di sini. Data rute/container/vessel sengaja ditunda sampai booking
+            // pertama kali dibuka di Dashboard DB, atau lewat refresh berkala (menyusul).
+            // Ini bikin proses import jauh lebih cepat - tidak perlu tunggu ShipsGo selesai
+            // menarik data lengkap tiap booking satu-satu kayak alur SeaRates yang lama.
             $successMessage  = "Import berhasil!<br>";
             $successMessage .= "{$totalInserted} dari {$totalRows} baris masuk ke database.<br>";
 
@@ -181,30 +169,38 @@ class ExcelImportController extends Controller
             }
 
             if (!empty($bookingsToProcess)) {
-                Log::info('STEP 4 - Mulai hit API untuk ' . count($bookingsToProcess) . ' booking...');
-                $apiResults = $this->processApiDataForAllBookings($bookingsToProcess);
+                Log::info('STEP 4 - Mulai daftarkan ' . count($bookingsToProcess) . ' booking ke ShipsGo...');
+                $shipsgoResults = $this->registerBookingsToShipsGo($bookingsToProcess);
 
-                $processed = count($apiResults['processed']);
-                $notFound  = count($apiResults['not_found']);
-                $failed    = count($apiResults['failed']);
+                $registered = count($shipsgoResults['registered']);
+                $alreadyIn  = count($shipsgoResults['already_registered']);
+                $failed     = count($shipsgoResults['failed']);
 
-                $successMessage .= "<br>Hasil tracking API:<br>";
-                $successMessage .= "✅ {$processed} booking berhasil dapat data tracking.<br>";
+                $successMessage .= "<br>Hasil pendaftaran ke ShipsGo:<br>";
+                $successMessage .= "✅ {$registered} booking baru berhasil didaftarkan.<br>";
 
-                if ($notFound > 0) {
-                    $successMessage .= "🔎 {$notFound} booking tidak ditemukan di SeaRates (belum terdaftar atau nomor salah):<br>";
-                    foreach ($apiResults['not_found'] as $notFoundBooking) {
-                        $successMessage .= "&nbsp;&nbsp;• {$notFoundBooking}<br>";
-                    }
+                if ($alreadyIn > 0) {
+                    $successMessage .= "↩️ {$alreadyIn} booking sudah pernah terdaftar sebelumnya (tidak makan credit).<br>";
                 }
                 if ($failed > 0) {
-                    $successMessage .= "⚠️ {$failed} booking gagal setelah 3x retry. Coba lagi via menu Update Tracking.<br>";
-                    Log::error('Booking gagal total: ' . implode(', ', $apiResults['failed']));
+                    $successMessage .= "⚠️ {$failed} booking gagal didaftarkan:<br>";
+                    foreach ($shipsgoResults['failed'] as $f) {
+                        // booking_number berasal dari Excel yang di-upload user - wajib di-escape
+                        // karena pesan ini dirender sebagai HTML mentah (lihat html: @json(...) di
+                        // ocean-shipments-combined.blade.php, @json cuma escape JS bukan HTML)
+                        $successMessage .= "&nbsp;&nbsp;• " . e($f['booking']) . " — " . e($f['reason']) . "<br>";
+                    }
+                    Log::error('Booking gagal register ke ShipsGo: ' . implode(', ', array_column($shipsgoResults['failed'], 'booking')));
+                }
+                if ($shipsgoResults['stopped_out_of_credits']) {
+                    $successMessage .= "🛑 Proses dihentikan di tengah jalan karena credit ShipsGo habis. Sisa booking belum sempat dicoba sama sekali — silakan import ulang file yang sama setelah top-up (booking yang sudah terdaftar otomatis dilewati).<br>";
                 }
 
-                Log::info('STEP 4 selesai — Berhasil: ' . $processed . ', Tidak ditemukan: ' . $notFound . ', Gagal: ' . $failed);
+                $successMessage .= "<br>Data rute, container, dan kapal akan terisi otomatis lewat auto refresh (tiap 30 menit), atau langsung saat booking dibuka di Dashboard DB.";
+
+                Log::info("STEP 4 selesai — Terdaftar baru: {$registered}, Sudah ada: {$alreadyIn}, Gagal: {$failed}");
             } else {
-                $successMessage .= "<br>Semua booking sudah DELIVERED, tidak perlu hit API.";
+                $successMessage .= "<br>Semua booking sudah DELIVERED, tidak perlu didaftarkan ke ShipsGo.";
                 Log::info('STEP 4 - Dilewati, semua sudah DELIVERED');
             }
 
@@ -228,263 +224,110 @@ class ExcelImportController extends Controller
         }
     }
 
-    // hit api semua booking 1 req/sec
-    // no chunks lagi
-    // kena rate limit , wait dulu no skip
-    private function processApiDataForAllBookings(array $bookingNumbers): array
+    /**
+     * [ShipsGo] Daftarkan (POST) tiap booking baru ke ShipsGo - satu-satu, synchronous, sesuai
+     * anjuran ShipsGo sendiri untuk bulk-create ("send requests synchronously" karena mereka
+     * proses create satu-satu per company juga di sisi server). TIDAK ada GET di sini - detail
+     * rute/container/vessel sengaja ditunda ke Dashboard DB (on-demand) atau refresh berkala
+     * (menyusul), supaya import Excel selesai cepat walau isinya 100-200 booking sekaligus.
+     *
+     * Booking yang sudah punya shipsgo_id (dari upload lain / test Dashboard DB sebelumnya)
+     * di-skip total, tidak ada call API sama sekali - hemat credit.
+     *
+     * Kalau kena 402 (credit habis), langsung stop total sisanya (tidak dicoba sama sekali,
+     * bukan "gagal") - percuma dilanjut kalau sudah pasti gagal semua.
+     */
+    private function registerBookingsToShipsGo(array $bookingNumbers): array
     {
         $results = [
-            'processed' => [],
-            'not_found' => [],
-            'failed'    => [],
+            'registered'             => [],
+            'already_registered'     => [],
+            'failed'                 => [],
+            'stopped_out_of_credits' => false,
         ];
 
-        $total   = count($bookingNumbers);
-        $current = 0;
+        // POST-nya lewat ShipsgoTrackingService::createShipment() - logic yang sama persis
+        // dipakai Dashboard DB (retry 429, handling 200/409/402), biar tidak duplikat & drift
+        // background: true - kalau kena 429, nunggu sampai jendela rate limit reset (maks 60
+        // detik) biar booking sisanya tidak ikut gagal. Import sudah set_time_limit(0).
+        $service = new ShipsgoTrackingService(background: true);
 
-        foreach ($bookingNumbers as $bookingNumber) {
-            $current++;
-            Log::info("API [{$current}/{$total}] → {$bookingNumber}");
-
-            $this->processSingleBooking($bookingNumber, $results);
-
-            // Delay 1 detik sebelum request berikutnya (skip kalau terakhir)
-            if ($current < $total) {
-                sleep($this->requestDelaySec);
+        if (!$service->hasToken()) {
+            Log::error('SHIPSGO_API_TOKEN belum diisi di .env — semua booking gagal didaftarkan.');
+            foreach ($bookingNumbers as $bookingNumber) {
+                $results['failed'][] = ['booking' => $bookingNumber, 'reason' => 'Token ShipsGo belum dikonfigurasi'];
             }
+            return $results;
         }
 
-        Log::info("API selesai — Berhasil: " . count($results['processed']) .
-                  ", Tidak ditemukan: "       . count($results['not_found']) .
-                  ", Gagal: "                 . count($results['failed']));
+        // Pengaman terakhir: 1 booking number = 1 POST, walau di Excel muncul berkali-kali
+        // dengan PO/data berbeda - tiap POST ke ShipsGo makan credit
+        $bookingNumbers = array_values(array_unique(array_filter(array_map(
+            fn($b) => strtoupper(trim((string) $b)),
+            $bookingNumbers
+        ))));
+
+        // Booking yang sudah punya shipsgo_id - skip, nol call API. Hasil pluck di-uppercase
+        // juga, karena SQL Server whereIn-nya case-insensitive tapi array_diff PHP tidak -
+        // row lama "abc123" di MstTracking harus tetap dianggap sama dengan "ABC123".
+        $existingShipsgoIds = MstTracking::whereIn('blnumber', $bookingNumbers)
+            ->whereNotNull('shipsgo_id')
+            ->pluck('blnumber')
+            ->map(fn($b) => strtoupper(trim((string) $b)))
+            ->unique()
+            ->values()
+            ->toArray();
+
+        $results['already_registered'] = $existingShipsgoIds;
+        $toRegister = array_values(array_diff($bookingNumbers, $existingShipsgoIds));
+
+        $total   = count($toRegister);
+        $current = 0;
+
+        foreach ($toRegister as $bookingNumber) {
+            $current++;
+            Log::info("[ShipsGo] Register [{$current}/{$total}] → {$bookingNumber}");
+
+            // Jeda 1 detik antar POST (maks ~60 req/menit) - rate limit ShipsGo 100 req/menit
+            // dipakai bareng cron & Dashboard DB, jadi jangan dihabisin sendiri sama import
+            if ($current > 1) {
+                sleep(1);
+            }
+
+            try {
+                $create = $service->createShipment($bookingNumber);
+            } catch (\Exception $e) {
+                Log::error("[ShipsGo] Exception register {$bookingNumber}: " . $e->getMessage());
+                $results['failed'][] = ['booking' => $bookingNumber, 'reason' => $e->getMessage()];
+                continue;
+            }
+
+            if ($create['ok']) {
+                // 409 = shipment-nya ternyata sudah ada di ShipsGo (cuma shipsgo_id lokalnya
+                // yang belum tersimpan) - gratis, jadi dihitung "sudah terdaftar", bukan "baru"
+                if ($create['http_status'] === 409) {
+                    $results['already_registered'][] = $bookingNumber;
+                } else {
+                    $results['registered'][] = $bookingNumber;
+                }
+                continue;
+            }
+
+            if ($create['http_status'] === 402) {
+                Log::error("[ShipsGo] Credit habis - stop total. Booking terakhir dicoba: {$bookingNumber}");
+                $results['stopped_out_of_credits'] = true;
+                return $results;
+            }
+
+            $results['failed'][] = ['booking' => $bookingNumber, 'reason' => $create['error'] ?? 'Gagal'];
+        }
+
+        Log::info('[ShipsGo] Registrasi selesai — Baru: ' . count($results['registered']) .
+                  ', Sudah ada: ' . count($results['already_registered']) .
+                  ', Gagal: ' . count($results['failed']));
 
         return $results;
     }
-
-    // hit api 1 booking - with retry , kalau rate limit wait 65 detik ulang
-    // error lain - retry sampe maxRetries baru gagal
-    private function processSingleBooking(string $bookingNumber, array &$results): void
-    {
-        $attempt = 0;
-
-        while ($attempt < $this->maxRetries) {
-            $attempt++;
-
-            try {
-                $response = Http::timeout(60)->get($this->baseUrl, [
-                    'api_key' => $this->apiKey,
-                    'number'  => $bookingNumber,
-                ]);
-
-                // Kena rate limit — tunggu lalu ulangi request ini
-                if ($response->status() === 429 || str_contains($response->body(), 'API_KEY_RATE_LIMIT')) {
-                    Log::warning("Rate limit untuk [{$bookingNumber}] percobaan ke-{$attempt}. Tunggu {$this->rateLimitDelaySec}s...");
-                    sleep($this->rateLimitDelaySec);
-                    continue;
-                }
-
-                // Error dari server (5xx dll) — retry kalau masih ada kesempatan
-                if (!$response->successful()) {
-                    Log::warning("HTTP {$response->status()} untuk [{$bookingNumber}] percobaan ke-{$attempt}");
-                    if ($attempt < $this->maxRetries) {
-                        sleep(2);
-                        continue;
-                    }
-                    Log::error("Gagal setelah {$this->maxRetries}x: {$bookingNumber} (HTTP {$response->status()})");
-                    $results['failed'][] = $bookingNumber;
-                    return;
-                }
-
-                // Response OK — cek apakah booking ditemukan di SeaRates
-                $data     = $response->json();
-                $metadata = $data['data']['metadata'] ?? null;
-
-                if (!$metadata) {
-                    Log::info("Tidak ditemukan di SeaRates: {$bookingNumber}");
-                    $results['not_found'][] = $bookingNumber;
-                    return;
-                }
-
-                // Data ditemukan — simpan ke semua tabel API
-                if ($this->upsertApiData($bookingNumber, $data['data'])) {
-                    Log::info("OK: {$bookingNumber} (status: " . ($metadata['status'] ?? '-') . ")");
-                    $results['processed'][] = $bookingNumber;
-                } else {
-                    Log::error("Gagal simpan ke DB: {$bookingNumber}");
-                    $results['failed'][] = $bookingNumber;
-                }
-
-                return;
-
-            } catch (\Exception $e) {
-                Log::error("Exception percobaan ke-{$attempt} [{$bookingNumber}]: " . $e->getMessage());
-                if ($attempt < $this->maxRetries) {
-                    sleep(2);
-                    continue;
-                }
-                Log::error("Menyerah setelah {$this->maxRetries}x: {$bookingNumber}");
-                $results['failed'][] = $bookingNumber;
-                return;
-            }
-        }
-    }
-
-
-    // update data ke api database
-    private function upsertApiData(string $blNumber, array $data): bool
-    {
-        try {
-            DB::transaction(function () use ($blNumber, $data) {
-
-                // delte all data
-                $this->deleteExistingApiData($blNumber);
-
-                // MstTracking
-                MstTracking::create([
-                    'blnumber'     => $blNumber,
-                    'type'         => $data['metadata']['type']         ?? null,
-                    'sealine'      => $data['metadata']['sealine']      ?? null,
-                    'sealine_name' => $data['metadata']['sealine_name'] ?? null,
-                    'status'       => $data['metadata']['status']       ?? null,
-                    'syncTime'     => Carbon::now('Asia/Jakarta'),
-                ]);
-
-                // Location
-                foreach ($data['locations'] ?? [] as $location) {
-                    API_Locations::create([
-                        'api_id'       => $location['id'],
-                        'blnumber'     => $blNumber,
-                        'locode'       => $location['locode']       ?? null,
-                        'name'         => $location['name']         ?? null,
-                        'state'        => $location['state']        ?? null,
-                        'country'      => $location['country']      ?? null,
-                        'country_code' => $location['country_code'] ?? null,
-                        'lat'          => $location['lat']          ?? null,
-                        'lng'          => $location['lng']          ?? null,
-                        'timezone'     => $location['timezone']     ?? null,
-                        'syncTime'     => Carbon::now('Asia/Jakarta'),
-                    ]);
-                }
-
-                // VEssel
-                foreach ($data['vessels'] ?? [] as $vessel) {
-                    API_Vessel::create([
-                        'blnumber'  => $blNumber,
-                        'api_id'    => $vessel['id']        ?? null,
-                        'name'      => $vessel['name']      ?? null,
-                        'imo'       => $vessel['imo']       ?? null,
-                        'call_sign' => $vessel['call_sign'] ?? null,
-                        'mmsi'      => $vessel['mmsi']      ?? null,
-                        'flag'      => $vessel['flag']      ?? null,
-                        'syncTime'  => Carbon::now('Asia/Jakarta'),
-                    ]);
-                }
-
-                // Container dan seluruh history event-nya
-                foreach ($data['containers'] ?? [] as $container) {
-                    API_Container::create([
-                        'blnumber'  => $blNumber,
-                        'number'    => $container['number'],
-                        'iso_code'  => $container['iso_code'],
-                        'size_type' => $container['size_type'],
-                        'status'    => $container['status'],
-                        'syncTime'  => Carbon::now('Asia/Jakarta'),
-                    ]);
-
-                    foreach ($container['events'] ?? [] as $event) {
-                        API_Events::create([
-                            'blnumber'             => $blNumber,
-                            'no_container'         => $container['number'],
-                            'order_id'             => $event['order_id'],
-                            'location'             => $event['location'],
-                            'facility'             => $event['facility'],
-                            'description'          => $event['description'],
-                            'event_type'           => $event['event_type'],
-                            'event_code'           => $event['event_code'],
-                            'status'               => $event['status'],
-                            'date'                 => $event['date'],
-                            'actual'               => $event['actual']               ? '1' : '0',
-                            'is_date_from_sealine' => $event['is_date_from_sealine'] ? '1' : '0',
-                            'is_additional_event'  => $event['is_additional_event']  ? '1' : '0',
-                            'type'                 => $event['type'],
-                            'transport_type'       => $event['transport_type'],
-                            'vessel'               => $event['vessel'],
-                            'voyage'               => $event['voyage'],
-                        ]);
-                    }
-                }
-
-                // Route: prepol - pol - pod - postpod
-                foreach (['prepol', 'pol', 'pod', 'postpod'] as $type) {
-                    if (isset($data['route'][$type])) {
-                        API_Route::create([
-                            'blnumber'       => $blNumber,
-                            'route_type'     => $type,
-                            'location'       => $data['route'][$type]['location'],
-                            'date'           => $data['route'][$type]['date'],
-                            'actual'         => $data['route'][$type]['actual']         ? '1' : '0',
-                            'predictive_eta' => $data['route'][$type]['predictive_eta'] ?? null,
-                        ]);
-                    }
-                }
-            });
-
-            return true;
-
-        } catch (\Exception $e) {
-            Log::error("Gagal simpan data API ke DB [{$blNumber}]: " . $e->getMessage());
-            Log::error($e->getTraceAsString());
-            return false;
-        }
-    }
-
-    // hapus data lama semua table API,  dipanggil biar ga duplikat
-    private function deleteExistingApiData(string $blNumber): void
-    {
-        MstTracking::where('blnumber', $blNumber)->delete();
-        API_Locations::where('blnumber', $blNumber)->delete();
-        API_Vessel::where('blnumber', $blNumber)->delete();
-        API_Container::where('blnumber', $blNumber)->delete();
-        API_Events::where('blnumber', $blNumber)->delete();
-        API_Route::where('blnumber', $blNumber)->delete();
-
-        Log::info("Data lama dihapus: {$blNumber}");
-    }
-
-    // dipanggil dari Settings / cron job, skip DELIVERED , refresh sisanya
-    public function updateTrackingData($bookingNumbers = null)
-    {
-        if ($bookingNumbers === null) {
-            $bookingNumbers = MstTracking::where('status', '!=', 'DELIVERED')
-                ->pluck('blnumber')
-                ->toArray();
-        }
-
-        if (!is_array($bookingNumbers)) {
-            $bookingNumbers = [$bookingNumbers];
-        }
-
-        $toProcess     = MstTracking::whereIn('blnumber', $bookingNumbers)
-            ->where('status', '!=', 'DELIVERED')
-            ->pluck('blnumber')
-            ->toArray();
-        $existingBl    = MstTracking::whereIn('blnumber', $bookingNumbers)->pluck('blnumber')->toArray();
-        $notInTracking = array_diff($bookingNumbers, $existingBl);
-        $toProcess     = array_unique(array_merge($toProcess, $notInTracking));
-
-        Log::info('Update Tracking dimulai untuk ' . count($toProcess) . ' booking');
-        $results = $this->processApiDataForAllBookings(array_values($toProcess));
-
-        return response()->json([
-            'success'         => true,
-            'message'         => 'Proses selesai',
-            'processed'       => $results['processed'],
-            'not_found'       => $results['not_found'],
-            'failed'          => $results['failed'],
-            'total_processed' => count($toProcess),
-        ]);
-    }
-
 
     // Download Template Excel
     public function downloadTemplate()

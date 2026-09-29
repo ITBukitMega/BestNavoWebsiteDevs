@@ -54,8 +54,11 @@ class FirstSheetImport implements ToCollection, WithHeadingRow
 
         foreach ($rows as $index => $row) {
             try {
-                $bookingNumber = $row['mbl_number_or_booking_number'] ?? null;
-                
+                // Normalisasi booking number (trim + uppercase) - biar "abc123 " dan "ABC123"
+                // dianggap booking yang sama, satu group, dan cuma di-POST sekali ke ShipsGo.
+                // Samain juga dengan Dashboard DB yang search-nya selalu strtoupper(trim()).
+                $bookingNumber = strtoupper(trim((string) ($row['mbl_number_or_booking_number'] ?? '')));
+
                 // Skip jika booking number kosong
                 if (empty($bookingNumber)) {
                     Log::warning("Row " . ($index + 2) . " skipped: Empty booking number");

@@ -462,6 +462,9 @@ class CalendarController extends Controller
                         $matchedLocation = $blLocations->firstWhere('api_id', $location);
                         
                         if ($matchedLocation) {
+                            // [ShipsGo] state selalu NULL untuk lokasi dari ShipsGo (mereka
+                            // tidak punya level provinsi/state) - filter dulu biar full_address
+                            // tidak jadi "Nama, , Negara" dengan koma kosong menggantung.
                             $portDetail = [
                                 'name' => $matchedLocation->name,
                                 'city' => $matchedLocation->name,
@@ -469,7 +472,11 @@ class CalendarController extends Controller
                                 'country' => $matchedLocation->country,
                                 'country_code' => $matchedLocation->country_code,
                                 'locode' => $matchedLocation->locode,
-                                'full_address' => trim($matchedLocation->name . ', ' . ($matchedLocation->state ?? '') . ', ' . $matchedLocation->country)
+                                'full_address' => implode(', ', array_filter([
+                                    $matchedLocation->name,
+                                    $matchedLocation->state,
+                                    $matchedLocation->country,
+                                ]))
                             ];
                         }
                     }

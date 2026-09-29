@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'shipsgo' => [
+        'token' => env('SHIPSGO_API_TOKEN'),
+        'base_url' => env('SHIPSGO_BASE_URL', 'https://api.shipsgo.com/v2'),
+    ],
+
 ];

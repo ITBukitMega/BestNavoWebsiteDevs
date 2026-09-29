@@ -109,6 +109,7 @@
         .compact-table tbody tr:hover { background-color: rgba(16, 185, 129, 0.03); }
         .compact-table .col-checkbox { width: 40px; padding-right: 0; }
         .compact-table .col-booking { min-width: 130px; }
+        .compact-table .col-tracking-status { min-width: 100px; }
         .compact-table .col-date { min-width: 85px; }
         .compact-table .col-number { min-width: 80px; }
         .compact-table .col-supplier { min-width: 130px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
@@ -283,6 +284,7 @@
                                     </th>
                                     @endif
                                     <th class="col-booking">Booking Number</th>
+                                    <th class="col-tracking-status">Status</th>
                                     <th class="col-date">PO Date</th>
                                     <th class="col-number">PO Number</th>
                                     <th class="col-supplier">Supplier Name</th>
@@ -340,6 +342,33 @@
                                                 </div>
                                             </div>
                                         </td>
+                                        <td class="col-tracking-status">
+                                            @php
+                                                // [ShipsGo] "Completed" di sini = data tracking sudah lengkap: data rute ada di
+                                                // API_Route (lihat $routeReadyBookings di controller) DAN rute itu bisa
+                                                // dipercaya - hasil backfill ShipsGo (status-nya status ShipsGo yang sudah
+                                                // punya rute, bukan NEW/INPROGRESS/UNTRACKED atau vocab SeaRates yang berarti
+                                                // baris API_Route-nya masih sisa SeaRates), atau booking SeaRates lama yang
+                                                // sudah DELIVERED/DISCHARGED (final). Beda dari badge "Completed" biru-nya
+                                                // status_bm di kolom Booking Number (ditandai selesai secara bisnis oleh admin).
+                                                $hasRouteData = isset(($routeReadyBookings ?? [])[strtoupper(trim((string) $shipment->booking_number))]);
+                                                $isTrackingReady = $hasRouteData && (
+                                                    ($shipment->shipsgo_id && \App\Models\MstTracking::hasShipsgoRouteData($shipment->tracking_status))
+                                                    || in_array($shipment->tracking_status, \App\Models\MstTracking::DELIVERED_STATUSES, true)
+                                                );
+                                            @endphp
+                                            @if($isTrackingReady)
+                                                <span class="inline-flex items-center gap-1 px-2 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-semibold rounded-full whitespace-nowrap">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                                    Completed
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1 px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-semibold rounded-full whitespace-nowrap">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                    In Progress
+                                                </span>
+                                            @endif
+                                        </td>
                                         <td class="col-date">{{ $shipment->po_date ? \Carbon\Carbon::parse($shipment->po_date)->format('d M Y') : '-' }}</td>
                                         <td class="col-number">{{ $shipment->po_number ?? '-' }}</td>
                                         <td class="col-supplier" title="{{ $shipment->supplier_name ?? '-' }}">{{ $shipment->supplier_name ?? '-' }}</td>
@@ -387,7 +416,7 @@
                                         </td>
                                     </tr>
                                     <tr id="container-section-{{ $shipment->booking_number }}" class="container-section hidden">
-                                        <td colspan="19" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
+                                        <td colspan="20" class="px-0 py-0 bg-gradient-to-r from-emerald-50 to-green-50">
                                             <div class="px-4 py-3">
                                                 <div class="flex items-center space-x-2 mb-2">
                                                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -399,7 +428,7 @@
                                     </tr>
                                     @endforeach
                                 @else
-                                    <tr><td colspan="19" class="px-6 py-10 text-center">
+                                    <tr><td colspan="20" class="px-6 py-10 text-center">
                                         <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
                                         @if(request('search'))
                                         <h3 class="text-lg font-semibold text-gray-900 mb-1">No Results Found</h3>

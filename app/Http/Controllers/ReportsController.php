@@ -67,8 +67,12 @@ class ReportsController extends Controller
             // PRIORITY 3: MR_Date must be NULL
             ->whereNull("{$tableName}.MR_Date")
             // PRIORITY 4: MstTracking status check
+            // [ShipsGo] whereNotIn ke DELIVERED_STATUSES (bukan literal '!= DELIVERED' doang) -
+            // biar booking ShipsGo yang sudah DISCHARGED juga keluar dari daftar pending IODP,
+            // bukan nyangkut selamanya karena status-nya gak pernah persis sama dengan literal
+            // 'DELIVERED' dari SeaRates lama.
             ->where(function($q) {
-                $q->where('MstTracking.status', '!=', 'DELIVERED')
+                $q->whereNotIn('MstTracking.status', MstTracking::DELIVERED_STATUSES)
                   ->orWhereNull('MstTracking.status');
             })
             ->groupBy(

@@ -39,8 +39,12 @@ class DashboardDbController extends Controller
             // Cari data di MstTracking
             $masterTracking = MstTracking::where('blnumber', $blNumber)->first();
 
-            if (!$masterTracking) {
-                // Jika tidak ada di database, coba hit API Searates
+            // [TESTING ShipsGo] Kalau row ini berasal dari testing ShipsGo (ada shipsgo_id),
+            // JANGAN pakai jalur tabel lokal (API_Container/API_Events/dst) - tabel itu
+            // sengaja belum diisi di testing ini, jadi akan selalu tampak kosong. Selalu
+            // GET ulang ke ShipsGo pakai shipsgo_id yang sudah tersimpan (bukan create ulang)
+            // supaya search berulang = polling manual utk lihat data sudah lengkap atau belum.
+            if (!$masterTracking || $masterTracking->shipsgo_id) {
                 Log::info("BL Number '{$blNumber}' not found in database, trying API...");
                 return $this->searchFromAPI($blNumber);
             }
@@ -231,88 +235,130 @@ class DashboardDbController extends Controller
     }
 
     /**
-     * Search tracking data from Searates API (fallback method)
+     * [TESTING ShipsGo] Search tracking data dari ShipsGo API (fallback method).
+     * Pengganti sementara searchFromAPI() yang tadinya hit SeaRates - discoped
+     * cuma buat halaman ini dulu (Excel import/scheduler/Settings masih SeaRates).
+     * Belum nulis ke API_Route/API_Container/dll, cuma buat bandingin data mentah.
      */
     private function searchFromAPI($blNumber)
     {
         try {
-            // API key - format query parameter
-            $apiKey = 'K-829DE0E6-4A19-4555-B774-7E88FCA5C640';
+            $token = config('services.shipsgo.token');
+            $baseUrl = rtrim(config('services.shipsgo.base_url'), '/');
 
-            Log::info("Attempting to fetch BL {$blNumber} from Searates API...");
-
-            // Hit Searates API dengan query parameters
-            $response = Http::timeout(30)
-                ->get('https://tracking.searates.com/tracking', [
-                    'api_key' => $apiKey,
-                    'number' => $blNumber
-                ]);
-
-            Log::info("API Response Status: " . $response->status());
-
-            if (!$response->successful()) {
-                Log::error("Searates API failed for BL {$blNumber}: HTTP " . $response->status());
+            if (empty($token)) {
+                Log::error('SHIPSGO_API_TOKEN belum diisi di .env');
                 return response()->json([
                     'status' => 'error',
-                    'error' => "BL Number '{$blNumber}' not found in database and API."
-                ], 404);
+                    'error' => 'ShipsGo API token belum dikonfigurasi (SHIPSGO_API_TOKEN kosong di .env).'
+                ], 500);
             }
 
-            $apiData = $response->json();
+            $shipsgoId = MstTracking::where('blnumber', $blNumber)->value('shipsgo_id');
 
-            // Cek error dari API
-            if (isset($apiData['status']) && $apiData['status'] === 'error') {
-                Log::error("API returned error for BL {$blNumber}");
+            // STEP 1: belum ada shipsgo_id tersimpan -> create shipment dulu (POST)
+            if (!$shipsgoId) {
+                Log::info("[ShipsGo] Belum ada shipsgo_id untuk BL {$blNumber}, create shipment dulu...");
+
+                $createResponse = Http::withHeaders(['X-Shipsgo-User-Token' => $token])
+                    ->timeout(30)
+                    ->post("{$baseUrl}/ocean/shipments", [
+                        'reference' => $blNumber,   
+                        'booking_number' => $blNumber,
+                    ]);
+
+                $createStatus = $createResponse->status();
+                $createBody = $createResponse->json();
+
+                // 200 SUCCESS maupun 409 ALREADY_EXISTS dua-duanya punya shipment.id
+                if (in_array($createStatus, [200, 409]) && isset($createBody['shipment']['id'])) {
+                    $shipsgoId = $createBody['shipment']['id'];
+                    Log::info("[ShipsGo] Shipment id didapat untuk BL {$blNumber}: {$shipsgoId} (HTTP {$createStatus})");
+
+                    MstTracking::updateOrCreate(
+                        ['blnumber' => $blNumber],
+                        ['shipsgo_id' => $shipsgoId]
+                    );
+                } elseif ($createStatus === 402) {
+                    Log::error("[ShipsGo] Kredit habis saat create shipment untuk BL {$blNumber}");
+                    return response()->json([
+                        'status' => 'error',
+                        'error' => 'Kredit ShipsGo habis, tidak bisa membuat shipment baru.'
+                    ], 402);
+                } else {
+                    Log::error("[ShipsGo] Gagal create shipment untuk BL {$blNumber}: HTTP {$createStatus} - " . $createResponse->body());
+                    return response()->json([
+                        'status' => 'error',
+                        'error' => "BL Number '{$blNumber}' tidak ditemukan / gagal dibuat di ShipsGo."
+                    ], 404);
+                }
+            }
+
+            // STEP 2: sudah punya shipsgo_id (baru dibuat atau sudah ada) -> GET detail
+            $detailResponse = Http::withHeaders(['X-Shipsgo-User-Token' => $token])
+                ->timeout(30)
+                ->get("{$baseUrl}/ocean/shipments/{$shipsgoId}");
+
+            if (!$detailResponse->successful()) {
+                Log::error("[ShipsGo] Gagal ambil detail shipment {$shipsgoId} (BL {$blNumber}): HTTP " . $detailResponse->status());
                 return response()->json([
                     'status' => 'error',
-                    'error' => "BL Number '{$blNumber}' not found."
-                ], 404);
+                    'error' => "Gagal mengambil detail tracking untuk '{$blNumber}' dari ShipsGo."
+                ], 500);
             }
 
-            // Cek data valid
-            if (!isset($apiData['data'])) {
-                Log::error("Invalid API response for BL {$blNumber}");
-                return response()->json([
-                    'status' => 'error',
-                    'error' => "BL Number '{$blNumber}' not found."
-                ], 404);
-            }
+            $shipment = $detailResponse->json('shipment') ?? [];
 
-            // Tambahkan flag data_source
-            $apiData['data_source'] = 'api';
-            
-            // Coba ambil promised dates
+            // Simpan status mentah dulu (belum ditranslasi ke vocabulary PLANNED/IN_TRANSIT/DELIVERED)
+            MstTracking::updateOrCreate(
+                ['blnumber' => $blNumber],
+                [
+                    'shipsgo_id' => $shipsgoId,
+                    'status' => $shipment['status'] ?? null,
+                    'sealine' => $shipment['carrier']['scac'] ?? null,
+                    'sealine_name' => $shipment['carrier']['name'] ?? null,
+                    'syncTime' => now(),
+                ]
+            );
+
+            // Envelope ShipsGo-native - langsung pass-through struktur asli ShipsGo
+            // (route.port_of_loading/port_of_discharge dgn location inline, containers[].movements
+            // dgn location/vessel inline juga) alih-alih dipaksakan ke bentuk lama SeaRates
+            // (numeric location id + top-level locations[]/vessels[]) yang sudah tidak relevan lagi.
+            $data = [
+                'metadata' => [
+                    'number' => $blNumber,
+                    'sealine' => $shipment['carrier']['scac'] ?? null,
+                    'sealine_name' => $shipment['carrier']['name'] ?? null,
+                    'status' => $shipment['status'] ?? null,
+                ],
+                'route' => $shipment['route'] ?? null,
+                'containers' => $shipment['containers'] ?? [],
+                'raw_shipsgo' => $shipment,
+            ];
+
+            // Promised dates (logic sama seperti sebelumnya, tidak berubah)
             try {
                 $oceanShipment = Xls_OceanShipmentFix::where('booking_number', $blNumber)->first();
-                
-                if ($oceanShipment) {
-                    $apiData['data']['promised_dates'] = [
-                        'promised_etd' => $oceanShipment->promised_etd,
-                        'promised_eta' => $oceanShipment->promised_eta
-                    ];
-                } else {
-                    $apiData['data']['promised_dates'] = null;
-                }
+                $data['promised_dates'] = $oceanShipment ? [
+                    'promised_etd' => $oceanShipment->promised_etd,
+                    'promised_eta' => $oceanShipment->promised_eta,
+                ] : null;
             } catch (\Exception $e) {
-                $apiData['data']['promised_dates'] = null;
+                $data['promised_dates'] = null;
             }
 
-            // Tambahkan route_details untuk ATD/ETD dan ATA/ETA
-            if (isset($apiData['data']['route'])) {
-                $route = $apiData['data']['route'];
-                $apiData['data']['route_details'] = [
-                    'pol_date' => isset($route['pol']) ? $route['pol']['date'] : null,
-                    'pol_type' => isset($route['pol']) ? ($route['pol']['actual'] ? 'ATD' : 'ETD') : null,
-                    'pod_date' => isset($route['pod']) ? $route['pod']['date'] : null,
-                    'pod_type' => isset($route['pod']) ? ($route['pod']['actual'] ? 'ATA' : 'ETA') : null,
-                ];
-            }
+            Log::info("[ShipsGo] Tracking search sukses untuk BL: {$blNumber} (shipsgo_id={$shipsgoId})");
 
-            Log::info("API tracking search successful for BL: {$blNumber}");
-            return response()->json($apiData);
+            return response()->json([
+                'status' => 'success',
+                'message' => 'OK',
+                'data_source' => 'shipsgo',
+                'data' => $data,
+            ]);
 
         } catch (\Exception $e) {
-            Log::error("API error for BL {$blNumber}: " . $e->getMessage());
+            Log::error("[ShipsGo] Error untuk BL {$blNumber}: " . $e->getMessage());
             return response()->json([
                 'status' => 'error',
                 'error' => "Failed to retrieve tracking data for '{$blNumber}'."
