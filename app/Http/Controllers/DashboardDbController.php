@@ -35,6 +35,14 @@ class DashboardDbController extends Controller
 
         $blNumber = strtoupper(trim($request->input('bl_number')));
 
+        // [ShipsGo] "TBA" = booking belum jadi, jangan sampai ke-register ke ShipsGo lewat search
+        if (MstTracking::isPlaceholderBooking($blNumber)) {
+            return response()->json([
+                'status' => 'error',
+                'error' => "Booking number '{$blNumber}' masih placeholder (booking belum jadi), belum bisa dilacak."
+            ], 422);
+        }
+
         try {
             // Cari data di MstTracking
             $masterTracking = MstTracking::where('blnumber', $blNumber)->first();

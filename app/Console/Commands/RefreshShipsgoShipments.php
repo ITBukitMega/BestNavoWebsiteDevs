@@ -62,7 +62,9 @@ class RefreshShipsgoShipments extends Command
         // Target: booking yang sudah terdaftar ke ShipsGo (shipsgo_id ada) tapi status-nya
         // belum final (bukan DISCHARGED/UNTRACKED). status NULL termasuk (booking baru habis
         // di-POST, belum pernah di-GET sama sekali - status kolom masih kosong).
+        // Placeholder "TBA" di-exclude juga, jaga-jaga kalau dulu sempat ke-register waktu testing.
         $targets = MstTracking::whereNotNull('shipsgo_id')
+            ->whereNotIn('blnumber', MstTracking::PLACEHOLDER_BOOKING_NUMBERS)
             ->where(function ($q) {
                 $q->whereNull('status')->orWhereNotIn('status', MstTracking::SHIPSGO_FINAL_STATUSES);
             })

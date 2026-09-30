@@ -143,11 +143,22 @@ class ExcelImportController extends Controller
                 ->map(fn($b) => strtoupper(trim((string) $b)))
                 ->toArray();
 
-            $bookingsToProcess = array_values(array_diff($allBookingNumbers, $deliveredBookings));
+            // [ShipsGo] Booking placeholder ("TBA" = booking belum jadi dari user) tetap masuk DB
+            // di STEP 2, tapi tidak dikirim ke ShipsGo biar tidak buang credit.
+            $placeholderBookings = array_values(array_filter(
+                $allBookingNumbers,
+                fn($b) => MstTracking::isPlaceholderBooking($b)
+            ));
+            $placeholderRowCount = collect($importedData)
+                ->filter(fn($row) => MstTracking::isPlaceholderBooking($row['booking_number'] ?? null))
+                ->count();
+
+            $bookingsToProcess = array_values(array_diff($allBookingNumbers, $deliveredBookings, $placeholderBookings));
 
             Log::info('STEP 3 - Seleksi booking:');
             Log::info('  Total unique di Excel    : ' . count($allBookingNumbers));
             Log::info('  Di-skip (DELIVERED)      : ' . count($deliveredBookings));
+            Log::info('  Di-skip (TBA)            : ' . count($placeholderBookings) . " booking ({$placeholderRowCount} baris)");
             Log::info('  Akan di-proses ke API    : ' . count($bookingsToProcess));
             if (!empty($deliveredBookings)) {
                 Log::info('  Daftar skip: ' . implode(', ', $deliveredBookings));
@@ -166,6 +177,9 @@ class ExcelImportController extends Controller
             }
             if (count($deliveredBookings) > 0) {
                 $successMessage .= count($deliveredBookings) . " booking di-skip karena sudah DELIVERED.<br>";
+            }
+            if ($placeholderRowCount > 0) {
+                $successMessage .= "{$placeholderRowCount} baris dengan booking number TBA tersimpan, tapi tidak didaftarkan ke ShipsGo (booking belum jadi).<br>";
             }
 
             if (!empty($bookingsToProcess)) {
@@ -200,8 +214,8 @@ class ExcelImportController extends Controller
 
                 Log::info("STEP 4 selesai — Terdaftar baru: {$registered}, Sudah ada: {$alreadyIn}, Gagal: {$failed}");
             } else {
-                $successMessage .= "<br>Semua booking sudah DELIVERED, tidak perlu didaftarkan ke ShipsGo.";
-                Log::info('STEP 4 - Dilewati, semua sudah DELIVERED');
+                $successMessage .= "<br>Tidak ada booking yang perlu didaftarkan ke ShipsGo (semua sudah DELIVERED atau TBA).";
+                Log::info('STEP 4 - Dilewati, semua sudah DELIVERED / TBA');
             }
 
             Log::info('===== IMPORT EXCEL SELESAI =====');

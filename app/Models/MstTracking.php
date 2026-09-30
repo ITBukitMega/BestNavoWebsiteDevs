@@ -39,6 +39,16 @@ class MstTracking extends Model
     // berarti belum pernah di-fetch ke ShipsGo sama sekali (status belum ketimpa).
     public const SEARATES_STATUSES = ['PLANNED', 'IN_TRANSIT', 'DELIVERED', 'PENDING'];
 
+    // Booking number placeholder dari user (booking-nya belum jadi) - tetap disimpan ke
+    // Xls_OceanShipmentFix, tapi TIDAK boleh di-POST/GET ke ShipsGo (buang credit, dan semua
+    // baris "TBA" bakal nyangkut ke satu shipment yang sama).
+    public const PLACEHOLDER_BOOKING_NUMBERS = ['TBA'];
+
+    public static function isPlaceholderBooking(?string $bookingNumber): bool
+    {
+        return in_array(strtoupper(trim((string) $bookingNumber)), self::PLACEHOLDER_BOOKING_NUMBERS, true);
+    }
+
     /**
      * Apakah status ini hasil fetch ShipsGo yang sudah punya data rute (jadi baris API_Route
      * booking ini memang dari ShipsGo, bukan sisa SeaRates). Dipakai badge "Completed" di
